@@ -12,12 +12,11 @@ import app.ourverse.shared.domain.repository.AuthStatus
 import app.ourverse.shared.platform.SecureStore
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.Auth
-import io.github.jan.supabase.auth.OtpType
 import io.github.jan.supabase.auth.exception.NoSessionFoundException
 import io.github.jan.supabase.auth.SessionManager
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.exception.AuthRestException
-import io.github.jan.supabase.auth.providers.builtin.OTP
+import io.github.jan.supabase.auth.providers.builtin.Email
 import io.github.jan.supabase.auth.status.SessionStatus
 import io.github.jan.supabase.auth.user.UserSession
 import io.github.jan.supabase.createSupabaseClient
@@ -77,15 +76,20 @@ class SupabaseAccountRepository(private val client: SupabaseClient) : AccountRep
         }
         .distinctUntilChanged()
 
-    override suspend fun sendOtp(email: String) = call {
-        client.auth.signInWith(OTP) {
+    override suspend fun signIn(email: String, password: String) = call {
+        client.auth.signInWith(Email) {
             this.email = email
-            createUser = true
+            this.password = password
         }
     }
 
-    override suspend fun verifyOtp(email: String, code: String) {
-        call { client.auth.verifyEmailOtp(type = OtpType.Email.EMAIL, email = email, token = code) }
+    override suspend fun signUp(email: String, password: String) {
+        call {
+            client.auth.signUpWith(Email) {
+                this.email = email
+                this.password = password
+            }
+        }
     }
 
     override suspend fun signOut() = call { client.auth.signOut() }
@@ -169,11 +173,14 @@ object ServerErrorMapper {
         else -> AppError(ErrorCode.UNKNOWN, sqlState)
     }
 
-    /** GoTrue error codes, e.g. otp_expired, over_email_send_rate_limit, validation_failed. */
+    /** GoTrue error codes, e.g. invalid_credentials, user_already_exists, weak_password, over_request_rate_limit. */
     fun mapAuth(error: String?): AppError = when {
         error == null -> AppError(ErrorCode.UNKNOWN)
         error.contains("rate_limit") -> AppError(ErrorCode.RATE_LIMITED)
-        error == "otp_expired" -> AppError(ErrorCode.INVALID_INPUT, "OTP_INVALID")
+        error == "invalid_credentials" -> AppError(ErrorCode.INVALID_INPUT, "CREDENTIALS")
+        error == "user_already_exists" || error == "email_exists" -> AppError(ErrorCode.INVALID_INPUT, "EMAIL_TAKEN")
+        error == "weak_password" -> AppError(ErrorCode.INVALID_INPUT, "PASSWORD_WEAK")
+        error == "signup_disabled" || error == "email_provider_disabled" -> AppError(ErrorCode.FORBIDDEN)
         error == "validation_failed" || error == "email_address_invalid" ->
             AppError(ErrorCode.INVALID_INPUT, "EMAIL_INVALID")
         error == "session_not_found" || error == "refresh_token_not_found" -> AppError(ErrorCode.UNAUTHENTICATED)

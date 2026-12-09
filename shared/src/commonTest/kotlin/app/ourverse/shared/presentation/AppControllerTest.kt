@@ -32,12 +32,13 @@ private class FakeRepo : AccountRepository {
     var bootstrap = Bootstrap(SetupState.NeedsProfile, null, null, null, null)
     var nextFailure: AppError? = null
     val operationIds = mutableListOf<Pair<String, String>>()
-    var sentOtpTo: String? = null
+    var signedInAs: String? = null
+    var signedUpAs: String? = null
 
     private fun maybeFail() { nextFailure?.let { nextFailure = null; throw OurverseException(it) } }
 
-    override suspend fun sendOtp(email: String) { maybeFail(); sentOtpTo = email }
-    override suspend fun verifyOtp(email: String, code: String) { maybeFail(); authStatus.value = AuthStatus.SignedIn }
+    override suspend fun signIn(email: String, password: String) { maybeFail(); signedInAs = email; authStatus.value = AuthStatus.SignedIn }
+    override suspend fun signUp(email: String, password: String) { maybeFail(); signedUpAs = email; authStatus.value = AuthStatus.SignedIn }
     override suspend fun signOut() { authStatus.value = AuthStatus.SignedOut }
     override suspend fun bootstrap(): Bootstrap { maybeFail(); return bootstrap }
 
@@ -104,11 +105,8 @@ class AppControllerTest {
         advanceUntilIdle()
         assertEquals(RootState.SignedOut, c.state.value.root)
 
-        c.sendCode("  an@example.com "); advanceUntilIdle()
-        assertEquals("an@example.com", repo.sentOtpTo)
-        assertEquals("an@example.com", c.state.value.otpEmail)
-
-        c.verifyCode("482 913"); advanceUntilIdle()
+        c.signUp("  an@example.com ", "correct horse"); advanceUntilIdle()
+        assertEquals("an@example.com", repo.signedUpAs, "email trimmed before sending")
         assertEquals(RootState.NeedsProfile, c.state.value.root)
 
         c.saveProfile("  An "); advanceUntilIdle()
@@ -159,9 +157,12 @@ class AppControllerTest {
     fun clientSideValidation() = runTest {
         val repo = FakeRepo()
         val c = controller(repo); advanceUntilIdle()
-        c.sendCode("not-an-email"); advanceUntilIdle()
+        c.signIn("not-an-email", "long enough"); advanceUntilIdle()
         assertEquals(AppError(ErrorCode.INVALID_INPUT, "EMAIL_INVALID"), c.state.value.error)
-        assertNull(repo.sentOtpTo)
+        c.signUp("an@example.com", "short"); advanceUntilIdle()
+        assertEquals(AppError(ErrorCode.INVALID_INPUT, "PASSWORD_SHORT"), c.state.value.error)
+        assertNull(repo.signedInAs)
+        assertNull(repo.signedUpAs)
 
         repo.authStatus.value = AuthStatus.SignedIn; advanceUntilIdle()
         c.saveProfile(" ".repeat(3)); advanceUntilIdle()
@@ -199,7 +200,20 @@ class AppControllerTest {
         assertEquals(ErrorCode.UNKNOWN, ServerErrorMapper.map("P0001", "SOMETHING_NEW", null).code)
         assertEquals(ErrorCode.FORBIDDEN, ServerErrorMapper.map("42501", "permission denied", null).code)
         assertEquals(ErrorCode.RATE_LIMITED, ServerErrorMapper.mapAuth("over_email_send_rate_limit").code)
-        assertEquals("OTP_INVALID", ServerErrorMapper.mapAuth("otp_expired").detail)
+        assertEquals("CREDENTIALS", ServerErrorMapper.mapAuth("invalid_credentials").detail)
+        assertEquals("EMAIL_TAKEN", ServerErrorMapper.mapAuth("user_already_exists").detail)
+        assertEquals("PASSWORD_WEAK", ServerErrorMapper.mapAuth("weak_password").detail)
+    }
+
+    @Test
+    fun wrongPasswordStaysSignedOutWithError() = runTest {
+        val repo = FakeRepo()
+        val c = controller(repo); advanceUntilIdle()
+        repo.nextFailure = AppError(ErrorCode.INVALID_INPUT, "CREDENTIALS")
+        c.signIn("an@example.com", "wrong password"); advanceUntilIdle()
+        assertEquals(RootState.SignedOut, c.state.value.root)
+        assertEquals("CREDENTIALS", c.state.value.error?.detail)
+        assertTrue(!c.state.value.busy)
     }
 
     @Test
