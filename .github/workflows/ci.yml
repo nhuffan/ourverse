@@ -17,8 +17,8 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "17" }
       - uses: gradle/actions/setup-gradle@v4
-      - name: Shared tests (JVM)
-        run: ./gradlew :shared:testAndroidHostTest
+      - name: Core + shared tests (JVM)
+        run: ./gradlew :core:testAndroidHostTest :shared:testAndroidHostTest
       - name: Android debug + release (R8) build, lint
         run: ./gradlew :androidApp:assembleDebug :androidApp:assembleRelease :androidApp:lintDebug
 
@@ -29,8 +29,8 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "17" }
       - uses: gradle/actions/setup-gradle@v4
-      - name: Shared tests (iOS simulator)
-        run: ./gradlew :shared:iosSimulatorArm64Test
+      - name: Core + shared tests (iOS simulator)
+        run: ./gradlew :core:iosSimulatorArm64Test :shared:iosSimulatorArm64Test
       - name: Generate Xcode project
         run: brew install xcodegen && cd iosApp && xcodegen generate
       - name: Build & test (simulator)
