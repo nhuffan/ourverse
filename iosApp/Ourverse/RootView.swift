@@ -19,6 +19,7 @@ struct RootView: View {
         .environment(model)
         .tint(Theme.accent)
         .animation(.smooth, value: model.state.root)
+        .onOpenURL { model.open($0) }
         .onChange(of: scenePhase) { _, phase in
             // Spec §8: bootstrap on foreground.
             if phase == .active, model.state.root != .loading, model.state.root != .signedout { model.refresh() }
@@ -40,13 +41,16 @@ struct RootView: View {
 
 /// Four-tab shell. On iOS 26 the system TabView renders the floating Liquid Glass tab bar.
 struct MainTabs: View {
+    @Environment(AppModel.self) private var model
+
     var body: some View {
-        TabView {
+        @Bindable var model = model
+        TabView(selection: $model.selectedTab) {
             // `.tabItem` keeps iOS 17 support; iOS 26 still renders the Liquid Glass tab bar.
-            HomeView().tabItem { Label("Hôm nay", systemImage: "house.fill") }
-            ComingSoonView(title: "Nhật ký").tabItem { Label("Nhật ký", systemImage: "book.closed") }
-            ComingSoonView(title: "Câu hỏi").tabItem { Label("Câu hỏi", systemImage: "questionmark.bubble") }
-            UsView().tabItem { Label("Chúng mình", systemImage: "heart") }
+            HomeView().tabItem { Label("Hôm nay", systemImage: "house.fill") }.tag(AppModel.Tab.home)
+            ComingSoonView(title: "Nhật ký").tabItem { Label("Nhật ký", systemImage: "book.closed") }.tag(AppModel.Tab.diary)
+            ComingSoonView(title: "Câu hỏi").tabItem { Label("Câu hỏi", systemImage: "questionmark.bubble") }.tag(AppModel.Tab.questions)
+            UsView().tabItem { Label("Chúng mình", systemImage: "heart") }.tag(AppModel.Tab.us)
         }
     }
 }

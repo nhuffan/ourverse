@@ -13,6 +13,12 @@ final class LoveCounterStore {
         var nextAnniversaryDate: String
         var daysUntilNextAnniversary: Int
         var progressToNextAnniversary: Double
+        /// 0 = none.
+        var nextDayMilestone: Int
+        var daysUntilNextDayMilestone: Int
+        var celebratingDays: Int
+        var celebratingYears: Int
+        var today: String
     }
 
     private(set) var summary: Summary?
@@ -26,7 +32,12 @@ final class LoveCounterStore {
             nextAnniversaryYears: Int(s.nextAnniversaryYears),
             nextAnniversaryDate: s.nextAnniversaryIso,
             daysUntilNextAnniversary: Int(s.daysUntilNextAnniversary),
-            progressToNextAnniversary: s.progressToNextAnniversary
+            progressToNextAnniversary: s.progressToNextAnniversary,
+            nextDayMilestone: Int(s.nextDayMilestone),
+            daysUntilNextDayMilestone: Int(s.daysUntilNextDayMilestone),
+            celebratingDays: Int(s.celebratingDays),
+            celebratingYears: Int(s.celebratingYears),
+            today: s.todayIso
         )
     }
 }

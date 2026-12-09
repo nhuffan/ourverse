@@ -19,6 +19,14 @@ targets:
     platform: iOS
     sources:
       - path: Ourverse
+      - path: Common
+    dependencies:
+      - target: OurverseWidget
+        embed: true
+    entitlements:
+      path: Ourverse/Ourverse.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.ourverse.app]
     info:
       path: Ourverse/Info.plist
       properties:
@@ -28,6 +36,10 @@ targets:
           NSAllowsLocalNetworking: true
         # System UI (DatePicker, relative dates) follows the app's declared localizations.
         CFBundleLocalizations: [vi, en]
+        # Widget taps open ourverse://home (WID-01).
+        CFBundleURLTypes:
+          - CFBundleURLName: com.ourverse.app
+            CFBundleURLSchemes: [ourverse]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.ourverse.app
@@ -56,6 +68,48 @@ targets:
           fi
           cd "$SRCROOT/.."
           ./gradlew :shared:embedAndSignAppleFrameworkForXcode
+  OurverseWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: OurverseWidget
+      - path: Common
+    entitlements:
+      path: OurverseWidget/OurverseWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.ourverse.app]
+    info:
+      path: OurverseWidget/Info.plist
+      properties:
+        CFBundleDisplayName: Ourverse
+        CFBundleLocalizations: [vi, en]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ourverse.app.widget
+        PRODUCT_NAME: OurverseWidget
+        MARKETING_VERSION: 0.1.0
+        CURRENT_PROJECT_VERSION: 1
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDevelopmentRegion: vi
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
+        "CODE_SIGN_IDENTITY[sdk=iphonesimulator*]": "-"
+        CODE_SIGN_STYLE: Automatic
+        # Links only the small network-free :core framework (calendar + snapshot), not Shared.
+        FRAMEWORK_SEARCH_PATHS: $(SRCROOT)/../core/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
+        OTHER_LDFLAGS: ["$(inherited)", "-framework", "OurverseCore"]
+    preBuildScripts:
+      - name: Compile Kotlin Core Framework
+        basedOnDependencyAnalysis: false
+        script: |
+          if [ "YES" = "$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED" ]; then
+            echo "Skipping Gradle build task invocation due to OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED"
+            exit 0
+          fi
+          cd "$SRCROOT/.."
+          ./gradlew :core:embedAndSignAppleFrameworkForXcode
   OurverseTests:
     type: bundle.unit-test
     platform: iOS
