@@ -4,6 +4,10 @@ options:
   deploymentTarget:
     iOS: "17.0"
   createIntermediateGroups: true
+  developmentLanguage: vi
+configFiles:
+  Debug: Config/Base.xcconfig
+  Release: Config/Base.xcconfig
 settings:
   base:
     SWIFT_VERSION: "6.0"
@@ -15,6 +19,15 @@ targets:
     platform: iOS
     sources:
       - path: Ourverse
+    info:
+      path: Ourverse/Info.plist
+      properties:
+        SupabaseURL: $(SUPABASE_URL)
+        SupabasePublishableKey: $(SUPABASE_PUBLISHABLE_KEY)
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        # System UI (DatePicker, relative dates) follows the app's declared localizations.
+        CFBundleLocalizations: [vi, en]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.ourverse.app
@@ -27,6 +40,9 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_CFBundleDevelopmentRegion: vi
         TARGETED_DEVICE_FAMILY: "1"
+        # Simulator builds must be signed (ad-hoc) or the Keychain rejects writes (errSecMissingEntitlement).
+        "CODE_SIGN_IDENTITY[sdk=iphonesimulator*]": "-"
+        CODE_SIGN_STYLE: Automatic
         # Kotlin Multiplatform direct integration (static framework built by Gradle)
         FRAMEWORK_SEARCH_PATHS: $(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
         OTHER_LDFLAGS: ["$(inherited)", "-framework", "Shared"]

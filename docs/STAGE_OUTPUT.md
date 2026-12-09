@@ -1,5 +1,48 @@
 # Stage output log
 
+## Stage 2 — Auth, profile, pairing + RLS (2026-12-09)
+
+### Changed files
+- `supabase/migrations/20261209120000_auth_profile_pairing.sql`: `profiles`, `couples`, `couple_members`; `private.{app_secrets, couple_invites, invite_failures, mutation_receipts}`; RLS select-only; RPCs `get_bootstrap`, `upsert_profile`, `create_couple`, `rotate_invite`, `join_couple`, `update_relationship`, `disconnect`.
+- `supabase/tests/010_pairing_security.test.sql` (65 pgTAP checks, users A–F + anon), `supabase/tests/concurrency/join_race.sh`, `supabase/templates/otp.html`, `supabase/config.toml` (ports 554xx, 6-digit email OTP).
+- `shared/`: `core/AppError.kt`, `domain/model/Account.kt`, `domain/repository/AccountRepository.kt`, `data/remote/{Dto, SupabaseAccountRepository}.kt`, `platform/SecureStore.kt`, `androidMain/.../AndroidSecureStore.kt`, `presentation/AppController.kt`, `AppControllerTest.kt`.
+- `iosApp/`: `AppModel`, `KeychainStore`, `Components`, `Features/Onboarding/OnboardingViews.swift`, `Features/Us/UsView.swift`, `RootView`, `HomeView`, `project.yml` (xcconfig, ad-hoc simulator signing, vi/en localizations), `Config/Base.xcconfig`.
+- `androidApp/`: `OurverseViewModel`, `ui/{OurverseApp, OnboardingScreens, Components, OurverseIcons}.kt`, BuildConfig from `local.properties`, INTERNET permission, debug-only cleartext to `10.0.2.2`/localhost, data-extraction rules, vi/en strings.
+- `scripts/local-config.sh` (writes local client config: URL + publishable key only), `scripts/e2e-partner.sh` (local-only partner bot for E2E).
+- CI: release (R8) build, pinned Supabase CLI 2.95.4, concurrent-join step; iOS tests no longer disable signing.
+
+### Migrations
+`20261209120000_auth_profile_pairing.sql` (local only — **not** applied to any hosted project).
+
+### Commands and results
+| Command | Result |
+|---|---|
+| `supabase db reset && supabase test db` | ✅ Files=2, Tests=66, PASS |
+| `bash supabase/tests/concurrency/join_race.sh` | ✅ `B: JOINED \| C: INVITE_INVALID \| live members: 2` → exactly one winner |
+| `./gradlew :shared:testAndroidHostTest :shared:iosSimulatorArm64Test` | ✅ 17/17 on each target (LoveCalendar 9, AppController 8) |
+| `./gradlew :androidApp:assembleDebug :androidApp:assembleRelease :androidApp:lintDebug` | ✅ builds OK (R8 included); lint 0 errors, 2 warnings (OldTargetApi — D-004; MissingApplicationIcon — no icon yet) |
+| `xcodegen generate && xcodebuild build -scheme Ourverse -destination 'id=<iPhone 17 Pro>'` | ✅ BUILD SUCCEEDED (signed ad-hoc) |
+| iOS simulator E2E vs local Supabase (partner via `scripts/e2e-partner.sh`) | ✅ email OTP (Mailpit) → profile → create space (code shown, 24h expiry) → partner joins → "Check again" → relationship date → Home Ready (152 days since 2026-07-10, 213 days to 1st anniversary — hand-checked) → relaunch keeps session → disconnect (server: couple `disconnected`, 0/2 live members) → sign out → relaunch stays signed out |
+
+### Bugs found by tests / E2E and fixed
+- **Security:** Supabase default grants let `anon`/`authenticated` execute `private.*` functions (e.g. `issue_invite`). Explicit revokes added; pgTAP asserts privileges.
+- iOS session was not persisted: builds used `CODE_SIGNING_ALLOWED=NO`, so Keychain writes failed silently. Now ad-hoc signed; `KeychainStore` logs OSStatus codes (never values).
+- No sign-out from onboarding steps (profile/pair/invite/setup) on iOS — added an overflow menu (Android has the same).
+- OTP hidden field text showed through; disconnect dialog anchored to the wrong view; system date UI was English (no declared localizations).
+
+### Skipped / not verified
+- **Android runtime** (no emulator/AVD on this machine; creating one downloads ~1–2 GB). Android is build + lint verified only, including the Keystore-backed store and R8 release build.
+- Verifying that iOS system date text is now Vietnamese after adding `CFBundleLocalizations` (built, not re-checked on screen).
+- Rate-limit (5 wrong codes / 15 min) is covered by pgTAP, not exercised from the UI.
+- CI has not run on GitHub (no remote).
+
+### Remaining risks
+- Local Postgres image crashed (segfault) whenever a role called a function it lacked EXECUTE on; pgTAP therefore checks privileges with `has_function_privilege` instead of calling. Re-check after upgrading the Supabase CLI (3.5.0 available; not upgraded because the CLI is shared with another local project).
+- Vietnamese Telex keyboards rewrite ASCII in email fields (e.g. "test" → "tét"); the field disables autocorrect but input methods may still transform text. Consider trimming/normalizing and a hint in Stage 6 QA.
+- The plaintext invite code is only visible right after create/rotate (D-005).
+- R8 release build compiles, but serialization/Ktor at runtime under R8 is unverified.
+
+
 ## Stage 0 + 1 — Baseline, scaffold, shared calculator (2026-12-09)
 
 ### Changed files

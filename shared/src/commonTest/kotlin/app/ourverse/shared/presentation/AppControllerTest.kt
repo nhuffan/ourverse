@@ -1,0 +1,211 @@
+package app.ourverse.shared.presentation
+
+import app.ourverse.shared.core.AppError
+import app.ourverse.shared.core.ErrorCode
+import app.ourverse.shared.core.OurverseException
+import app.ourverse.shared.data.remote.ServerErrorMapper
+import app.ourverse.shared.domain.model.Bootstrap
+import app.ourverse.shared.domain.model.Couple
+import app.ourverse.shared.domain.model.CoupleStatus
+import app.ourverse.shared.domain.model.Invite
+import app.ourverse.shared.domain.model.InviteRules
+import app.ourverse.shared.domain.model.PartnerProfile
+import app.ourverse.shared.domain.model.Profile
+import app.ourverse.shared.domain.model.SetupState
+import app.ourverse.shared.domain.repository.AccountRepository
+import app.ourverse.shared.domain.repository.AuthStatus
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Clock
+import kotlin.time.Instant
+
+private class FakeRepo : AccountRepository {
+    override val authStatus = MutableStateFlow(AuthStatus.SignedOut)
+    var bootstrap = Bootstrap(SetupState.NeedsProfile, null, null, null, null)
+    var nextFailure: AppError? = null
+    val operationIds = mutableListOf<Pair<String, String>>()
+    var sentOtpTo: String? = null
+
+    private fun maybeFail() { nextFailure?.let { nextFailure = null; throw OurverseException(it) } }
+
+    override suspend fun sendOtp(email: String) { maybeFail(); sentOtpTo = email }
+    override suspend fun verifyOtp(email: String, code: String) { maybeFail(); authStatus.value = AuthStatus.SignedIn }
+    override suspend fun signOut() { authStatus.value = AuthStatus.SignedOut }
+    override suspend fun bootstrap(): Bootstrap { maybeFail(); return bootstrap }
+
+    override suspend fun upsertProfile(displayName: String, locale: String, operationId: String): Profile {
+        operationIds += "profile" to operationId
+        maybeFail()
+        val p = Profile("me", displayName, null, locale)
+        bootstrap = bootstrap.copy(state = SetupState.Unpaired, profile = p)
+        return p
+    }
+
+    override suspend fun createCouple(operationId: String): Invite {
+        operationIds += "create" to operationId
+        maybeFail()
+        bootstrap = bootstrap.copy(
+            state = SetupState.WaitingPartner,
+            couple = Couple("c1", CoupleStatus.pending, null, null, 1),
+            inviteExpiresAtIso = "2026-12-10T12:00:00Z",
+        )
+        return Invite("c1", "K7Q2MX", "2026-12-10T12:00:00Z")
+    }
+
+    override suspend fun rotateInvite(coupleId: String, operationId: String) = Invite(coupleId, "NEW222", "x")
+
+    override suspend fun joinCouple(code: String, operationId: String): String {
+        operationIds += "join:$code" to operationId
+        maybeFail()
+        bootstrap = bootstrap.copy(
+            state = SetupState.NeedsRelationshipSetup,
+            couple = Couple("c1", CoupleStatus.active, null, null, 2),
+            partner = PartnerProfile("p", "Minh", null),
+        )
+        return "c1"
+    }
+
+    override suspend fun updateRelationship(
+        coupleId: String, startedOnIso: String, timeZone: String, expectedVersion: Int, operationId: String,
+    ): Couple {
+        maybeFail()
+        val c = Couple(coupleId, CoupleStatus.active, startedOnIso, timeZone, expectedVersion + 1)
+        bootstrap = bootstrap.copy(state = SetupState.Ready, couple = c)
+        return c
+    }
+
+    override suspend fun disconnect(coupleId: String, operationId: String) {
+        bootstrap = bootstrap.copy(state = SetupState.Unpaired, couple = null, partner = null)
+    }
+}
+
+private class FixedClock(private val i: Instant) : Clock { override fun now() = i }
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class AppControllerTest {
+    private fun TestScope.controller(repo: FakeRepo) = AppController(
+        repository = repo,
+        scope = TestScope(StandardTestDispatcher(testScheduler)),
+        clock = FixedClock(Instant.parse("2026-12-09T05:00:00Z")),
+    )
+
+    @Test
+    fun fullOnboardingFlowReachesReady() = runTest {
+        val repo = FakeRepo()
+        val c = controller(repo)
+        advanceUntilIdle()
+        assertEquals(RootState.SignedOut, c.state.value.root)
+
+        c.sendCode("  an@example.com "); advanceUntilIdle()
+        assertEquals("an@example.com", repo.sentOtpTo)
+        assertEquals("an@example.com", c.state.value.otpEmail)
+
+        c.verifyCode("482 913"); advanceUntilIdle()
+        assertEquals(RootState.NeedsProfile, c.state.value.root)
+
+        c.saveProfile("  An "); advanceUntilIdle()
+        assertEquals(RootState.Unpaired, c.state.value.root)
+        assertEquals("An", c.state.value.profile?.displayName)
+
+        c.joinSpace("k7q-2mx"); advanceUntilIdle()
+        assertEquals("join:K7Q2MX", repo.operationIds.last().first, "code normalised before sending")
+        assertEquals(RootState.NeedsRelationshipSetup, c.state.value.root)
+        assertEquals("Minh", c.state.value.partner?.displayName)
+
+        c.saveRelationship("2023-07-10", "Asia/Ho_Chi_Minh"); advanceUntilIdle()
+        assertEquals(RootState.Ready, c.state.value.root)
+    }
+
+    @Test
+    fun creatorSeesInviteCodeWhileWaiting() = runTest {
+        val repo = FakeRepo().apply { authStatus.value = AuthStatus.SignedIn }
+        repo.bootstrap = Bootstrap(SetupState.Unpaired, Profile("me", "Minh", null, "vi"), null, null, null)
+        val c = controller(repo); advanceUntilIdle()
+        c.createSpace(); advanceUntilIdle()
+        assertEquals(RootState.WaitingPartner, c.state.value.root)
+        assertEquals("K7Q2MX", c.state.value.inviteCode)
+        assertEquals("2026-12-10T12:00:00Z", c.state.value.inviteExpiresAtIso)
+    }
+
+    @Test
+    fun networkRetryReusesOperationIdButValidationErrorDoesNot() = runTest {
+        val repo = FakeRepo().apply { authStatus.value = AuthStatus.SignedIn }
+        repo.bootstrap = Bootstrap(SetupState.Unpaired, Profile("me", "Minh", null, "vi"), null, null, null)
+        val c = controller(repo); advanceUntilIdle()
+
+        repo.nextFailure = AppError(ErrorCode.NETWORK)
+        c.joinSpace("ABCDEF"); advanceUntilIdle()
+        assertEquals(ErrorCode.NETWORK, c.state.value.error?.code)
+        c.joinSpace("ABCDEF"); advanceUntilIdle()
+        assertEquals(repo.operationIds[0].second, repo.operationIds[1].second, "retry after NETWORK keeps the id")
+
+        repo.bootstrap = repo.bootstrap.copy(state = SetupState.Unpaired, couple = null)
+        repo.nextFailure = AppError(ErrorCode.INVITE_EXPIRED)
+        c.joinSpace("ZZZZZZ"); advanceUntilIdle()
+        c.joinSpace("ZZZZZZ"); advanceUntilIdle()
+        val ids = repo.operationIds.filter { it.first == "join:ZZZZZZ" }.map { it.second }
+        assertTrue(ids[0] != ids[1], "non-retriable error discards the id")
+    }
+
+    @Test
+    fun clientSideValidation() = runTest {
+        val repo = FakeRepo()
+        val c = controller(repo); advanceUntilIdle()
+        c.sendCode("not-an-email"); advanceUntilIdle()
+        assertEquals(AppError(ErrorCode.INVALID_INPUT, "EMAIL_INVALID"), c.state.value.error)
+        assertNull(repo.sentOtpTo)
+
+        repo.authStatus.value = AuthStatus.SignedIn; advanceUntilIdle()
+        c.saveProfile(" ".repeat(3)); advanceUntilIdle()
+        assertEquals("DISPLAY_NAME_LENGTH", c.state.value.error?.detail)
+        c.saveProfile("x".repeat(51)); advanceUntilIdle()
+        assertEquals("DISPLAY_NAME_LENGTH", c.state.value.error?.detail)
+        assertTrue(repo.operationIds.isEmpty())
+    }
+
+    @Test
+    fun futureStartDateRejectedLocally() = runTest {
+        val repo = FakeRepo().apply { authStatus.value = AuthStatus.SignedIn }
+        repo.bootstrap = Bootstrap(
+            SetupState.NeedsRelationshipSetup, Profile("me", "An", null, "vi"),
+            Couple("c1", CoupleStatus.active, null, null, 2), null, null,
+        )
+        val c = controller(repo); advanceUntilIdle()
+        c.saveRelationship("2026-12-10", "Asia/Ho_Chi_Minh"); advanceUntilIdle()
+        assertEquals("FUTURE_DATE", c.state.value.error?.detail)
+        assertEquals(RootState.NeedsRelationshipSetup, c.state.value.root)
+    }
+
+    @Test
+    fun unauthenticatedErrorSignsOut() = runTest {
+        val repo = FakeRepo().apply { authStatus.value = AuthStatus.SignedIn }
+        repo.nextFailure = AppError(ErrorCode.UNAUTHENTICATED)
+        val c = controller(repo); advanceUntilIdle()
+        assertEquals(RootState.SignedOut, c.state.value.root)
+    }
+
+    @Test
+    fun serverErrorMapping() {
+        assertEquals(AppError(ErrorCode.COUPLE_FULL), ServerErrorMapper.map("P0001", "COUPLE_FULL", ""))
+        assertEquals(AppError(ErrorCode.INVALID_INPUT, "FUTURE_DATE"), ServerErrorMapper.map("P0001", "INVALID_INPUT", "FUTURE_DATE"))
+        assertEquals(ErrorCode.UNKNOWN, ServerErrorMapper.map("P0001", "SOMETHING_NEW", null).code)
+        assertEquals(ErrorCode.FORBIDDEN, ServerErrorMapper.map("42501", "permission denied", null).code)
+        assertEquals(ErrorCode.RATE_LIMITED, ServerErrorMapper.mapAuth("over_email_send_rate_limit").code)
+        assertEquals("OTP_INVALID", ServerErrorMapper.mapAuth("otp_expired").detail)
+    }
+
+    @Test
+    fun inviteNormalisationMatchesServer() {
+        assertEquals("K7Q2MX", InviteRules.normalize(" k7q-2mx "))
+        assertTrue(InviteRules.isWellFormed("k7q 2mx"))
+        assertTrue(!InviteRules.isWellFormed("K7Q2M"))
+    }
+}

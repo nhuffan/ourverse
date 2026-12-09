@@ -7,7 +7,86 @@
     <string name="tab_us">Chúng mình</string>
     <string name="days_together">ngày bên nhau</string>
     <string name="next_anniversary_title">Tròn %1$d năm</string>
-    <string name="days_left">còn %1$d ngày</string>
+    <plurals name="days_left">
+        <item quantity="other">còn %1$d ngày</item>
+    </plurals>
+    <string name="since_date">Từ %1$s</string>
     <string name="coming_soon">Sắp có</string>
-    <string name="demo_note">Dữ liệu demo · Stage 1</string>
+
+    <string name="config_missing_title">Thiếu cấu hình máy chủ</string>
+    <string name="config_missing_body">Chạy scripts/local-config.sh rồi build lại.</string>
+
+    <string name="tagline">Vũ trụ nhỏ chỉ dành cho hai người.</string>
+    <string name="email_label">Email của bạn</string>
+    <string name="send_code">Gửi mã đăng nhập</string>
+    <string name="signin_footer">Miễn phí · Không quảng cáo · Không chia sẻ công khai</string>
+    <string name="otp_title">Nhập mã</string>
+    <string name="otp_subtitle">Mã 6 số đã gửi tới %1$s</string>
+    <string name="otp_label">Mã xác thực</string>
+    <string name="confirm">Xác nhận</string>
+    <string name="back">Quay lại</string>
+    <string name="more_options">Tuỳ chọn</string>
+
+    <string name="profile_title">Bạn tên là gì?</string>
+    <string name="profile_subtitle">Người ấy sẽ thấy tên này. Ảnh đại diện có thể thêm sau.</string>
+    <string name="display_name">Tên hiển thị</string>
+    <string name="continue_action">Tiếp tục</string>
+
+    <string name="pair_title">Ghép đôi</string>
+    <string name="pair_subtitle">Mỗi Ourverse chỉ có đúng hai người.</string>
+    <string name="pair_create_title">Tạo không gian mới</string>
+    <string name="pair_create_detail">Nhận mã mời để gửi cho người ấy</string>
+    <string name="pair_join_title">Tôi có mã mời</string>
+    <string name="pair_join_detail">Nhập mã 6 ký tự người ấy gửi</string>
+    <string name="invite_code">Mã mời</string>
+    <string name="join">Tham gia</string>
+    <string name="create_space">Tạo không gian</string>
+    <string name="invite_rules">Mã hết hạn sau 24 giờ và chỉ dùng được một lần</string>
+
+    <string name="invite_title">Mời người ấy</string>
+    <string name="invite_subtitle">Ngôi sao thứ hai đang chờ. Gửi mã này để cùng vào Ourverse.</string>
+    <string name="invite_hidden">Vì bảo mật, mã chỉ hiện ngay sau khi tạo. Tạo mã mới để xem lại.</string>
+    <string name="invite_expires">Hết hạn %1$s</string>
+    <string name="invite_share_text">Mã Ourverse của mình: %1$s</string>
+    <string name="share_code">Chia sẻ mã</string>
+    <string name="new_code">Tạo mã mới</string>
+    <string name="check_again">Kiểm tra lại</string>
+    <string name="cancel_space">Huỷ không gian</string>
+    <string name="cancel_space_title">Huỷ không gian đang chờ?</string>
+    <string name="cancel_space_body">Mã mời sẽ không dùng được nữa. Bạn có thể tạo không gian mới bất cứ lúc nào.</string>
+    <string name="keep">Giữ lại</string>
+
+    <string name="setup_title">Bên nhau từ ngày…</string>
+    <string name="setup_subtitle">Cả hai đều có thể sửa sau trong “Chúng mình”.</string>
+    <string name="shared_timezone">Múi giờ chung</string>
+    <string name="with_partner">Cùng %1$s</string>
+    <string name="start_counting">Bắt đầu đếm</string>
+
+    <string name="relationship">Mối quan hệ</string>
+    <string name="start_date">Ngày bắt đầu</string>
+    <string name="account">Tài khoản</string>
+    <string name="sign_out">Đăng xuất</string>
+    <string name="disconnect_ellipsis">Ngắt kết nối…</string>
+    <string name="disconnect">Ngắt kết nối</string>
+    <string name="disconnect_footer">Ngắt kết nối sẽ lưu trữ không gian chung; cả hai mất quyền truy cập và không tự khôi phục.</string>
+    <string name="disconnect_title">Ngắt kết nối với %1$s?</string>
+    <string name="disconnect_body">Không gian chung sẽ được lưu trữ. Cả hai sẽ không xem được nhật ký và câu hỏi cũ, và không thể khôi phục tự động.</string>
+    <string name="partner_fallback">người ấy</string>
+    <string name="cancel">Huỷ</string>
+    <string name="dismiss">Đóng</string>
+
+    <string name="err_email">Email chưa đúng định dạng.</string>
+    <string name="err_otp">Mã không đúng hoặc đã hết hạn.</string>
+    <string name="err_name">Tên cần từ 1 đến 50 ký tự.</string>
+    <string name="err_future_date">Ngày bắt đầu không thể ở tương lai.</string>
+    <string name="err_timezone">Múi giờ không hợp lệ.</string>
+    <string name="err_invite_invalid">Mã mời không đúng hoặc đã được dùng.</string>
+    <string name="err_invite_expired">Mã mời đã hết hạn. Nhờ người ấy tạo mã mới.</string>
+    <string name="err_couple_full">Không gian này đã đủ hai người.</string>
+    <string name="err_already_paired">Bạn đang ở trong một không gian khác.</string>
+    <string name="err_conflict">Dữ liệu vừa được thay đổi ở máy kia. Hãy tải lại.</string>
+    <string name="err_rate_limited">Bạn thử quá nhiều lần. Vui lòng đợi một lát.</string>
+    <string name="err_network">Không có kết nối. Kiểm tra mạng rồi thử lại.</string>
+    <string name="err_forbidden">Bạn không có quyền thực hiện thao tác này.</string>
+    <string name="err_unknown">Đã có lỗi xảy ra. Vui lòng thử lại.</string>
 </resources>

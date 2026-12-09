@@ -1,0 +1,48 @@
+import Foundation
+import Observation
+import Shared
+
+/// MainActor adapter: owns the shared `AppController` and mirrors its StateFlow into Swift.
+@MainActor
+@Observable
+final class AppModel {
+    private(set) var state: AppUiState = AppUiState.companion.Initial
+    private(set) var configurationMissing = false
+    private let controller: AppController?
+    @ObservationIgnored private var watcher: Cancellable?
+
+    init(bundle: Bundle = .main) {
+        let url = (bundle.object(forInfoDictionaryKey: "SupabaseURL") as? String) ?? ""
+        let key = (bundle.object(forInfoDictionaryKey: "SupabasePublishableKey") as? String) ?? ""
+        guard !url.isEmpty, !key.isEmpty else {
+            controller = nil
+            configurationMissing = true
+            return
+        }
+        let locale = Locale.preferredLanguages.first ?? "vi"
+        controller = AppController.companion.create(
+            config: SupabaseConfig(url: url, publishableKey: key),
+            secureStore: KeychainStore(),
+            deviceLocale: locale
+        )
+        watcher = controller?.watch { [weak self] newState in
+            MainActor.assumeIsolated { self?.state = newState }
+        }
+    }
+
+    // Intents — forwarded 1:1 to the shared controller.
+    func sendCode(_ email: String) { controller?.sendCode(email: email) }
+    func verifyCode(_ code: String) { controller?.verifyCode(code: code) }
+    func changeEmail() { controller?.changeEmail() }
+    func saveProfile(_ name: String) { controller?.saveProfile(displayName: name) }
+    func createSpace() { controller?.createSpace() }
+    func joinSpace(_ code: String) { controller?.joinSpace(code: code) }
+    func rotateInvite() { controller?.rotateInvite() }
+    func saveRelationship(startedOn: String, timeZone: String) {
+        controller?.saveRelationship(startedOnIso: startedOn, timeZoneId: timeZone)
+    }
+    func disconnect() { controller?.disconnect() }
+    func signOut() { controller?.signOut() }
+    func refresh() { controller?.refresh() }
+    func dismissError() { controller?.dismissError() }
+}

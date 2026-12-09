@@ -18,8 +18,7 @@ final class LoveCounterStore {
     private(set) var summary: Summary?
     private let facade = LoveCounterFacade()
 
-    // Stage 1 demo relationship. Replaced by bootstrap data in Stage 2–3.
-    func load(startedOn: String = "2023-07-10", timeZoneId: String = "Asia/Ho_Chi_Minh") {
+    func load(startedOn: String, timeZoneId: String) {
         let s = facade.summary(startedOnIso: startedOn, timeZoneId: timeZoneId)
         summary = Summary(
             daysTogether: Int(s.daysTogether),

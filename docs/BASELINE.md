@@ -15,7 +15,7 @@ No existing Ourverse iOS repository was found on this machine (searched `~/Docum
 | Android SDK | platforms 36, 36.1, 37.0, 37.2 · build-tools 36.1.0, 37.0.0 | 37.x auto-installed by AGP |
 | Gradle | 9.9.3 (wrapper) | |
 | XcodeGen | 2.49.0 (Homebrew) | generates `iosApp/Ourverse.xcodeproj` |
-| Supabase CLI | 2.95.4 (3.5.0 available) | |
+| Supabase CLI | 2.95.4 (3.5.0 available) | local stack on ports 55420–55429 (API 55421, DB 55422, Studio 55423, Mailpit 55424) to avoid another local project |
 | Docker | 29.7.2 | needed by `supabase start` |
 | Android emulator | **no AVD configured** | Android UI not yet verified on device/emulator |
 
@@ -28,8 +28,12 @@ No existing Ourverse iOS repository was found on this machine (searched `~/Docum
 | kotlinx-coroutines | 1.11.0 | |
 | Compose BOM | 2026.12.00 | requires **compileSdk ≥ 37.1** → app uses 37.2, targetSdk 36 |
 | activity-compose | 1.13.0 | |
+| lifecycle (viewmodel-compose, runtime-compose) | 2.11.1 | Stage 2 |
+| supabase-kt (BOM: auth, postgrest) | 3.9.0 | Stage 2; custom `SessionManager` → platform secure storage |
+| Ktor client (okhttp / darwin) | 3.6.2 | Stage 2, engine for supabase-kt |
+| kotlinx-serialization-json | 1.13.0 | Stage 2 |
 
-Not yet added (later stages): Ktor, kotlinx-serialization, SQLDelight, Supabase Kotlin client. Their versions must be re-verified when they are introduced.
+Not yet added (later stages): SQLDelight. Its version must be re-verified when introduced.
 
 ## Platform minimums
 - iOS 17.0 (Liquid Glass used on 26+, material fallback below).
@@ -38,6 +42,6 @@ Not yet added (later stages): Ktor, kotlinx-serialization, SQLDelight, Supabase 
 ## Compatibility matrix
 | Surface | Shared Kotlin | Verified |
 |---|---|---|
-| Android app | `:shared` JVM/Android artifact | build + lint ✅, runtime UI ❌ (no emulator) |
-| iOS app | `Shared.framework` (static, iosArm64 + iosSimulatorArm64) via `embedAndSignAppleFrameworkForXcode` | build + XCTest ✅, simulator launch ✅ |
-| Supabase | — | `supabase init` ✅, `db reset` / `test db` not run yet |
+| Android app | `:shared` JVM/Android artifact | debug + release (R8) build, lint ✅; runtime UI ❌ (no emulator) |
+| iOS app | `Shared.framework` (static, iosArm64 + iosSimulatorArm64) via `embedAndSignAppleFrameworkForXcode` | build ✅, Stage 2 E2E on simulator against local Supabase ✅ |
+| Supabase | — | `db reset` ✅, `test db` 66/66 ✅, concurrent-join script ✅ (Stage 2) |
