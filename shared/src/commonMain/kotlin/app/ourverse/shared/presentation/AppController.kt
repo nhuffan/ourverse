@@ -104,7 +104,12 @@ class AppController(
         val trimmed = email.trim()
         if (!EMAIL.matches(trimmed)) return fail(AppError(ErrorCode.INVALID_INPUT, "EMAIL_INVALID"))
         if (password.length < MIN_PASSWORD) return fail(AppError(ErrorCode.INVALID_INPUT, "PASSWORD_SHORT"))
-        run { block(trimmed, password) } // authStatus → SignedIn → refresh()
+        run {
+            block(trimmed, password)
+            // The SDK publishes SignedIn *before* the call returns, so the collector's refresh() is
+            // dropped by the busy guard. Load bootstrap here instead of relying on that emission.
+            apply(repository.bootstrap())
+        }
     }
 
     fun signOut() = run {

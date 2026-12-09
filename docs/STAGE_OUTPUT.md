@@ -19,8 +19,15 @@
 | `supabase config push` → second run | ✅ "Remote Auth config is up to date" |
 | iOS E2E on **local** stack | ✅ create account (no email) → profile → create space (`U6ALPH`) → partner signs up + joins via script → date 2026-12-01 → Ready (8 days, 357 to 1st anniversary) → sign out → wrong password shows "Email hoặc mật khẩu không đúng." → correct password → Ready |
 
+### Hosted E2E (2026-12-09, iOS simulator → `ourverse-dev`)
+Two test accounts (`minh.e2e@…`, `lan.e2e@…`; password only in git-ignored `.env.e2e`), approved by the owner.
+- App sign-up (Minh) → session saved in Keychain and restored on relaunch → sign out → sign in → profile → create space → Lan via `scripts/e2e-partner.sh --remote` → "Kiểm tra lại" → date 2026-12-01 → **Ready** (9 days, 356 to 1st anniversary).
+- Server check (SQL): 1 couple `active`, 2 members, `started_on 2026-12-01`, `Asia/Ho_Chi_Minh`, version 3; 2 users, 2 profiles.
+
+**Bug found and fixed:** on hosted, sign-up succeeded on the server but the app stayed on the sign-in screen (a second tap then returned EMAIL_TAKEN). supabase-kt publishes `SignedIn` *before* `signUpWith`/`signInWith` returns, so `refresh()` from the auth collector was dropped by the `busy` guard of the in-flight auth call; local latency hid the race. `AppController.authenticate` now loads bootstrap itself after the auth call. Regression test `signedInEmittedBeforeAuthCallReturnsStillLoadsBootstrap` (failed before the fix; 19/19 per target after). Re-verified on hosted via the sign-in path; the sign-up path shares the same code but was not re-run on hosted (account already existed).
+
 ### Not verified
-- Sign-up/sign-in against the **hosted** project from the app (needs creating test accounts there; pending owner OK).
+- Android runtime (no AVD) — shared fix covered by `testAndroidHostTest`.
 - Android runtime (no emulator).
 
 ### Gotcha found

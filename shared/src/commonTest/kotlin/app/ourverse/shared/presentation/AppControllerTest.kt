@@ -15,6 +15,7 @@ import app.ourverse.shared.domain.model.SetupState
 import app.ourverse.shared.domain.repository.AccountRepository
 import app.ourverse.shared.domain.repository.AuthStatus
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -34,11 +35,14 @@ private class FakeRepo : AccountRepository {
     val operationIds = mutableListOf<Pair<String, String>>()
     var signedInAs: String? = null
     var signedUpAs: String? = null
+    /** Simulate the SDK publishing the session while the auth call is still in flight. */
+    var slowAfterAuth = false
 
     private fun maybeFail() { nextFailure?.let { nextFailure = null; throw OurverseException(it) } }
 
-    override suspend fun signIn(email: String, password: String) { maybeFail(); signedInAs = email; authStatus.value = AuthStatus.SignedIn }
-    override suspend fun signUp(email: String, password: String) { maybeFail(); signedUpAs = email; authStatus.value = AuthStatus.SignedIn }
+    override suspend fun signIn(email: String, password: String) { maybeFail(); signedInAs = email; publishSession() }
+    override suspend fun signUp(email: String, password: String) { maybeFail(); signedUpAs = email; publishSession() }
+    private suspend fun publishSession() { authStatus.value = AuthStatus.SignedIn; if (slowAfterAuth) delay(500) }
     override suspend fun signOut() { authStatus.value = AuthStatus.SignedOut }
     override suspend fun bootstrap(): Bootstrap { maybeFail(); return bootstrap }
 
@@ -213,6 +217,16 @@ class AppControllerTest {
         c.signIn("an@example.com", "wrong password"); advanceUntilIdle()
         assertEquals(RootState.SignedOut, c.state.value.root)
         assertEquals("CREDENTIALS", c.state.value.error?.detail)
+        assertTrue(!c.state.value.busy)
+    }
+
+    /** Real SDK emits SignedIn before signUp/signIn returns (seen against hosted Supabase). */
+    @Test
+    fun signedInEmittedBeforeAuthCallReturnsStillLoadsBootstrap() = runTest {
+        val repo = FakeRepo().apply { slowAfterAuth = true }
+        val c = controller(repo); advanceUntilIdle()
+        c.signUp("an@example.com", "correct horse"); advanceUntilIdle()
+        assertEquals(RootState.NeedsProfile, c.state.value.root)
         assertTrue(!c.state.value.busy)
     }
 
