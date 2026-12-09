@@ -1,10 +1,14 @@
 package app.ourverse.android
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.ourverse.android.ui.AppChrome
 import app.ourverse.android.ui.OurverseApp
 import app.ourverse.android.ui.OurverseTheme
 
@@ -14,6 +18,26 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        setContent { OurverseTheme { OurverseApp(viewModel.controller) } }
+        if (savedInstanceState == null) viewModel.open(intent?.dataString)
+        setContent {
+            val route by viewModel.route.collectAsStateWithLifecycle()
+            val hideNames by viewModel.hideWidgetNames.collectAsStateWithLifecycle()
+            OurverseTheme {
+                OurverseApp(
+                    viewModel.controller,
+                    AppChrome(route, viewModel::routeHandled, hideNames, viewModel::setHideWidgetNames),
+                )
+            }
+        }
+    }
+
+    /** Widget tap while the app is already running (singleTop). */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        viewModel.open(intent.dataString)
+    }
+
+    companion object {
+        const val HOME_URI = "ourverse://home"
     }
 }

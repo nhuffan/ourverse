@@ -91,4 +91,34 @@
     <string name="err_network">No connection. Check your network and try again.</string>
     <string name="err_forbidden">You don\'t have permission to do that.</string>
     <string name="err_unknown">Something went wrong. Please try again.</string>
+
+    <!-- Stage 3: home, widget -->
+    <string name="widget_name">Love counter</string>
+    <string name="widget_description">Days together and your next anniversary.</string>
+    <string name="widget_placeholder_body">Open the app\nto sync</string>
+    <string name="widget_next">Next anniversary</string>
+    <string name="widget_today">Today</string>
+    <string name="widget_days">days</string>
+    <string name="widget_congrats">Happy anniversary 🎉</string>
+    <string name="celebrate_short_days">%1$s days 🎉</string>
+    <string name="celebrate_days">Today is day %1$s 🎉</string>
+    <string name="first_day">Your very first day ✨</string>
+    <string name="milestone_title">%1$s-day milestone</string>
+    <string name="widget_section">Widget</string>
+    <string name="hide_names">Hide names on widget</string>
+    <string name="widget_footer">The widget stores only your start date, timezone and (unless hidden) your names — never diary entries or answers. After signing out or disconnecting it shows a private placeholder.</string>
+    <string name="save">Save</string>
+    <string name="stale_data">Showing saved data</string>
+    <plurals name="widget_until">
+        <item quantity="one">%1$s · in %2$d day</item>
+        <item quantity="other">%1$s · in %2$d days</item>
+    </plurals>
+    <plurals name="celebrate_short_years">
+        <item quantity="one">%1$d year 🎉</item>
+        <item quantity="other">%1$d years 🎉</item>
+    </plurals>
+    <plurals name="celebrate_years">
+        <item quantity="one">%1$d year together today 🎉</item>
+        <item quantity="other">%1$d years together today 🎉</item>
+    </plurals>
 </resources>

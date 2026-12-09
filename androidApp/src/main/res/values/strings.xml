@@ -91,4 +91,31 @@
     <string name="err_network">Không có kết nối. Kiểm tra mạng rồi thử lại.</string>
     <string name="err_forbidden">Bạn không có quyền thực hiện thao tác này.</string>
     <string name="err_unknown">Đã có lỗi xảy ra. Vui lòng thử lại.</string>
+
+    <!-- Stage 3: home, widget -->
+    <string name="widget_name">Bộ đếm ngày yêu</string>
+    <string name="widget_description">Số ngày bên nhau và kỷ niệm sắp tới.</string>
+    <string name="widget_placeholder_body">Mở ứng dụng\nđể đồng bộ</string>
+    <string name="widget_next">Kỷ niệm tới</string>
+    <string name="widget_today">Hôm nay</string>
+    <string name="widget_days">ngày</string>
+    <string name="widget_congrats">Chúc mừng kỷ niệm 🎉</string>
+    <string name="celebrate_short_days">Tròn %1$s ngày 🎉</string>
+    <string name="celebrate_days">Hôm nay là ngày thứ %1$s 🎉</string>
+    <string name="first_day">Ngày đầu tiên của hai bạn ✨</string>
+    <string name="milestone_title">Mốc %1$s ngày</string>
+    <string name="widget_section">Widget</string>
+    <string name="hide_names">Ẩn tên trên widget</string>
+    <string name="widget_footer">Widget chỉ lưu ngày bắt đầu, múi giờ và (nếu bật) tên hai bạn — không có nhật ký hay câu trả lời. Khi đăng xuất hoặc ngắt kết nối, widget trở về trạng thái ẩn.</string>
+    <string name="save">Lưu</string>
+    <string name="stale_data">Đang hiển thị dữ liệu đã lưu</string>
+    <plurals name="widget_until">
+        <item quantity="other">%1$s · còn %2$d ngày</item>
+    </plurals>
+    <plurals name="celebrate_short_years">
+        <item quantity="other">Tròn %1$d năm 🎉</item>
+    </plurals>
+    <plurals name="celebrate_years">
+        <item quantity="other">Hôm nay tròn %1$d năm bên nhau 🎉</item>
+    </plurals>
 </resources>
