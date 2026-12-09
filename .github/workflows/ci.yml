@@ -19,8 +19,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Shared tests (JVM)
         run: ./gradlew :shared:testAndroidHostTest
-      - name: Android debug build + lint
-        run: ./gradlew :androidApp:assembleDebug :androidApp:lintDebug
+      - name: Android debug + release (R8) build, lint
+        run: ./gradlew :androidApp:assembleDebug :androidApp:assembleRelease :androidApp:lintDebug
 
   ios:
     runs-on: macos-26
@@ -37,15 +37,18 @@ jobs:
         run: |
           cd iosApp
           xcodebuild test -project Ourverse.xcodeproj -scheme Ourverse \
-            -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
-            CODE_SIGNING_ALLOWED=NO
+            -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
+          # Ad-hoc simulator signing (project.yml) is required for Keychain access; do not disable signing.
 
   database:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v1
-        with: { version: latest }
+        # Pinned to the version the tests were verified with locally (docs/BASELINE.md).
+        with: { version: 2.95.4 }
       - run: supabase start
       - run: supabase db reset
       - run: supabase test db
+      - name: Concurrent join (PAIR-01, exactly one winner)
+        run: bash supabase/tests/concurrency/join_race.sh
