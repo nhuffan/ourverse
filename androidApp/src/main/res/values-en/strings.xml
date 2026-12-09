@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_home">Today</string>
+    <string name="tab_diary">Diary</string>
+    <string name="tab_questions">Questions</string>
+    <string name="tab_us">Us</string>
+    <string name="days_together">days together</string>
+    <string name="next_anniversary_title">%1$d-year anniversary</string>
+    <string name="days_left">%1$d days left</string>
+    <string name="coming_soon">Coming soon</string>
+    <string name="demo_note">Demo data · Stage 1</string>
+</resources>

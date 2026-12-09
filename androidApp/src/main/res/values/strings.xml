@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Ourverse</string>
+    <string name="tab_home">Hôm nay</string>
+    <string name="tab_diary">Nhật ký</string>
+    <string name="tab_questions">Câu hỏi</string>
+    <string name="tab_us">Chúng mình</string>
+    <string name="days_together">ngày bên nhau</string>
+    <string name="next_anniversary_title">Tròn %1$d năm</string>
+    <string name="days_left">còn %1$d ngày</string>
+    <string name="coming_soon">Sắp có</string>
+    <string name="demo_note">Dữ liệu demo · Stage 1</string>
+</resources>
