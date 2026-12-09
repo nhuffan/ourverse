@@ -6,7 +6,87 @@
     <string name="tab_us">Us</string>
     <string name="days_together">days together</string>
     <string name="next_anniversary_title">%1$d-year anniversary</string>
-    <string name="days_left">%1$d days left</string>
+    <plurals name="days_left">
+        <item quantity="one">%1$d day left</item>
+        <item quantity="other">%1$d days left</item>
+    </plurals>
+    <string name="since_date">Since %1$s</string>
     <string name="coming_soon">Coming soon</string>
-    <string name="demo_note">Demo data · Stage 1</string>
+
+    <string name="config_missing_title">Server configuration missing</string>
+    <string name="config_missing_body">Run scripts/local-config.sh and rebuild.</string>
+
+    <string name="tagline">A tiny universe for just the two of you.</string>
+    <string name="email_label">Your email</string>
+    <string name="send_code">Send sign-in code</string>
+    <string name="signin_footer">Free · No ads · Nothing public</string>
+    <string name="otp_title">Enter code</string>
+    <string name="otp_subtitle">6-digit code sent to %1$s</string>
+    <string name="otp_label">Verification code</string>
+    <string name="confirm">Confirm</string>
+    <string name="back">Back</string>
+    <string name="more_options">Options</string>
+
+    <string name="profile_title">What\'s your name?</string>
+    <string name="profile_subtitle">Your partner will see this name. You can add a photo later.</string>
+    <string name="display_name">Display name</string>
+    <string name="continue_action">Continue</string>
+
+    <string name="pair_title">Pair up</string>
+    <string name="pair_subtitle">Every Ourverse has exactly two people.</string>
+    <string name="pair_create_title">Create a new space</string>
+    <string name="pair_create_detail">Get an invite code to send your partner</string>
+    <string name="pair_join_title">I have an invite code</string>
+    <string name="pair_join_detail">Enter the 6-character code you received</string>
+    <string name="invite_code">Invite code</string>
+    <string name="join">Join</string>
+    <string name="create_space">Create space</string>
+    <string name="invite_rules">Codes expire after 24 hours and work once</string>
+
+    <string name="invite_title">Invite your partner</string>
+    <string name="invite_subtitle">The second star is waiting. Send this code to join Ourverse together.</string>
+    <string name="invite_hidden">For security the code is only shown right after it is created. Create a new one to see it again.</string>
+    <string name="invite_expires">Expires %1$s</string>
+    <string name="invite_share_text">My Ourverse code: %1$s</string>
+    <string name="share_code">Share code</string>
+    <string name="new_code">New code</string>
+    <string name="check_again">Check again</string>
+    <string name="cancel_space">Cancel space</string>
+    <string name="cancel_space_title">Cancel the pending space?</string>
+    <string name="cancel_space_body">The invite code will stop working. You can create a new space any time.</string>
+    <string name="keep">Keep</string>
+
+    <string name="setup_title">Together since…</string>
+    <string name="setup_subtitle">Either of you can change this later in “Us”.</string>
+    <string name="shared_timezone">Shared time zone</string>
+    <string name="with_partner">With %1$s</string>
+    <string name="start_counting">Start counting</string>
+
+    <string name="relationship">Relationship</string>
+    <string name="start_date">Start date</string>
+    <string name="account">Account</string>
+    <string name="sign_out">Sign out</string>
+    <string name="disconnect_ellipsis">Disconnect…</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="disconnect_footer">Disconnecting archives the shared space; both of you lose access and it is not restored automatically.</string>
+    <string name="disconnect_title">Disconnect from %1$s?</string>
+    <string name="disconnect_body">The shared space will be archived. Neither of you will see old diary entries or questions, and it cannot be restored automatically.</string>
+    <string name="partner_fallback">your partner</string>
+    <string name="cancel">Cancel</string>
+    <string name="dismiss">Dismiss</string>
+
+    <string name="err_email">That email doesn\'t look right.</string>
+    <string name="err_otp">The code is wrong or has expired.</string>
+    <string name="err_name">Names need 1 to 50 characters.</string>
+    <string name="err_future_date">The start date can\'t be in the future.</string>
+    <string name="err_timezone">Invalid time zone.</string>
+    <string name="err_invite_invalid">That invite code is wrong or already used.</string>
+    <string name="err_invite_expired">That invite code has expired. Ask your partner for a new one.</string>
+    <string name="err_couple_full">This space already has two people.</string>
+    <string name="err_already_paired">You\'re already in another space.</string>
+    <string name="err_conflict">This was just changed on the other device. Please reload.</string>
+    <string name="err_rate_limited">Too many attempts. Please wait a moment.</string>
+    <string name="err_network">No connection. Check your network and try again.</string>
+    <string name="err_forbidden">You don\'t have permission to do that.</string>
+    <string name="err_unknown">Something went wrong. Please try again.</string>
 </resources>
