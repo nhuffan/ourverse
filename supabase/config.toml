@@ -411,3 +411,25 @@ s3_secret_key = "env(S3_SECRET_KEY)"
 # declarative_schema_path = "./database"
 # JSON string passed through to pg-delta SQL formatting.
 # format_options = "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":80,\"commaStyle\":\"trailing\"}"
+
+# ---------------------------------------------------------------------------
+# Hosted dev project (ourverse-dev, Singapore). Applied by `supabase config push`
+# when linked to this ref; overrides the local-only values above.
+# Keeps hosted defaults that local dev relaxes (email throttle, TOTP MFA).
+[remotes.ourverse-dev]
+project_id = "fosfocygposikswshpfy"
+
+[remotes.ourverse-dev.auth]
+site_url = "http://localhost:3000"
+additional_redirect_urls = []
+
+[remotes.ourverse-dev.auth.email]
+# OTP-only sign-in: entering the code proves the address, so no separate confirmation step.
+enable_confirmations = false
+max_frequency = "1m0s"
+otp_length = 6
+otp_expiry = 600
+
+[remotes.ourverse-dev.auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true

@@ -24,6 +24,18 @@
 | `xcodegen generate && xcodebuild build -scheme Ourverse -destination 'id=<iPhone 17 Pro>'` | ✅ BUILD SUCCEEDED (signed ad-hoc) |
 | iOS simulator E2E vs local Supabase (partner via `scripts/e2e-partner.sh`) | ✅ email OTP (Mailpit) → profile → create space (code shown, 24h expiry) → partner joins → "Check again" → relationship date → Home Ready (152 days since 2026-07-10, 213 days to 1st anniversary — hand-checked) → relaunch keeps session → disconnect (server: couple `disconnected`, 0/2 live members) → sign out → relaunch stays signed out |
 
+### Remote setup (same day)
+| Step | Result |
+|---|---|
+| `gh repo create nhuffan/ourverse --private --source=.` + push `main`, `stage-2-auth-pairing` | ✅ |
+| Supabase project `ourverse-dev` (ap-southeast-1, $0/month) + `supabase link` | ✅ ACTIVE_HEALTHY |
+| `supabase db push` | ✅ local and remote migration history match (`20261209120000`) |
+| Security advisor | 7× WARN `authenticated_security_definer_function_executable` — intentional public RPC surface (D-005); no RLS-disabled tables, no `private` exposure |
+| Anonymous REST smoke test (publishable key) | ✅ RPCs → 42501, `profiles` → 42501, `private` schema → PGRST106 (not exposed) |
+| `supabase config push` (auth) | ❌ **blocked**: free tier cannot change email templates while using Supabase's default email provider. Remote still sends 8-digit codes with a link-only template, so app sign-in against the hosted project does not work yet |
+
+**Needed from the owner:** configure custom SMTP for `ourverse-dev` (Dashboard → Authentication → SMTP; e.g. Resend/Postmark/SES), then run `supabase config push` (diff is limited to OTP length 6, expiry 10 min, no separate confirmation, OTP templates). The default provider also only delivers to org members, so SMTP is required for real testers anyway.
+
 ### Bugs found by tests / E2E and fixed
 - **Security:** Supabase default grants let `anon`/`authenticated` execute `private.*` functions (e.g. `issue_invite`). Explicit revokes added; pgTAP asserts privileges.
 - iOS session was not persisted: builds used `CODE_SIGNING_ALLOWED=NO`, so Keychain writes failed silently. Now ad-hoc signed; `KeychainStore` logs OSStatus codes (never values).
