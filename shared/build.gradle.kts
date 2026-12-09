@@ -16,6 +16,8 @@ kotlin {
         target.binaries.framework {
             baseName = "Shared"
             isStatic = true
+            // Swift sees LoveCounterFacade & co. through Shared, exactly as before the split.
+            export(project(":core"))
         }
     }
 
@@ -25,6 +27,7 @@ kotlin {
             languageSettings.optIn("kotlin.uuid.ExperimentalUuidApi")
         }
         commonMain.dependencies {
+            api(project(":core"))
             api(libs.kotlinx.datetime)
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.serialization.json)

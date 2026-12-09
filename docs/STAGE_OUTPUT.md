@@ -1,5 +1,36 @@
 # Stage output log
 
+## Stage 3 — Home/counter + native widgets (2026-12-10)
+
+### What changed
+- New network-free KMP module `:core` (D-008): `LoveCalendar`, `LoveCounterFacade` moved here (packages unchanged); new `app.ourverse.core.widget` with the spec §9 snapshot (`WidgetSnapshot` + codec, schema 1), `WidgetPresenter.displayAt` (placeholder on invalid/missing snapshot or clock before start) and `nextMidnights` (couple-timezone midnights, DST-safe). `:shared` re-exports it (`api` + `export`).
+- `:shared` `WidgetBridge`: Ready + active couple → write; SignedOut/Unpaired/WaitingPartner/disconnected → clear; Loading → keep; unchanged content → no rewrite/reload.
+- **iOS:** WidgetKit extension `OurverseWidget` (small/medium, concept C gradient, static) linking only `OurverseCore`; App Group `group.com.ourverse.app` snapshot (atomic, `completeFileProtectionUntilFirstUserAuthentication`); timeline of 7 couple-local midnights; `ourverse://home` deep link → Home tab. Home: pair header, celebration banner, "Từ dd/MM/yyyy", next anniversary + next day-milestone cards, date subtitle, pull-to-refresh, recompute on foreground/time change. Us: edit start date (LOVE-01, graphical picker in couple timezone, ≤ today), "Ẩn tên trên widget" toggle.
+- **Android:** Glance widget (responsive small/medium, Material You dynamic color), snapshot in `noBackupFilesDir` via `AtomicFile`, WorkManager unique one-shot refresh at next couple-local midnight + 1 min, tap → `ourverse://home` (singleTop). Home/Us have the same features as iOS (M3 `DatePickerDialog` with `SelectableDates` ≤ today in couple timezone; hide-names `Switch`). English widget/celebration strings use plurals.
+- CI runs `:core` tests on JVM and iOS simulator.
+
+### Commands and results
+| Command | Result |
+|---|---|
+| `./gradlew :core:allTests :shared:allTests` | ✅ core 17/17, shared 16/16 + bridge tests, per target (JVM + iosSimulatorArm64) |
+| `./gradlew :androidApp:assembleDebug :androidApp:assembleRelease :androidApp:lintDebug` | ✅ builds (R8 OK); lint 0 errors, 3 warnings (OldTargetApi, MissingApplicationIcon, one UseKtx) |
+| `xcodegen generate && xcodebuild test` (iPhone 17 Pro sim) | ✅ TEST SUCCEEDED |
+
+### iOS runtime verification (simulator, local stack)
+- Snapshot file has exactly the 7 contract keys (no tokens, no answers).
+- Widget gallery shows sample data without names; small + medium widgets show real data (9 days, 01/12/2027, 356 days left).
+- Hide-names toggle updates both widgets immediately; widget tap switches Us → Home.
+- Editing the start date to 01/09/2026 → banner "Hôm nay là ngày thứ 100 🎉", next milestone 200; widgets show 100 / "Tròn 100 ngày 🎉".
+- Sign out → both widgets show the "Mở ứng dụng để đồng bộ" placeholder.
+
+### Not verified
+- **Android runtime** (no system image/AVD on this machine): Glance widget rendering, midnight worker, deep link and date picker are build/lint-checked only.
+- Real midnight rollover on device (OS-scheduled; no SLA per spec §9).
+- Hosted stack for Stage 3 flows (verified on local only).
+
+### Next
+Stage 4.
+
 ## Stage 2.1 — Remote setup and email + password auth (2026-12-09)
 
 ### What changed

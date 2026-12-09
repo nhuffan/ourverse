@@ -19,6 +19,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -29,8 +31,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SelectableDates
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -42,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -61,9 +68,18 @@ import app.ourverse.shared.presentation.LoveCounterFacade
 import app.ourverse.shared.presentation.LoveCounterState
 import app.ourverse.shared.presentation.RootState
 
+/** Activity-level inputs that are not part of the shared state machine. */
+data class AppChrome(
+    /** Pending widget deep link ("home"), consumed once by the tab shell. */
+    val route: String? = null,
+    val onRouteHandled: () -> Unit = {},
+    val hideWidgetNames: Boolean = false,
+    val setHideWidgetNames: (Boolean) -> Unit = {},
+)
+
 /** Routes on the shared root state (spec §3) — the same state machine iOS renders. */
 @Composable
-fun OurverseApp(controller: AppController?) {
+fun OurverseApp(controller: AppController?, chrome: AppChrome = AppChrome()) {
     if (controller == null) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(32.dp)) {
@@ -88,7 +104,7 @@ fun OurverseApp(controller: AppController?) {
             RootState.Unpaired -> PairScreen(state, controller)
             RootState.WaitingPartner -> InviteScreen(state, controller)
             RootState.NeedsRelationshipSetup -> RelationshipSetupScreen(state, controller)
-            RootState.Ready -> MainTabs(state, controller)
+            RootState.Ready -> MainTabs(state, controller, chrome)
             RootState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         }
     }
@@ -103,8 +119,14 @@ private enum class Tab(@StringRes val label: Int, val icon: ImageVector) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun MainTabs(state: AppUiState, controller: AppController) {
+private fun MainTabs(state: AppUiState, controller: AppController, chrome: AppChrome) {
     var selected by rememberSaveable { mutableIntStateOf(0) }
+    LaunchedEffect(chrome.route) {
+        if (chrome.route == "home") {
+            selected = Tab.Home.ordinal
+            chrome.onRouteHandled()
+        }
+    }
     val tab = Tab.entries[selected]
     Scaffold(
         topBar = { LargeTopAppBar(title = { Text(stringResource(tab.label)) }) },
@@ -123,8 +145,8 @@ private fun MainTabs(state: AppUiState, controller: AppController) {
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (tab) {
-                Tab.Home -> state.couple?.let { HomeScreen(it) }
-                Tab.Us -> UsScreen(state, controller)
+                Tab.Home -> state.couple?.let { HomeScreen(state, it) }
+                Tab.Us -> UsScreen(state, controller, chrome)
                 else -> ComingSoon()
             }
         }
@@ -132,21 +154,50 @@ private fun MainTabs(state: AppUiState, controller: AppController) {
 }
 
 @Composable
-private fun HomeScreen(couple: Couple) {
+private fun HomeScreen(state: AppUiState, couple: Couple) {
     val start = couple.startedOnIso ?: return
     val zone = couple.timeZone ?: return
-    // Recomputed when the server version changes (partner edited the date) — spec LOVE-01.
-    val summary = remember(couple.version, start, zone) { LoveCounterFacade().summary(start, zone) }
-    HomeContent(summary)
+    // Recompute when the server version changes (partner edited the date) and whenever the app
+    // returns to the foreground, so the count rolls over at the couple's midnight (LOVE-02).
+    var resumes by remember { mutableIntStateOf(0) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { resumes++ }
+    val summary = remember(couple.version, start, zone, resumes) { LoveCounterFacade().summary(start, zone) }
+    HomeContent(summary, state.profile?.displayName.orEmpty(), state.partner?.displayName.orEmpty(), state.stale)
 }
 
 @Composable
-private fun HomeContent(state: LoveCounterState) {
+private fun HomeContent(state: LoveCounterState, me: String, partner: String, stale: Boolean = false) {
     val days = stringResource(R.string.days_together)
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Avatar(me.take(1).uppercase(), listOf(Color(0xFF5AC8FA), Color(0xFF3A6DF0)), 32)
+            Avatar(partner.take(1).uppercase(), listOf(Color(0xFFFFB37B), Color(0xFFFF5E8A)), 32, Modifier.offset(x = (-8).dp))
+            Column(Modifier.padding(start = 4.dp)) {
+                Text("$me & $partner", style = MaterialTheme.typography.titleSmall)
+                Text(
+                    todayLabel(),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        celebrationText(state)?.let { text ->
+            Card(
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(
+                    text,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp).align(Alignment.CenterHorizontally),
+                )
+            }
+        }
         Card(
             shape = RoundedCornerShape(32.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
@@ -170,34 +221,76 @@ private fun HomeContent(state: LoveCounterState) {
             }
         }
         Text(
-            stringResource(R.string.since_date, state.startedOnIso),
+            stringResource(R.string.since_date, shortDate(state.startedOnIso)),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.align(Alignment.CenterHorizontally),
         )
-        Card(
-            shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.next_anniversary_title, state.nextAnniversaryYears), style = MaterialTheme.typography.titleMedium)
-                    Text(state.nextAnniversaryIso, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                Text(
-                    pluralStringResource(R.plurals.days_left, state.daysUntilNextAnniversary, state.daysUntilNextAnniversary),
-                    color = MaterialTheme.colorScheme.tertiary,
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
+        UpcomingCard(
+            title = stringResource(R.string.next_anniversary_title, state.nextAnniversaryYears),
+            date = shortDate(state.nextAnniversaryIso),
+            daysLeft = state.daysUntilNextAnniversary,
+        )
+        if (state.nextDayMilestone > 0) {
+            UpcomingCard(
+                title = stringResource(R.string.milestone_title, formatDays(state.nextDayMilestone)),
+                date = null,
+                daysLeft = state.daysUntilNextDayMilestone,
+            )
+        }
+        if (stale) {
+            Text(
+                stringResource(R.string.stale_data),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+            )
         }
     }
 }
 
 @Composable
-private fun UsScreen(state: AppUiState, controller: AppController) {
+private fun UpcomingCard(title: String, date: String?, daysLeft: Int) {
+    Card(
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                if (date != null) Text(date, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Text(
+                pluralStringResource(R.plurals.days_left, daysLeft, daysLeft),
+                color = MaterialTheme.colorScheme.tertiary,
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
+    }
+}
+
+@Composable
+private fun celebrationText(s: LoveCounterState): String? = when {
+    s.celebratingYears > 0 -> pluralStringResource(R.plurals.celebrate_years, s.celebratingYears, s.celebratingYears)
+    s.celebratingDays > 0 -> stringResource(R.string.celebrate_days, formatDays(s.celebratingDays))
+    s.daysTogether == 0 -> stringResource(R.string.first_day)
+    else -> null
+}
+
+@Composable
+private fun todayLabel(): String {
+    val locale = LocalConfiguration.current.locales[0]
+    return remember(locale) {
+        java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("EEEE, d MMMM", locale))
+            .replaceFirstChar { it.titlecase(locale) }
+    }
+}
+
+@Composable
+private fun UsScreen(state: AppUiState, controller: AppController, chrome: AppChrome) {
     var confirmDisconnect by remember { mutableStateOf(false) }
+    var editingDate by remember { mutableStateOf(false) }
     val partnerName = state.partner?.displayName ?: stringResource(R.string.partner_fallback)
     val rowColors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
     Column(
@@ -222,9 +315,11 @@ private fun UsScreen(state: AppUiState, controller: AppController) {
         }
         SectionLabel(R.string.relationship)
         Card(shape = RoundedCornerShape(24.dp)) {
+            // LOVE-01: either active member can change it (optimistic version check on the server).
             ListItem(
-                trailingContent = { Text(state.couple?.startedOnIso ?: "—") },
+                trailingContent = { Text(state.couple?.startedOnIso?.let(::shortDate) ?: "—") },
                 colors = rowColors,
+                modifier = Modifier.clickable(enabled = state.couple?.startedOnIso != null) { editingDate = true },
             ) { Text(stringResource(R.string.start_date)) }
             HorizontalDivider()
             ListItem(
@@ -232,6 +327,20 @@ private fun UsScreen(state: AppUiState, controller: AppController) {
                 colors = rowColors,
             ) { Text(stringResource(R.string.shared_timezone)) }
         }
+        SectionLabel(R.string.widget_section)
+        Card(shape = RoundedCornerShape(24.dp)) {
+            ListItem(
+                trailingContent = { Switch(checked = chrome.hideWidgetNames, onCheckedChange = chrome.setHideWidgetNames) },
+                colors = rowColors,
+                modifier = Modifier.clickable { chrome.setHideWidgetNames(!chrome.hideWidgetNames) },
+            ) { Text(stringResource(R.string.hide_names)) }
+        }
+        Text(
+            stringResource(R.string.widget_footer),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 8.dp),
+        )
         SectionLabel(R.string.account)
         Card(shape = RoundedCornerShape(24.dp)) {
             ListItem(
@@ -253,6 +362,18 @@ private fun UsScreen(state: AppUiState, controller: AppController) {
         )
         state.error?.let { ErrorBanner(it, controller::dismissError) }
     }
+    val couple = state.couple
+    if (editingDate && couple?.startedOnIso != null && couple.timeZone != null) {
+        EditStartDateDialog(
+            currentIso = couple.startedOnIso!!,
+            timeZone = couple.timeZone!!,
+            onDismiss = { editingDate = false },
+            onSave = { iso ->
+                editingDate = false
+                controller.saveRelationship(iso, couple.timeZone!!)
+            },
+        )
+    }
     if (confirmDisconnect) {
         AlertDialog(
             onDismissRequest = { confirmDisconnect = false },
@@ -265,6 +386,35 @@ private fun UsScreen(state: AppUiState, controller: AppController) {
             },
             dismissButton = { TextButton(onClick = { confirmDisconnect = false }) { Text(stringResource(R.string.cancel)) } },
         )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun EditStartDateDialog(currentIso: String, timeZone: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
+    // Material DatePicker works in UTC-midnight millis; "today" is judged in the couple's timezone.
+    val todayUtc = remember(timeZone) {
+        java.time.LocalDate.now(java.time.ZoneId.of(timeZone)).atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli()
+    }
+    val pickerState = rememberDatePickerState(
+        initialSelectedDateMillis = java.time.LocalDate.parse(currentIso).atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli(),
+        selectableDates = object : SelectableDates {
+            override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis <= todayUtc
+        },
+    )
+    val selectedIso = pickerState.selectedDateMillis?.let {
+        java.time.Instant.ofEpochMilli(it).atZone(java.time.ZoneOffset.UTC).toLocalDate().toString()
+    }
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(enabled = selectedIso != null && selectedIso != currentIso, onClick = { selectedIso?.let(onSave) }) {
+                Text(stringResource(R.string.save))
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    ) {
+        DatePicker(state = pickerState, title = { Text(stringResource(R.string.setup_title), Modifier.padding(start = 24.dp, top = 16.dp)) })
     }
 }
 
@@ -287,8 +437,11 @@ private fun ComingSoon() {
 
 private fun formatDays(n: Int): String = n.toString().reversed().chunked(3).joinToString(".").reversed()
 
+/** "2026-12-01" → "01/12/2026". */
+private fun shortDate(iso: String): String = iso.split("-").takeIf { it.size == 3 }?.reversed()?.joinToString("/") ?: iso
+
 @Preview
 @Composable
 private fun HomePreview() {
-    OurverseTheme(dark = true) { HomeContent(LoveCounterFacade().summary("2023-07-10", "Asia/Ho_Chi_Minh")) }
+    OurverseTheme(dark = true) { HomeContent(LoveCounterFacade().summary("2023-07-10", "Asia/Ho_Chi_Minh"), "M", "A") }
 }

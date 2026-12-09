@@ -40,3 +40,10 @@ Compose BOM 2026.12 requires compileSdk ≥ 37.1. targetSdk stays 36 until behav
 - No password reset yet (it needs email). Users who forget their password need support until SMTP or Sign in with Apple/Google is added.
 - Minimum password length 8 (`supabase/config.toml` and `AppController.MIN_PASSWORD`). Hosted keeps a 1-minute email throttle and TOTP MFA via `[remotes.ourverse-dev]`.
 - Upgrade path: add Sign in with Apple / Google (`signInWithIdToken`) or OTP once SMTP exists; the shared `AccountRepository` hides the method from the UI state machine.
+
+## D-008 · Network-free `:core` module for widgets; widget snapshot storage (Stage 3, 2026-12-10)
+**Decision:** the love calendar, counter facade and widget snapshot/presenter live in a new KMP module `:core` with no network/auth dependencies. The iOS widget extension links only the `OurverseCore` framework; the app keeps `Shared` (which re-exports `:core`). Snapshot storage: iOS App Group file `widget-snapshot.json` (atomic write, `completeFileProtectionUntilFirstUserAuthentication`); Android app-private `noBackupFilesDir` file via `AtomicFile`.
+
+**Why:** widget extensions have tight memory limits, and linking Supabase/Ktor into them is unnecessary (debug dylib ~7.6 MB vs ~23 MB). One Kotlin calculator still drives app and widgets, so the counts cannot drift. The snapshot holds only spec §9 fields (couple id, start date, timezone, optional names, updatedAt): no tokens, no diary content or answers. Android excludes it from backup.
+
+**Consequences:** the widget counts offline from the last snapshot; it is cleared on sign-out, unpair or disconnect, which shows a generic placeholder. Refresh happens at OS discretion: iOS timeline entries at couple-local midnights, Android WorkManager one-shot + app sync.
