@@ -1,0 +1,35 @@
+package app.ourverse.shared.domain.repository
+
+import app.ourverse.shared.domain.model.Bootstrap
+import app.ourverse.shared.domain.model.Couple
+import app.ourverse.shared.domain.model.Invite
+import app.ourverse.shared.domain.model.Profile
+import kotlinx.coroutines.flow.Flow
+
+enum class AuthStatus { Initializing, SignedIn, SignedOut }
+
+/**
+ * Auth + pairing operations. Implementations throw [app.ourverse.shared.core.OurverseException].
+ * Every mutation takes a client-generated operation id that callers reuse when retrying.
+ */
+interface AccountRepository {
+    val authStatus: Flow<AuthStatus>
+
+    suspend fun sendOtp(email: String)
+    suspend fun verifyOtp(email: String, code: String)
+    suspend fun signOut()
+
+    suspend fun bootstrap(): Bootstrap
+    suspend fun upsertProfile(displayName: String, locale: String, operationId: String): Profile
+    suspend fun createCouple(operationId: String): Invite
+    suspend fun rotateInvite(coupleId: String, operationId: String): Invite
+    suspend fun joinCouple(code: String, operationId: String): String
+    suspend fun updateRelationship(
+        coupleId: String,
+        startedOnIso: String,
+        timeZone: String,
+        expectedVersion: Int,
+        operationId: String,
+    ): Couple
+    suspend fun disconnect(coupleId: String, operationId: String)
+}

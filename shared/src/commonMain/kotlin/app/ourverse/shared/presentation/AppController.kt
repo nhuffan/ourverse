@@ -1,0 +1,273 @@
+package app.ourverse.shared.presentation
+
+import app.ourverse.shared.core.AppError
+import app.ourverse.shared.core.ErrorCode
+import app.ourverse.shared.core.OurverseException
+import app.ourverse.shared.data.remote.SupabaseAccountRepository
+import app.ourverse.shared.data.remote.SupabaseConfig
+import app.ourverse.shared.data.remote.createOurverseSupabase
+import app.ourverse.shared.domain.love.LoveCalendar
+import app.ourverse.shared.domain.love.StartDateValidation
+import app.ourverse.shared.domain.model.Bootstrap
+import app.ourverse.shared.domain.model.Couple
+import app.ourverse.shared.domain.model.InviteRules
+import app.ourverse.shared.domain.model.PartnerProfile
+import app.ourverse.shared.domain.model.Profile
+import app.ourverse.shared.domain.model.ProfileRules
+import app.ourverse.shared.domain.model.SetupState
+import app.ourverse.shared.domain.repository.AccountRepository
+import app.ourverse.shared.domain.repository.AuthStatus
+import app.ourverse.shared.platform.SecureStore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlin.time.Clock
+import kotlin.uuid.Uuid
+
+/** Root states from spec §3. */
+enum class RootState { Loading, SignedOut, NeedsProfile, Unpaired, WaitingPartner, NeedsRelationshipSetup, Ready }
+
+data class AppUiState(
+    val root: RootState = RootState.Loading,
+    val busy: Boolean = false,
+    val error: AppError? = null,
+    /** SignedOut with a non-null email = the OTP entry step. */
+    val otpEmail: String? = null,
+    val profile: Profile? = null,
+    val partner: PartnerProfile? = null,
+    val couple: Couple? = null,
+    /** Plaintext code is only known right after create/rotate; the server keeps a digest. */
+    val inviteCode: String? = null,
+    val inviteExpiresAtIso: String? = null,
+    /** Last refresh failed for a transient reason; UI shows cached/stale + retry. */
+    val stale: Boolean = false,
+) {
+    companion object {
+        /** Swift has no access to Kotlin default arguments. */
+        val Initial = AppUiState()
+    }
+}
+
+fun interface Cancellable { fun cancel() }
+
+/**
+ * Shared onboarding/session state machine used by both apps. UI calls the intent methods and
+ * renders [state]; nothing here is platform specific.
+ */
+class AppController(
+    private val repository: AccountRepository,
+    private val scope: CoroutineScope,
+    private val clock: Clock = Clock.System,
+    private val deviceLocale: () -> String = { "vi" },
+) {
+    private val _state = MutableStateFlow(AppUiState())
+    val state: StateFlow<AppUiState> = _state.asStateFlow()
+
+    /** Operation ids per intent, reused across retries until the server answers definitively (spec §6, §8). */
+    private val pendingOperations = mutableMapOf<String, String>()
+
+    init {
+        scope.launch {
+            repository.authStatus.collect { status ->
+                when (status) {
+                    AuthStatus.Initializing -> _state.update { it.copy(root = RootState.Loading) }
+                    AuthStatus.SignedIn -> refresh()
+                    AuthStatus.SignedOut -> {
+                        pendingOperations.clear()
+                        _state.update { AppUiState(root = RootState.SignedOut, otpEmail = it.otpEmail) }
+                    }
+                }
+            }
+        }
+    }
+
+    /** Swift bridge: observe state on the main thread; cancel when the view model goes away. */
+    fun watch(onChange: (AppUiState) -> Unit): Cancellable {
+        val job = scope.launch { state.collect { onChange(it) } }
+        return Cancellable { job.cancel() }
+    }
+
+    fun dismissError() = _state.update { it.copy(error = null) }
+
+    // ---- auth (AUTH-01)
+
+    fun sendCode(email: String) {
+        val trimmed = email.trim()
+        if (!EMAIL.matches(trimmed)) return fail(AppError(ErrorCode.INVALID_INPUT, "EMAIL_INVALID"))
+        run {
+            repository.sendOtp(trimmed)
+            _state.update { it.copy(otpEmail = trimmed) }
+        }
+    }
+
+    fun verifyCode(code: String) {
+        val email = _state.value.otpEmail ?: return
+        val digits = code.filter(Char::isDigit)
+        if (digits.length != 6) return fail(AppError(ErrorCode.INVALID_INPUT, "OTP_INVALID"))
+        run { repository.verifyOtp(email, digits) } // authStatus → SignedIn → refresh()
+    }
+
+    fun changeEmail() = _state.update { it.copy(otpEmail = null, error = null) }
+
+    fun signOut() = run {
+        repository.signOut()
+        // Local private content is purged by the SignedOut transition (no caches exist yet in Stage 2).
+        _state.value = AppUiState(root = RootState.SignedOut)
+    }
+
+    // ---- bootstrap
+
+    fun refresh() = run(markStaleOnNetworkError = true) { apply(repository.bootstrap()) }
+
+    // ---- profile (AUTH-02)
+
+    fun saveProfile(displayName: String) {
+        if (!ProfileRules.isValidName(displayName)) {
+            return fail(AppError(ErrorCode.INVALID_INPUT, "DISPLAY_NAME_LENGTH"))
+        }
+        val name = ProfileRules.normalizeName(displayName)
+        val locale = if (deviceLocale().startsWith("en")) "en" else "vi"
+        mutate("profile:$name:$locale") { op ->
+            repository.upsertProfile(name, locale, op)
+            apply(repository.bootstrap())
+        }
+    }
+
+    // ---- pairing (PAIR-01/02)
+
+    fun createSpace() = mutate("create_couple") { op ->
+        val invite = repository.createCouple(op)
+        apply(repository.bootstrap())
+        _state.update { it.copy(inviteCode = invite.code, inviteExpiresAtIso = invite.expiresAtIso) }
+    }
+
+    fun rotateInvite() {
+        val coupleId = _state.value.couple?.id ?: return
+        mutate("rotate:$coupleId") { op ->
+            val invite = repository.rotateInvite(coupleId, op)
+            _state.update { it.copy(inviteCode = invite.code, inviteExpiresAtIso = invite.expiresAtIso) }
+        }
+    }
+
+    fun joinSpace(code: String) {
+        if (!InviteRules.isWellFormed(code)) return fail(AppError(ErrorCode.INVITE_INVALID))
+        val normalized = InviteRules.normalize(code)
+        mutate("join:$normalized") { op ->
+            repository.joinCouple(normalized, op)
+            apply(repository.bootstrap())
+        }
+    }
+
+    fun disconnect() {
+        val coupleId = _state.value.couple?.id ?: return
+        mutate("disconnect:$coupleId") { op ->
+            repository.disconnect(coupleId, op)
+            _state.update { it.copy(inviteCode = null, inviteExpiresAtIso = null) }
+            apply(repository.bootstrap())
+        }
+    }
+
+    // ---- relationship setup (LOVE-01)
+
+    fun saveRelationship(startedOnIso: String, timeZoneId: String) {
+        val couple = _state.value.couple ?: return
+        val date = runCatching { LocalDate.parse(startedOnIso) }.getOrNull()
+            ?: return fail(AppError(ErrorCode.INVALID_INPUT, "DATE"))
+        val tz = runCatching { TimeZone.of(timeZoneId) }.getOrNull()
+            ?: return fail(AppError(ErrorCode.INVALID_INPUT, "TIMEZONE"))
+        val today = LoveCalendar(clock).today(tz)
+        if (LoveCalendar.validateStartDate(date, today) == StartDateValidation.FutureDate) {
+            return fail(AppError(ErrorCode.INVALID_INPUT, "FUTURE_DATE"))
+        }
+        mutate("relationship:${couple.id}:$date:$timeZoneId:${couple.version}") { op ->
+            repository.updateRelationship(couple.id, date.toString(), timeZoneId, couple.version, op)
+            apply(repository.bootstrap())
+        }
+    }
+
+    // ---- internals
+
+    private fun apply(bootstrap: Bootstrap) = _state.update { current ->
+        val sameCouple = current.couple?.id == bootstrap.couple?.id
+        current.copy(
+            root = bootstrap.state.toRoot(),
+            profile = bootstrap.profile,
+            partner = bootstrap.partner,
+            couple = bootstrap.couple,
+            inviteCode = if (sameCouple && bootstrap.state == SetupState.WaitingPartner) current.inviteCode else null,
+            inviteExpiresAtIso = bootstrap.inviteExpiresAtIso,
+            otpEmail = null,
+            stale = false,
+        )
+    }
+
+    private fun mutate(intent: String, block: suspend (operationId: String) -> Unit) {
+        val operationId = pendingOperations.getOrPut(intent) { Uuid.random().toString() }
+        run(onError = { error -> if (!error.code.isRetriable) pendingOperations.remove(intent) }) {
+            block(operationId)
+            pendingOperations.remove(intent)
+        }
+    }
+
+    private fun run(
+        markStaleOnNetworkError: Boolean = false,
+        onError: (AppError) -> Unit = {},
+        block: suspend () -> Unit,
+    ) {
+        if (_state.value.busy) return
+        _state.update { it.copy(busy = true, error = null) }
+        scope.launch {
+            try {
+                block()
+            } catch (e: OurverseException) {
+                onError(e.error)
+                if (e.error.code == ErrorCode.UNAUTHENTICATED) {
+                    _state.value = AppUiState(root = RootState.SignedOut)
+                } else {
+                    _state.update {
+                        it.copy(error = e.error, stale = it.stale || (markStaleOnNetworkError && e.error.code == ErrorCode.NETWORK))
+                    }
+                }
+            } finally {
+                _state.update { it.copy(busy = false) }
+            }
+        }
+    }
+
+    private fun fail(error: AppError) = _state.update { it.copy(error = error) }
+
+    private fun SetupState.toRoot() = when (this) {
+        SetupState.NeedsProfile -> RootState.NeedsProfile
+        SetupState.Unpaired -> RootState.Unpaired
+        SetupState.WaitingPartner -> RootState.WaitingPartner
+        SetupState.NeedsRelationshipSetup -> RootState.NeedsRelationshipSetup
+        SetupState.Ready -> RootState.Ready
+    }
+
+    companion object {
+        private val EMAIL = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
+
+        /** Production wiring used by both apps (constructor injection, no DI framework). */
+        fun create(config: SupabaseConfig, secureStore: SecureStore, deviceLocale: String): AppController =
+            create(config, secureStore, deviceLocale, MainScope())
+
+        /** Android passes `viewModelScope` so work is cancelled with the ViewModel. */
+        fun create(
+            config: SupabaseConfig,
+            secureStore: SecureStore,
+            deviceLocale: String,
+            scope: CoroutineScope,
+        ): AppController =
+            AppController(
+                repository = SupabaseAccountRepository(createOurverseSupabase(config, secureStore)),
+                scope = scope,
+                deviceLocale = { deviceLocale },
+            )
+    }
+}
