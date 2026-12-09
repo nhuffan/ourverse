@@ -27,8 +27,7 @@ struct RootView: View {
 
     @ViewBuilder private var content: some View {
         switch model.state.root {
-        case .signedout:
-            if let email = model.state.otpEmail { OtpView(email: email) } else { SignInView() }
+        case .signedout: SignInView()
         case .needsprofile: ProfileSetupView()
         case .unpaired: PairView()
         case .waitingpartner: InviteView()

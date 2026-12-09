@@ -31,9 +31,8 @@ final class AppModel {
     }
 
     // Intents — forwarded 1:1 to the shared controller.
-    func sendCode(_ email: String) { controller?.sendCode(email: email) }
-    func verifyCode(_ code: String) { controller?.verifyCode(code: code) }
-    func changeEmail() { controller?.changeEmail() }
+    func signIn(email: String, password: String) { controller?.signIn(email: email, password: password) }
+    func signUp(email: String, password: String) { controller?.signUp(email: email, password: password) }
     func saveProfile(_ name: String) { controller?.saveProfile(displayName: name) }
     func createSpace() { controller?.createSpace() }
     func joinSpace(_ code: String) { controller?.joinSpace(code: code) }

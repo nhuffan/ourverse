@@ -1,77 +1,62 @@
 import SwiftUI
 import Shared
 
-// MARK: - Sign in (AUTH-01)
+// MARK: - Sign in (AUTH-01, email + password — D-007)
 
 struct SignInView: View {
+    enum Mode: Hashable { case signIn, signUp }
+
     @Environment(AppModel.self) private var model
+    @State private var mode = Mode.signIn
     @State private var email = ""
+    @State private var password = ""
+    @FocusState private var focus: Field?
+    private enum Field { case email, password }
 
     var body: some View {
         OnboardingScreen(title: "Ourverse", subtitle: "Vũ trụ nhỏ chỉ dành cho hai người.") {
-            MiniOrbit().frame(maxWidth: .infinity).padding(.vertical, 24)
-            FieldBox {
-                TextField("Email của bạn", text: $email)
-                    .textContentType(.emailAddress)
-                    .keyboardType(.emailAddress)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .submitLabel(.send)
-                    .onSubmit { model.sendCode(email) }
+            MiniOrbit().frame(maxWidth: .infinity).padding(.vertical, 16)
+            Picker("Chế độ", selection: $mode) {
+                Text("Đăng nhập").tag(Mode.signIn)
+                Text("Tạo tài khoản").tag(Mode.signUp)
+            }
+            .pickerStyle(.segmented)
+            .padding(.bottom, 12)
+            VStack(spacing: 10) {
+                FieldBox {
+                    TextField("Email", text: $email)
+                        .textContentType(.username)
+                        .keyboardType(.emailAddress)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .submitLabel(.next)
+                        .focused($focus, equals: .email)
+                        .onSubmit { focus = .password }
+                }
+                FieldBox {
+                    SecureField(mode == .signUp ? "Mật khẩu (ít nhất 8 ký tự)" : "Mật khẩu", text: $password)
+                        .textContentType(mode == .signUp ? .newPassword : .password)
+                        .submitLabel(.go)
+                        .focused($focus, equals: .password)
+                        .onSubmit(submit)
+                }
             }
             if let error = model.state.error { ErrorBanner(error: error, onDismiss: model.dismissError).padding(.top, 12) }
         } actions: {
-            PrimaryButton(title: "Gửi mã đăng nhập", busy: model.state.busy, disabled: email.isEmpty) {
-                model.sendCode(email)
-            }
+            PrimaryButton(title: mode == .signUp ? "Tạo tài khoản" : "Đăng nhập", busy: model.state.busy,
+                          disabled: email.isEmpty || password.isEmpty, action: submit)
             Text("Miễn phí · Không quảng cáo · Không chia sẻ công khai")
                 .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity)
         }
+        .onChange(of: mode) { model.dismissError() }
     }
-}
 
-struct OtpView: View {
-    @Environment(AppModel.self) private var model
-    @State private var code = ""
-    @FocusState private var focused: Bool
-    let email: String
-
-    var body: some View {
-        OnboardingScreen(title: "Nhập mã", subtitle: "Mã 6 số đã gửi tới \(email)", showsBack: true, onBack: model.changeEmail) {
-            ZStack {
-                TextField("", text: $code)
-                    .keyboardType(.numberPad)
-                    .textContentType(.oneTimeCode)
-                    .focused($focused)
-                    // Invisible input that drives the six boxes; keep it tiny so its text never shows through.
-                    .foregroundStyle(.clear).tint(.clear)
-                    .frame(width: 1, height: 1).opacity(0.01)
-                    .onChange(of: code) { _, new in
-                        code = String(new.filter(\.isNumber).prefix(6))
-                        if code.count == 6 { model.verifyCode(code) }
-                    }
-                    .accessibilityLabel(Text("Mã xác thực"))
-                HStack(spacing: 8) {
-                    ForEach(0..<6, id: \.self) { i in
-                        let chars = Array(code)
-                        Text(i < chars.count ? String(chars[i]) : "")
-                            .font(.title2.monospacedDigit().weight(.semibold))
-                            .frame(width: 44, height: 54)
-                            .background(.background.opacity(0.55), in: .rect(cornerRadius: 12))
-                            .overlay(RoundedRectangle(cornerRadius: 12)
-                                .stroke(i == chars.count ? Theme.accent : .primary.opacity(0.12), lineWidth: i == chars.count ? 2 : 1))
-                    }
-                }
-                .accessibilityHidden(true)
-            }
-            .frame(maxWidth: .infinity)
-            .contentShape(Rectangle())
-            .onTapGesture { focused = true }
-            if let error = model.state.error { ErrorBanner(error: error, onDismiss: model.dismissError).padding(.top, 12) }
-        } actions: {
-            PrimaryButton(title: "Xác nhận", busy: model.state.busy, disabled: code.count != 6) { model.verifyCode(code) }
+    private func submit() {
+        focus = nil
+        switch mode {
+        case .signIn: model.signIn(email: email, password: password)
+        case .signUp: model.signUp(email: email, password: password)
         }
-        .onAppear { focused = true }
     }
 }
 
