@@ -155,7 +155,10 @@ enum ErrorText {
     static func message(_ error: AppError) -> LocalizedStringKey {
         switch (error.code, error.detail) {
         case (.invalidInput, "EMAIL_INVALID"): return "Email chưa đúng định dạng."
-        case (.invalidInput, "OTP_INVALID"): return "Mã không đúng hoặc đã hết hạn."
+        case (.invalidInput, "CREDENTIALS"): return "Email hoặc mật khẩu không đúng."
+        case (.invalidInput, "EMAIL_TAKEN"): return "Email này đã có tài khoản. Hãy chọn Đăng nhập."
+        case (.invalidInput, "PASSWORD_SHORT"): return "Mật khẩu cần ít nhất 8 ký tự."
+        case (.invalidInput, "PASSWORD_WEAK"): return "Mật khẩu quá yếu. Hãy chọn mật khẩu khác."
         case (.invalidInput, "DISPLAY_NAME_LENGTH"): return "Tên cần từ 1 đến 50 ký tự."
         case (.invalidInput, "FUTURE_DATE"): return "Ngày bắt đầu không thể ở tương lai."
         case (.invalidInput, "TIMEZONE"): return "Múi giờ không hợp lệ."

@@ -41,7 +41,7 @@ Not yet added (later stages): SQLDelight. Its version must be re-verified when i
 | Git | `github.com/nhuffan/ourverse` (private) | `main` + `stage-2-auth-pairing` pushed, upstream tracking set |
 | Supabase dev | project `ourverse-dev`, ref `fosfocygposikswshpfy`, ap-southeast-1, free tier | linked locally (`supabase link`); migration `20261209120000` applied via `supabase db push`; auth overrides in `[remotes.ourverse-dev]` of `supabase/config.toml` |
 
-No production project exists. Client config for the hosted project: `scripts/local-config.sh --remote` (publishable key only).
+No production project exists. If `supabase start` fails after `supabase link`, see the `.temp` gotcha in STAGE_OUTPUT (Stage 2.1). Client config for the hosted project: `scripts/local-config.sh --remote` (publishable key only).
 
 ## Platform minimums
 - iOS 17.0 (Liquid Glass used on 26+, material fallback below).

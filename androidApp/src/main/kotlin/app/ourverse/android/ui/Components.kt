@@ -158,7 +158,10 @@ fun ErrorBanner(error: AppError, onDismiss: () -> Unit, modifier: Modifier = Mod
 fun errorMessage(error: AppError): Int = when (error.code) {
     ErrorCode.INVALID_INPUT -> when (error.detail) {
         "EMAIL_INVALID" -> R.string.err_email
-        "OTP_INVALID" -> R.string.err_otp
+        "CREDENTIALS" -> R.string.err_credentials
+        "EMAIL_TAKEN" -> R.string.err_email_taken
+        "PASSWORD_SHORT" -> R.string.err_password_short
+        "PASSWORD_WEAK" -> R.string.err_password_weak
         "DISPLAY_NAME_LENGTH" -> R.string.err_name
         "FUTURE_DATE" -> R.string.err_future_date
         "TIMEZONE" -> R.string.err_timezone

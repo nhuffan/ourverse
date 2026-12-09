@@ -37,8 +37,6 @@ data class AppUiState(
     val root: RootState = RootState.Loading,
     val busy: Boolean = false,
     val error: AppError? = null,
-    /** SignedOut with a non-null email = the OTP entry step. */
-    val otpEmail: String? = null,
     val profile: Profile? = null,
     val partner: PartnerProfile? = null,
     val couple: Couple? = null,
@@ -80,7 +78,8 @@ class AppController(
                     AuthStatus.SignedIn -> refresh()
                     AuthStatus.SignedOut -> {
                         pendingOperations.clear()
-                        _state.update { AppUiState(root = RootState.SignedOut, otpEmail = it.otpEmail) }
+                        // Keep a sign-in error visible (e.g. wrong password) across the SignedOut emission.
+                        _state.update { AppUiState(root = RootState.SignedOut, busy = it.busy, error = it.error) }
                     }
                 }
             }
@@ -95,25 +94,18 @@ class AppController(
 
     fun dismissError() = _state.update { it.copy(error = null) }
 
-    // ---- auth (AUTH-01)
+    // ---- auth (AUTH-01, email + password per D-007)
 
-    fun sendCode(email: String) {
+    fun signIn(email: String, password: String) = authenticate(email, password) { e, p -> repository.signIn(e, p) }
+
+    fun signUp(email: String, password: String) = authenticate(email, password) { e, p -> repository.signUp(e, p) }
+
+    private fun authenticate(email: String, password: String, block: suspend (String, String) -> Unit) {
         val trimmed = email.trim()
         if (!EMAIL.matches(trimmed)) return fail(AppError(ErrorCode.INVALID_INPUT, "EMAIL_INVALID"))
-        run {
-            repository.sendOtp(trimmed)
-            _state.update { it.copy(otpEmail = trimmed) }
-        }
+        if (password.length < MIN_PASSWORD) return fail(AppError(ErrorCode.INVALID_INPUT, "PASSWORD_SHORT"))
+        run { block(trimmed, password) } // authStatus → SignedIn → refresh()
     }
-
-    fun verifyCode(code: String) {
-        val email = _state.value.otpEmail ?: return
-        val digits = code.filter(Char::isDigit)
-        if (digits.length != 6) return fail(AppError(ErrorCode.INVALID_INPUT, "OTP_INVALID"))
-        run { repository.verifyOtp(email, digits) } // authStatus → SignedIn → refresh()
-    }
-
-    fun changeEmail() = _state.update { it.copy(otpEmail = null, error = null) }
 
     fun signOut() = run {
         repository.signOut()
@@ -202,7 +194,6 @@ class AppController(
             couple = bootstrap.couple,
             inviteCode = if (sameCouple && bootstrap.state == SetupState.WaitingPartner) current.inviteCode else null,
             inviteExpiresAtIso = bootstrap.inviteExpiresAtIso,
-            otpEmail = null,
             stale = false,
         )
     }
@@ -252,6 +243,9 @@ class AppController(
 
     companion object {
         private val EMAIL = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
+
+        /** Must match `minimum_password_length` in supabase/config.toml. */
+        const val MIN_PASSWORD = 8
 
         /** Production wiring used by both apps (constructor injection, no DI framework). */
         fun create(config: SupabaseConfig, secureStore: SecureStore, deviceLocale: String): AppController =

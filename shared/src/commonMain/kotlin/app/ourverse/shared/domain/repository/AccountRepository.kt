@@ -15,8 +15,9 @@ enum class AuthStatus { Initializing, SignedIn, SignedOut }
 interface AccountRepository {
     val authStatus: Flow<AuthStatus>
 
-    suspend fun sendOtp(email: String)
-    suspend fun verifyOtp(email: String, code: String)
+    /** Email + password (D-007). Confirmation emails are disabled, so success means signed in. */
+    suspend fun signIn(email: String, password: String)
+    suspend fun signUp(email: String, password: String)
     suspend fun signOut()
 
     suspend fun bootstrap(): Bootstrap

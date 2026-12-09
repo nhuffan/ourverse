@@ -10,7 +10,7 @@ Private space for exactly two people at most, with independent identities. Free,
 ## 2. User stories and acceptance
 | ID | Story | Acceptance |
 |---|---|---|
-| AUTH-01 | Sign in and restore my identity | Verified email OTP; session restored securely; sign-out purges local private content; revoked session requires sign-in. |
+| AUTH-01 | Sign in and restore my identity | ~~Verified email OTP~~ Email + password (owner decision D-007, 2026-12-09); session restored securely; sign-out purges local private content; revoked session requires sign-in. |
 | AUTH-02 | Edit profile | Display name 1–50 chars; optional private avatar; own profile only. |
 | PAIR-01 | Create or join space | One pending/active membership per user; at most two members; random six-character invite expires 24h, single use, throttled, no self-join; concurrent claims yield one winner. |
 | PAIR-02 | Disconnect | Confirm destructive action; server revokes access atomically; archive old space, no automatic reuse; clear local cache on detection. |

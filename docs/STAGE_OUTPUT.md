@@ -1,5 +1,31 @@
 # Stage output log
 
+## Stage 2.1 — Remote setup and email + password auth (2026-12-09)
+
+### What changed
+- Git: private `github.com/nhuffan/ourverse`; Stage 2 fast-forwarded into `main`; owner works on `main` directly (no PRs).
+- Auth switched from email OTP to email + password without confirmation emails (D-007). Shared `AccountRepository.signIn/signUp`, `AppController.signIn/signUp` (email + ≥ 8-char password validation), new auth error mapping (`CREDENTIALS`, `EMAIL_TAKEN`, `PASSWORD_SHORT`, `PASSWORD_WEAK`). OTP screen, `otpEmail` state and `supabase/templates/otp.html` removed.
+- iOS/Android sign-in screen: segmented Sign in / Create account, email + secure password field (iOS `.password`/`.newPassword` content types → Keychain autofill and strong-password suggestions; Android `OutlinedSecureTextField`).
+- Hosted `ourverse-dev`: `supabase config push` applied `enable_confirmations = false`, `minimum_password_length = 8` (no template change needed, so no SMTP).
+- `scripts/e2e-partner.sh [--remote] <email> <password> <name> <code>` now uses password sign-up/sign-in.
+
+### Commands and results
+| Command | Result |
+|---|---|
+| `./gradlew :shared:testAndroidHostTest :shared:iosSimulatorArm64Test` | ✅ 18/18 per target (new: wrong password keeps SignedOut + error) |
+| `./gradlew :androidApp:assembleDebug :androidApp:assembleRelease :androidApp:lintDebug` | ✅ builds OK; lint 0 errors, 2 known warnings |
+| `xcodebuild build` (iPhone 17 Pro sim) | ✅ BUILD SUCCEEDED |
+| `supabase test db` / `join_race.sh` (local) | ✅ 66/66, exactly one winner |
+| `supabase config push` → second run | ✅ "Remote Auth config is up to date" |
+| iOS E2E on **local** stack | ✅ create account (no email) → profile → create space (`U6ALPH`) → partner signs up + joins via script → date 2026-12-01 → Ready (8 days, 357 to 1st anniversary) → sign out → wrong password shows "Email hoặc mật khẩu không đúng." → correct password → Ready |
+
+### Not verified
+- Sign-up/sign-in against the **hosted** project from the app (needs creating test accounts there; pending owner OK).
+- Android runtime (no emulator).
+
+### Gotcha found
+After `supabase link`, the CLI caches the hosted service versions in `supabase/.temp/` (`*-version`, `storage-migration`) and `supabase start` then tries those images locally (`postgrest:v17.1` does not exist; storage migrations mismatch). Fix: `rm supabase/.temp/{gotrue,postgres,rest,storage}-version supabase/.temp/storage-migration && supabase stop --no-backup && supabase start` (local data is reset).
+
 ## Stage 2 — Auth, profile, pairing + RLS (2026-12-09)
 
 ### Changed files
@@ -34,7 +60,7 @@
 | Anonymous REST smoke test (publishable key) | ✅ RPCs → 42501, `profiles` → 42501, `private` schema → PGRST106 (not exposed) |
 | `supabase config push` (auth) | ❌ **blocked**: free tier cannot change email templates while using Supabase's default email provider. Remote still sends 8-digit codes with a link-only template, so app sign-in against the hosted project does not work yet |
 
-**Needed from the owner:** configure custom SMTP for `ourverse-dev` (Dashboard → Authentication → SMTP; e.g. Resend/Postmark/SES), then run `supabase config push` (diff is limited to OTP length 6, expiry 10 min, no separate confirmation, OTP templates). The default provider also only delivers to org members, so SMTP is required for real testers anyway.
+**Resolved by D-007 (Stage 2.1):** no SMTP needed. ~~Needed from the owner: configure custom SMTP for `ourverse-dev` (Dashboard → Authentication → SMTP; e.g. Resend/Postmark/SES), then run `supabase config push` (diff is limited to OTP length 6, expiry 10 min, no separate confirmation, OTP templates). The default provider also only delivers to org members, so SMTP is required for real testers anyway.~~
 
 ### Bugs found by tests / E2E and fixed
 - **Security:** Supabase default grants let `anon`/`authenticated` execute `private.*` functions (e.g. `issue_invite`). Explicit revokes added; pgTAP asserts privileges.

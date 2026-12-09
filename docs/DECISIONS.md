@@ -29,3 +29,14 @@ Compose BOM 2026.12 requires compileSdk ≥ 37.1. targetSdk stays 36 until behav
 ## D-006 · Session storage
 - supabase-kt uses a custom `SessionManager` backed by a synchronous `SecureStore` interface: iOS Keychain (`AfterFirstUnlockThisDeviceOnly`), Android AES-256-GCM with a non-exportable Android Keystore key (ciphertext in private SharedPreferences, backup/device-transfer excluded).
 - iOS simulator builds must be ad-hoc signed (`CODE_SIGN_IDENTITY[sdk=iphonesimulator*] = -`); with `CODE_SIGNING_ALLOWED=NO` the Keychain silently rejects writes (errSecMissingEntitlement) and sessions are lost on relaunch.
+
+## D-007 · Email + password instead of email OTP (2026-12-09, owner decision)
+**Decision:** AUTH-01 uses email + password with email confirmations disabled. Sign-up returns a session immediately; no email is ever sent.
+
+**Why:** the hosted free tier only allows custom email templates (needed for a 6-digit OTP email) with a custom SMTP provider, and Supabase's default provider only delivers to org members. The owner prefers the simplest setup for a new project over running an email service.
+
+**Consequences / risks:**
+- Email addresses are not verified: someone could register with an address they do not own. Acceptable for dev/beta; revisit before public launch.
+- No password reset yet (it needs email). Users who forget their password need support until SMTP or Sign in with Apple/Google is added.
+- Minimum password length 8 (`supabase/config.toml` and `AppController.MIN_PASSWORD`). Hosted keeps a 1-minute email throttle and TOTP MFA via `[remotes.ourverse-dev]`.
+- Upgrade path: add Sign in with Apple / Google (`signInWithIdToken`) or OTP once SMTP exists; the shared `AccountRepository` hides the method from the UI state machine.
