@@ -2,7 +2,6 @@ package app.ourverse.android.ui
 
 import android.content.Intent
 import android.text.format.DateUtils
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -27,8 +26,13 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SelectableDates
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -66,18 +70,25 @@ import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset
 
-// ---- AUTH-01
+// ---- AUTH-01 (email + password — D-007)
 
 @Composable
 fun SignInScreen(state: AppUiState, controller: AppController) {
+    var signUp by rememberSaveable { mutableStateOf(false) }
     var email by rememberSaveable { mutableStateOf("") }
+    val passwordState = rememberTextFieldState()
+    val password = passwordState.text.toString()
+    val submit = { if (signUp) controller.signUp(email, password) else controller.signIn(email, password) }
     OnboardingScaffold(
         title = stringResource(R.string.app_name),
         subtitle = stringResource(R.string.tagline),
         actions = {
-            PrimaryAction(stringResource(R.string.send_code), busy = state.busy, enabled = email.isNotBlank()) {
-                controller.sendCode(email)
-            }
+            PrimaryAction(
+                stringResource(if (signUp) R.string.create_account else R.string.sign_in),
+                busy = state.busy,
+                enabled = email.isNotBlank() && password.isNotEmpty(),
+                onClick = submit,
+            )
             Text(
                 stringResource(R.string.signin_footer),
                 style = MaterialTheme.typography.labelMedium,
@@ -87,7 +98,16 @@ fun SignInScreen(state: AppUiState, controller: AppController) {
             )
         },
     ) {
-        MiniOrbit(modifier = Modifier.padding(vertical = 16.dp))
+        MiniOrbit(modifier = Modifier.padding(vertical = 12.dp))
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+            listOf(false to R.string.sign_in, true to R.string.create_account).forEachIndexed { i, (isSignUp, label) ->
+                SegmentedButton(
+                    selected = signUp == isSignUp,
+                    onClick = { signUp = isSignUp; controller.dismissError() },
+                    shape = SegmentedButtonDefaults.itemShape(i, 2),
+                ) { Text(stringResource(label)) }
+            }
+        }
         OutlinedTextField(
             value = email,
             onValueChange = { email = it },
@@ -98,45 +118,17 @@ fun SignInScreen(state: AppUiState, controller: AppController) {
                 keyboardType = KeyboardType.Email,
                 autoCorrectEnabled = false,
                 capitalization = KeyboardCapitalization.None,
-                imeAction = ImeAction.Send,
+                imeAction = ImeAction.Next,
             ),
-            keyboardActions = KeyboardActions(onSend = { controller.sendCode(email) }),
             modifier = Modifier.fillMaxWidth(),
         )
-        state.error?.let { ErrorBanner(it, controller::dismissError, Modifier.padding(top = 12.dp)) }
-    }
-}
-
-@Composable
-fun OtpScreen(state: AppUiState, controller: AppController, email: String) {
-    var code by rememberSaveable { mutableStateOf("") }
-    BackHandler(onBack = controller::changeEmail)
-    OnboardingScaffold(
-        title = stringResource(R.string.otp_title),
-        subtitle = stringResource(R.string.otp_subtitle, email),
-        onBack = controller::changeEmail,
-        actions = {
-            PrimaryAction(stringResource(R.string.confirm), busy = state.busy, enabled = code.length == 6) {
-                controller.verifyCode(code)
-            }
-        },
-    ) {
-        OutlinedTextField(
-            value = code,
-            onValueChange = { new ->
-                code = new.filter(Char::isDigit).take(6)
-                if (code.length == 6) controller.verifyCode(code)
-            },
-            label = { Text(stringResource(R.string.otp_label)) },
-            singleLine = true,
+        OutlinedSecureTextField(
+            state = passwordState,
+            label = { Text(stringResource(if (signUp) R.string.password_new else R.string.password)) },
             shape = RoundedCornerShape(16.dp),
-            textStyle = MaterialTheme.typography.headlineMedium.copy(
-                fontFamily = FontFamily.Monospace,
-                letterSpacing = 10.sp,
-                textAlign = TextAlign.Center,
-            ),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Done),
-            modifier = Modifier.fillMaxWidth(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Go),
+            onKeyboardAction = { submit() },
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
         )
         state.error?.let { ErrorBanner(it, controller::dismissError, Modifier.padding(top = 12.dp)) }
     }

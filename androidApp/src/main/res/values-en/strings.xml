@@ -17,13 +17,12 @@
     <string name="config_missing_body">Run scripts/local-config.sh and rebuild.</string>
 
     <string name="tagline">A tiny universe for just the two of you.</string>
-    <string name="email_label">Your email</string>
-    <string name="send_code">Send sign-in code</string>
+    <string name="email_label">Email</string>
+    <string name="password">Password</string>
+    <string name="password_new">Password (at least 8 characters)</string>
+    <string name="sign_in">Sign in</string>
+    <string name="create_account">Create account</string>
     <string name="signin_footer">Free · No ads · Nothing public</string>
-    <string name="otp_title">Enter code</string>
-    <string name="otp_subtitle">6-digit code sent to %1$s</string>
-    <string name="otp_label">Verification code</string>
-    <string name="confirm">Confirm</string>
     <string name="back">Back</string>
     <string name="more_options">Options</string>
 
@@ -76,7 +75,10 @@
     <string name="dismiss">Dismiss</string>
 
     <string name="err_email">That email doesn\'t look right.</string>
-    <string name="err_otp">The code is wrong or has expired.</string>
+    <string name="err_credentials">Wrong email or password.</string>
+    <string name="err_email_taken">This email already has an account. Choose Sign in.</string>
+    <string name="err_password_short">Passwords need at least 8 characters.</string>
+    <string name="err_password_weak">That password is too weak. Please choose another.</string>
     <string name="err_name">Names need 1 to 50 characters.</string>
     <string name="err_future_date">The start date can\'t be in the future.</string>
     <string name="err_timezone">Invalid time zone.</string>

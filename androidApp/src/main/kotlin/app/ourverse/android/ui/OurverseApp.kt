@@ -83,7 +83,7 @@ fun OurverseApp(controller: AppController?) {
 
     AnimatedContent(targetState = state.root, label = "root") { root ->
         when (root) {
-            RootState.SignedOut -> state.otpEmail?.let { OtpScreen(state, controller, it) } ?: SignInScreen(state, controller)
+            RootState.SignedOut -> SignInScreen(state, controller)
             RootState.NeedsProfile -> ProfileScreen(state, controller)
             RootState.Unpaired -> PairScreen(state, controller)
             RootState.WaitingPartner -> InviteScreen(state, controller)

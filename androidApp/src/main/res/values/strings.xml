@@ -17,13 +17,12 @@
     <string name="config_missing_body">Chạy scripts/local-config.sh rồi build lại.</string>
 
     <string name="tagline">Vũ trụ nhỏ chỉ dành cho hai người.</string>
-    <string name="email_label">Email của bạn</string>
-    <string name="send_code">Gửi mã đăng nhập</string>
+    <string name="email_label">Email</string>
+    <string name="password">Mật khẩu</string>
+    <string name="password_new">Mật khẩu (ít nhất 8 ký tự)</string>
+    <string name="sign_in">Đăng nhập</string>
+    <string name="create_account">Tạo tài khoản</string>
     <string name="signin_footer">Miễn phí · Không quảng cáo · Không chia sẻ công khai</string>
-    <string name="otp_title">Nhập mã</string>
-    <string name="otp_subtitle">Mã 6 số đã gửi tới %1$s</string>
-    <string name="otp_label">Mã xác thực</string>
-    <string name="confirm">Xác nhận</string>
     <string name="back">Quay lại</string>
     <string name="more_options">Tuỳ chọn</string>
 
@@ -76,7 +75,10 @@
     <string name="dismiss">Đóng</string>
 
     <string name="err_email">Email chưa đúng định dạng.</string>
-    <string name="err_otp">Mã không đúng hoặc đã hết hạn.</string>
+    <string name="err_credentials">Email hoặc mật khẩu không đúng.</string>
+    <string name="err_email_taken">Email này đã có tài khoản. Hãy chọn Đăng nhập.</string>
+    <string name="err_password_short">Mật khẩu cần ít nhất 8 ký tự.</string>
+    <string name="err_password_weak">Mật khẩu quá yếu. Hãy chọn mật khẩu khác.</string>
     <string name="err_name">Tên cần từ 1 đến 50 ký tự.</string>
     <string name="err_future_date">Ngày bắt đầu không thể ở tương lai.</string>
     <string name="err_timezone">Múi giờ không hợp lệ.</string>
