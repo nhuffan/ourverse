@@ -1,0 +1,5 @@
+// Committed defaults. Real values come from the optional, git-ignored Local.xcconfig
+// (generate with scripts/local-config.sh) or from CI secrets for release builds.
+SUPABASE_URL =
+SUPABASE_PUBLISHABLE_KEY =
+#include? "Local.xcconfig"

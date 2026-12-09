@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct HomeView: View {
+    @Environment(AppModel.self) private var model
     @State private var store = LoveCounterStore()
     @Environment(\.colorScheme) private var scheme
 
@@ -16,8 +17,6 @@ struct HomeView: View {
                             .padding(.horizontal, 14).padding(.vertical, 8)
                             .glassCapsule()
                         AnniversaryCard(summary: s)
-                        Text("Dữ liệu demo · Stage 1")
-                            .font(.caption2).foregroundStyle(.secondary)
                     } else {
                         ProgressView()
                     }
@@ -27,7 +26,11 @@ struct HomeView: View {
             .background(Theme.background(scheme))
             .navigationTitle("Hôm nay")
         }
-        .task { store.load() }
+        .task(id: model.state.couple?.version) {
+            if let c = model.state.couple, let start = c.startedOnIso, let tz = c.timeZone {
+                store.load(startedOn: start, timeZoneId: tz)
+            }
+        }
     }
 }
 
@@ -104,4 +107,4 @@ private struct AnniversaryCard: View {
     }
 }
 
-#Preview { HomeView() }
+
