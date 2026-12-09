@@ -172,7 +172,7 @@ enable_anonymous_sign_ins = false
 # Allow/disallow testing manual linking of accounts
 enable_manual_linking = false
 # Passwords shorter than this value will be rejected as weak. Minimum 6, recommended 8 or more.
-minimum_password_length = 6
+minimum_password_length = 8
 # Passwords that do not meet the following requirements will be rejected as weak. Supported values
 # are: `letters_digits`, `lower_upper_letters_digits`, `lower_upper_letters_digits_symbols`
 password_requirements = ""
@@ -235,14 +235,6 @@ otp_expiry = 600
 # pass = "env(SENDGRID_API_KEY)"
 # admin_email = "admin@email.com"
 # sender_name = "Admin"
-
-[auth.email.template.magic_link]
-subject = "Mã đăng nhập Ourverse / Your Ourverse code"
-content_path = "./supabase/templates/otp.html"
-
-[auth.email.template.confirmation]
-subject = "Mã đăng nhập Ourverse / Your Ourverse code"
-content_path = "./supabase/templates/otp.html"
 
 # [auth.email.template.invite]
 # subject = "You have been invited"
@@ -424,11 +416,9 @@ site_url = "http://localhost:3000"
 additional_redirect_urls = []
 
 [remotes.ourverse-dev.auth.email]
-# OTP-only sign-in: entering the code proves the address, so no separate confirmation step.
+# Email + password without confirmation emails (D-007): works on the free tier with no SMTP.
 enable_confirmations = false
 max_frequency = "1m0s"
-otp_length = 6
-otp_expiry = 600
 
 [remotes.ourverse-dev.auth.mfa.totp]
 enroll_enabled = true
