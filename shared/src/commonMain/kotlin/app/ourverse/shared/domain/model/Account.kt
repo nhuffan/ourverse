@@ -1,10 +1,15 @@
 package app.ourverse.shared.domain.model
 
+import kotlinx.serialization.Serializable
+
 /** Server-derived setup state (get_bootstrap). Loading / SignedOut are client-only, see RootState. */
+@Serializable
 enum class SetupState { NeedsProfile, Unpaired, WaitingPartner, NeedsRelationshipSetup, Ready }
 
+@Serializable
 enum class CoupleStatus { pending, active, disconnected }
 
+@Serializable
 data class Profile(
     val id: String,
     val displayName: String,
@@ -13,12 +18,14 @@ data class Profile(
 )
 
 /** Safe partner view: no email or auth metadata. */
+@Serializable
 data class PartnerProfile(
     val id: String,
     val displayName: String,
     val avatarPath: String?,
 )
 
+@Serializable
 data class Couple(
     val id: String,
     val status: CoupleStatus,
@@ -27,6 +34,7 @@ data class Couple(
     val version: Int,
 )
 
+@Serializable
 data class Bootstrap(
     val state: SetupState,
     val profile: Profile?,

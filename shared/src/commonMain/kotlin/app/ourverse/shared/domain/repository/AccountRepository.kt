@@ -20,6 +20,9 @@ interface AccountRepository {
     suspend fun signUp(email: String, password: String)
     suspend fun signOut()
 
+    /** User id of the locally stored session (works offline); null when signed out. */
+    fun currentUserId(): String?
+
     suspend fun bootstrap(): Bootstrap
     suspend fun upsertProfile(displayName: String, locale: String, operationId: String): Profile
     suspend fun createCouple(operationId: String): Invite

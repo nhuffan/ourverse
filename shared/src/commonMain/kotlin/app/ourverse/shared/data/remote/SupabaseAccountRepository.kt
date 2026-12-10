@@ -24,6 +24,8 @@ import io.github.jan.supabase.exceptions.HttpRequestException
 import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.postgrest.exception.PostgrestRestException
 import io.github.jan.supabase.postgrest.postgrest
+import io.github.jan.supabase.storage.Storage
+import io.github.jan.supabase.exceptions.RestException
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
@@ -62,6 +64,7 @@ fun createOurverseSupabase(config: SupabaseConfig, secureStore: SecureStore): Su
             autoLoadFromStorage = true
         }
         install(Postgrest)
+        install(Storage)
     }
 
 class SupabaseAccountRepository(private val client: SupabaseClient) : AccountRepository {
@@ -93,6 +96,8 @@ class SupabaseAccountRepository(private val client: SupabaseClient) : AccountRep
     }
 
     override suspend fun signOut() = call { client.auth.signOut() }
+
+    override fun currentUserId(): String? = client.auth.currentSessionOrNull()?.user?.id
 
     override suspend fun bootstrap(): Bootstrap = rpc<BootstrapDto>("get_bootstrap").toDomain()
 
@@ -161,6 +166,14 @@ internal fun mapThrowable(e: Throwable): AppError = when (e) {
     is PostgrestRestException -> ServerErrorMapper.map(sqlState = e.code, message = e.error, detail = (e.details as? JsonPrimitive)?.contentOrNull)
     is AuthRestException -> ServerErrorMapper.mapAuth(e.error)
     is HttpRequestException, is HttpRequestTimeoutException -> AppError(ErrorCode.NETWORK)
+    // Storage API (diary photos): RLS denial, size cap, auth.
+    is RestException -> when (e.statusCode) {
+        401 -> AppError(ErrorCode.UNAUTHENTICATED)
+        403 -> AppError(ErrorCode.FORBIDDEN)
+        413 -> AppError(ErrorCode.INVALID_INPUT, "MEDIA_SIZE")
+        in 500..599 -> AppError(ErrorCode.NETWORK)
+        else -> AppError(ErrorCode.UNKNOWN, "HTTP_${e.statusCode}")
+    }
     else -> AppError(ErrorCode.UNKNOWN)
 }
 

@@ -3,6 +3,7 @@ package app.ourverse.shared.presentation
 import app.ourverse.shared.core.AppError
 import app.ourverse.shared.core.ErrorCode
 import app.ourverse.shared.core.OurverseException
+import app.ourverse.shared.data.local.BootstrapCache
 import app.ourverse.shared.data.remote.SupabaseAccountRepository
 import app.ourverse.shared.data.remote.SupabaseConfig
 import app.ourverse.shared.data.remote.createOurverseSupabase
@@ -63,6 +64,7 @@ class AppController(
     private val scope: CoroutineScope,
     private val clock: Clock = Clock.System,
     private val deviceLocale: () -> String = { "vi" },
+    private val bootstrapCache: BootstrapCache? = null,
 ) {
     private val _state = MutableStateFlow(AppUiState())
     val state: StateFlow<AppUiState> = _state.asStateFlow()
@@ -120,7 +122,19 @@ class AppController(
 
     // ---- bootstrap
 
-    fun refresh() = run(markStaleOnNetworkError = true) { apply(repository.bootstrap()) }
+    fun refresh() = run(
+        markStaleOnNetworkError = true,
+        onError = { if (it.code == ErrorCode.NETWORK) applyCachedBootstrap() },
+    ) { apply(repository.bootstrap()) }
+
+    /** Cold start without network: open the last known state (marked stale) instead of a blank screen. */
+    private fun applyCachedBootstrap() {
+        if (_state.value.root != RootState.Loading) return
+        val userId = repository.currentUserId() ?: return
+        val cached = bootstrapCache?.loadBootstrap(userId) ?: return
+        if (cached.profile?.id != userId) return
+        apply(cached, persist = false)
+    }
 
     // ---- profile (AUTH-02)
 
@@ -190,7 +204,17 @@ class AppController(
 
     // ---- internals
 
-    private fun apply(bootstrap: Bootstrap) = _state.update { current ->
+    private fun apply(bootstrap: Bootstrap, persist: Boolean = true) {
+        if (persist) {
+            repository.currentUserId()?.let { userId ->
+                bootstrapCache?.saveBootstrap(userId, bootstrap)
+                bootstrapCache?.purgeBootstrapExcept(userId)
+            }
+        }
+        applyState(bootstrap)
+    }
+
+    private fun applyState(bootstrap: Bootstrap) = _state.update { current ->
         val sameCouple = current.couple?.id == bootstrap.couple?.id
         current.copy(
             root = bootstrap.state.toRoot(),
