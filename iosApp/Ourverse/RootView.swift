@@ -48,17 +48,8 @@ struct MainTabs: View {
             // `.tabItem` keeps iOS 17 support; iOS 26 still renders the Liquid Glass tab bar.
             HomeView().tabItem { Label("Hôm nay", systemImage: "house.fill") }.tag(AppModel.Tab.home)
             DiaryView().tabItem { Label("Nhật ký", systemImage: "book.closed") }.tag(AppModel.Tab.diary)
-            ComingSoonView(title: "Câu hỏi").tabItem { Label("Câu hỏi", systemImage: "questionmark.bubble") }.tag(AppModel.Tab.questions)
+            QuestionsView().tabItem { Label("Câu hỏi", systemImage: "questionmark.bubble") }.tag(AppModel.Tab.questions)
             UsView().tabItem { Label("Chúng mình", systemImage: "heart") }.tag(AppModel.Tab.us)
-        }
-    }
-}
-
-private struct ComingSoonView: View {
-    let title: LocalizedStringKey
-    var body: some View {
-        NavigationStack {
-            ContentUnavailableView("Sắp có", systemImage: "sparkles").navigationTitle(title)
         }
     }
 }

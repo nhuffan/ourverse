@@ -27,7 +27,7 @@ class MainActivity : ComponentActivity() {
             OurverseTheme {
                 OurverseApp(
                     viewModel.controller,
-                    AppChrome(route, viewModel::routeHandled, hideNames, viewModel::setHideWidgetNames, diary),
+                    AppChrome(route, viewModel::routeHandled, hideNames, viewModel::setHideWidgetNames, diary, viewModel.questions),
                 )
             }
         }

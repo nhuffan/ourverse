@@ -26,7 +26,9 @@ object PhotoProcessor {
     fun process(resolver: ContentResolver, uri: Uri, directory: File): LocalPhoto {
         // Bounds first, then decode at the smallest power-of-two sample that still covers MAX_EDGE.
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) } ?: throw Failure("unreadable")
+        // decodeStream returns null in bounds mode; only the stream itself may be missing.
+        val stream = resolver.openInputStream(uri) ?: throw Failure("unreadable")
+        stream.use { BitmapFactory.decodeStream(it, null, bounds) }
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) throw Failure("unreadable")
 
         var sample = 1

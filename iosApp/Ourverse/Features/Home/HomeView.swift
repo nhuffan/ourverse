@@ -37,6 +37,7 @@ struct HomeView: View {
                                          date: nil,
                                          daysLeft: summary.daysUntilNextDayMilestone)
                         }
+                        TodayQuestionCard { model.selectedTab = .questions }
                         LatestMemoryCard(entry: model.diary.entries.first) { model.selectedTab = .diary }
                         if s.stale {
                             Label("Đang hiển thị dữ liệu đã lưu", systemImage: "icloud.slash")

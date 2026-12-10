@@ -1,5 +1,55 @@
 # Stage output log
 
+## Stage 5 — Daily questions, concurrency/security tests, catalog v1 (2026-12-10)
+
+### What changed
+- **Migration `20261211120000_daily_questions.sql`:** `questions`, `question_translations` (vi/en), `daily_questions` (unique couple + local date, frozen `prompt_snapshot`, `revealed_at`), `private.question_answers`, `private.question_clock` (kept in sync by a trigger on `couples`). RPCs `get_daily_question`, `submit_answer` (operation-id receipts, `expected_version`, `QUESTION_LOCKED`), `list_question_history` (date cursor). No table is readable by `anon`/`authenticated` directly (D-010).
+- **Migration `20261211120100_question_catalog_v1.sql`:** 365 questions, 12 categories, vi + en, generated from `supabase/catalog/questions_v1.tsv` by `scripts/gen-question-catalog.py` (idempotent upsert by `stable_key`).
+- **Tests:** `supabase/tests/030_questions.test.sql` (67 pgTAP tests: privileges, no direct access, identical id for both members, lazy assignment of missed days, date bounds, outsider/pending/disconnected → FORBIDDEN, validation, versions, idempotent replay, no leak before reveal, atomic reveal + lock, paging, balanced repeats, timezone change). `scripts/concurrency-questions.sh`: two real sessions racing on the first fetch and on both answers (local stack only).
+- **Shared:** `Questions.sq` + SQLDelight migration `1.sqm` (schema v2), `QuestionCache` in `SqlCache` (scoped purge like the diary), `SupabaseQuestionRepository`, `QuestionController` (cached days, refresh/paging, submit with one operation id per question + body, CONFLICT/QUESTION_LOCKED → reload with the message kept, 30 s foreground throttle), wired in `Ourverse`.
+- **iOS:** Câu hỏi tab (today card, answer/edit, partner status, reveal of both answers, history with paging, detail for missed days), Home "Câu hỏi hôm nay" card, `ourverse://questions` route, new error texts.
+- **Android:** `QuestionsScreen`, `QuestionDetailScreen`, Home card, vi/en strings, error mapping.
+- **Also fixed this stage (from the hosted Stage 4 E2E):** Android `PhotoProcessor` failed every photo (bounds-only `decodeStream` returns null by design and was treated as an error); the diary timeline did not refresh when the app returned to the foreground (`DiaryController.bind` on the same scope now refreshes at most every 30 s; regression test added).
+
+### Commands and results
+| Command | Result |
+|---|---|
+| `supabase db reset && supabase test db` | ✅ 4 files, 200 tests |
+| `scripts/concurrency-questions.sh` | ✅ concurrent fetch: one row, same id; concurrent answers: revealed once with both answers |
+| `./gradlew :shared:testAndroidHostTest` | ✅ QuestionController 13, DiaryController 17, AppController 12, WidgetBridge 6 |
+| `./gradlew :androidApp:assembleDebug :androidApp:lintDebug` | ✅ lint 0 errors, same 4 warnings as Stage 4 |
+| `./gradlew :shared:iosSimulatorArm64Test :androidApp:assembleRelease` | ✅ shared tests pass on iOS simulator; release build (R8) OK |
+| `xcodegen generate && xcodebuild test` (iPhone 17 Pro sim) | ✅ TEST SUCCEEDED |
+
+### Hosted E2E of Stage 4 (2026-12-10, `ourverse-dev`)
+- Android emulator (Pixel 8, API 36, image ≈ 4.3 GB on disk, more than the 1–2 GB first estimated) as Lan, iOS simulator as Minh.
+- Android: sign-in, Home, draft kept across process restart, post with photo (1 entry, 1 media row, 1 object, 0 pending; ~10–15 s), edit (version 2), delete (0 live rows/objects, 1 `media_cleanup` row), session kept across reinstall. Photo re-encode verified: 4288×2848 → 1600×1063, 172 KB, no EXIF.
+- iOS: sees Lan's entry with photo, no edit menu on the partner's entry; widgets show hosted data; deleted entry disappears on relaunch; new partner entry appears after background → foreground (after the fix above).
+- Left on hosted: one text entry by Lan ("Foreground test from Lan").
+
+### Runtime verification of Stage 5 (local stack, iOS Minh + Android Lan)
+- Couple backdated 3 days: both see today + 3 missed days, same prompts (iOS vi, Android en from the same frozen snapshot).
+- Minh answers → "Chờ Lan"; Lan sees "Minh answered" without Minh's text; Lan answers → revealed and locked on Android at once, on iOS after returning to the foreground.
+- Lan answers a missed day from history → "Waiting for Minh". DB: today revealed with 2 answers, the missed day 1 answer.
+
+### Bugs found and fixed
+- History cursor returned a next page when the last page was exactly full: now fetches limit + 1 (pgTAP).
+- After a CONFLICT/QUESTION_LOCKED the controller's reload cleared the message it was meant to explain (unit test).
+- iOS asked for English prompts on an English device although its UI is Vietnamese-only: iOS now requests `vi` until it has English strings.
+
+### Not verified / skipped
+- **Stage 5 migrations are not applied to hosted `ourverse-dev`** (needs owner approval).
+- The catalog was written by Claude and **needs owner review** before release (spec requires reviewed questions).
+- iOS pull-to-refresh could not be triggered with simulated swipes (foreground refresh verified instead); editing an answer and a real two-device version conflict were covered by unit/pgTAP tests only.
+- Calling an RPC without EXECUTE crashes the local Postgres image, so `anon` is checked with `has_function_privilege` instead of a call.
+
+### Remaining risks
+- No push/realtime: the partner's answer/reveal shows on refresh or foreground only.
+- iOS has no English localization yet (D-010).
+- Leaked-password protection on hosted is still off (owner's choice).
+
+### Next: Stage 6 — settings, localization, accessibility, disconnect, reliability
+
 ## Stage 4 — Diary, private media, local drafts (2026-12-10)
 
 ### What changed

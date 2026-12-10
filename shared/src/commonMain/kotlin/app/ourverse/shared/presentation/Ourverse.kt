@@ -5,6 +5,7 @@ import app.ourverse.shared.data.local.SqlCache
 import app.ourverse.shared.data.remote.SupabaseAccountRepository
 import app.ourverse.shared.data.remote.SupabaseConfig
 import app.ourverse.shared.data.remote.SupabaseDiaryRepository
+import app.ourverse.shared.data.remote.SupabaseQuestionRepository
 import app.ourverse.shared.data.remote.createOurverseSupabase
 import app.ourverse.shared.platform.DraftPhotoStore
 import app.ourverse.shared.platform.SecureStore
@@ -19,6 +20,7 @@ import kotlinx.coroutines.launch
 class Ourverse internal constructor(
     val app: AppController,
     val diary: DiaryController,
+    val questions: QuestionController,
     scope: CoroutineScope,
 ) {
     init {
@@ -26,9 +28,18 @@ class Ourverse internal constructor(
             app.state.collect { s ->
                 when (s.root) {
                     RootState.Loading -> Unit
-                    RootState.SignedOut -> diary.bind(null, null, null)
-                    RootState.Ready -> diary.bind(s.profile?.id, s.couple?.id, s.couple?.timeZone)
-                    else -> diary.bind(s.profile?.id ?: "", null, null)
+                    RootState.SignedOut -> {
+                        diary.bind(null, null, null)
+                        questions.bind(null, null)
+                    }
+                    RootState.Ready -> {
+                        diary.bind(s.profile?.id, s.couple?.id, s.couple?.timeZone)
+                        questions.bind(s.profile?.id, s.couple?.id)
+                    }
+                    else -> {
+                        diary.bind(s.profile?.id ?: "", null, null)
+                        questions.bind(s.profile?.id ?: "", null)
+                    }
                 }
             }
         }
@@ -61,7 +72,9 @@ class Ourverse internal constructor(
                 bootstrapCache = cache,
             )
             val diary = DiaryController(SupabaseDiaryRepository(client, config.url), cache, photos, scope)
-            return Ourverse(app, diary, scope)
+            val locale = if (deviceLocale.startsWith("en")) "en" else "vi"
+            val questions = QuestionController(SupabaseQuestionRepository(client), cache, scope, locale)
+            return Ourverse(app, diary, questions, scope)
         }
     }
 }

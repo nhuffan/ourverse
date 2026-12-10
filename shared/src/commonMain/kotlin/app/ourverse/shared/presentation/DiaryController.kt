@@ -81,6 +81,8 @@ class DiaryController(
     private val publishing = mutableMapOf<String, Job>()
     private val deleteOperations = mutableMapOf<String, String>()
     private val urlExpiry = mutableMapOf<String, Long>()
+    /** Last timeline refresh start; a same-scope rebind (foreground) refreshes again after FOREGROUND_REFRESH_MS. */
+    private var lastRefreshAt = Long.MIN_VALUE / 2
     private val urlsInFlight = mutableSetOf<String>()
 
     fun watch(onChange: (DiaryUiState) -> Unit): Cancellable {
@@ -98,6 +100,9 @@ class DiaryController(
         timeZoneId?.let { id -> runCatching { TimeZone.of(id) }.getOrNull()?.let { timeZone = it } }
         if (userId == this.userId && coupleId == this.coupleId) {
             _state.update { it.copy(todayIso = today().toString()) }
+            // Same scope re-bound: the app bootstrapped again (launch, foreground, reconnect — spec §8).
+            // Refresh the timeline too, at most every FOREGROUND_REFRESH_MS.
+            if (coupleId != null && now() - lastRefreshAt >= FOREGROUND_REFRESH_MS) refresh()
             return
         }
         cancelAll()
@@ -105,6 +110,7 @@ class DiaryController(
         this.coupleId = coupleId
         urlExpiry.clear()
         deleteOperations.clear()
+        lastRefreshAt = Long.MIN_VALUE / 2
 
         if (userId == null) {
             cache.purgeAll()
@@ -138,6 +144,7 @@ class DiaryController(
     fun refresh() {
         val (user, couple) = scopeOrNull() ?: return
         if (_state.value.refreshing) return
+        lastRefreshAt = now()
         _state.update { it.copy(refreshing = true, error = null) }
         launchJob {
             try {
@@ -532,5 +539,6 @@ class DiaryController(
         val MEDIA_RESET = setOf("MEDIA_EXPIRED", "MEDIA_MISSING")
         const val URL_LIFETIME_MS = 5 * 60_000L
         const val URL_REFRESH_MARGIN_MS = 60_000L
+        const val FOREGROUND_REFRESH_MS = 30_000L
     }
 }

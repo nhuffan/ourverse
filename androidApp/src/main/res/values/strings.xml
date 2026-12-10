@@ -177,4 +177,25 @@
     <string name="err_media_invalid">Ảnh không hợp lệ. Hãy chọn ảnh khác.</string>
     <string name="err_photo_missing">Không tìm thấy ảnh trong bản nháp. Hãy bỏ ảnh đó và chọn lại.</string>
     <string name="err_deleted">Kỷ niệm này đã bị xoá.</string>
+    <!-- Daily questions (Q-01/02/03) -->
+    <string name="q_today">Câu hỏi hôm nay</string>
+    <string name="q_history">Những ngày trước</string>
+    <string name="q_unavailable">Chưa tải được câu hỏi. Kéo xuống để thử lại.</string>
+    <string name="q_missing">Không tìm thấy câu hỏi.</string>
+    <string name="q_placeholder">Câu trả lời của bạn…</string>
+    <string name="q_send">Gửi câu trả lời</string>
+    <string name="q_save">Lưu</string>
+    <string name="q_edit">Sửa câu trả lời</string>
+    <string name="q_waiting_note">Câu trả lời của %1$s sẽ hiện khi người ấy trả lời. Bạn vẫn có thể sửa đến lúc đó.</string>
+    <string name="q_partner_answered_note">%1$s đã trả lời. Trả lời để cùng xem nhé.</string>
+    <string name="q_locked_note">Đã mở và khoá</string>
+    <string name="q_status_open">Chưa trả lời</string>
+    <string name="q_status_waiting">Chờ %1$s</string>
+    <string name="q_status_partner">%1$s đã trả lời</string>
+    <string name="q_status_revealed">Đã mở</string>
+    <string name="q_open_cta">Mở để xem câu hỏi của hai bạn</string>
+    <string name="err_answer_length">Câu trả lời cần từ 1 đến 2.000 ký tự.</string>
+    <string name="err_question_locked">Cả hai đã trả lời nên câu trả lời đã được khoá.</string>
+    <string name="err_answer_version">Câu trả lời vừa được sửa ở máy khác. Đã tải lại bản mới nhất.</string>
+    <string name="err_setup_required">Hãy hoàn tất thiết lập không gian chung trước.</string>
 </resources>

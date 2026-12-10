@@ -414,7 +414,11 @@ fun DiaryEditorScreen(deps: DiaryDeps, draftId: String, onClose: () -> Unit) {
             for (uri in chosen) {
                 runCatching { withContext(Dispatchers.IO) { PhotoProcessor.process(context.contentResolver, uri, deps.draftDirectory) } }
                     .onSuccess { done += it }
-                    .onFailure { failed = true }
+                    .onFailure { e ->
+                        // Class name only: never the URI or any photo content.
+                        android.util.Log.w("Ourverse", "photo processing failed: ${e::class.simpleName}")
+                        failed = true
+                    }
                 processing -= 1
             }
             controller.addPhotos(draftId, done)

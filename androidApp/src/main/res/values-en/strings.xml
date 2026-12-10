@@ -181,4 +181,25 @@
     <string name="err_media_invalid">This photo isn’t valid. Please pick another.</string>
     <string name="err_photo_missing">A draft photo is missing. Remove it and pick it again.</string>
     <string name="err_deleted">This memory was deleted.</string>
+    <!-- Daily questions (Q-01/02/03) -->
+    <string name="q_today">Today\'s question</string>
+    <string name="q_history">Earlier days</string>
+    <string name="q_unavailable">Couldn\'t load the question. Pull down to try again.</string>
+    <string name="q_missing">Question not found.</string>
+    <string name="q_placeholder">Your answer…</string>
+    <string name="q_send">Send answer</string>
+    <string name="q_save">Save</string>
+    <string name="q_edit">Edit answer</string>
+    <string name="q_waiting_note">You\'ll see %1$s\'s answer once they reply. You can still edit until then.</string>
+    <string name="q_partner_answered_note">%1$s answered. Answer to see each other\'s.</string>
+    <string name="q_locked_note">Revealed and locked</string>
+    <string name="q_status_open">Not answered</string>
+    <string name="q_status_waiting">Waiting for %1$s</string>
+    <string name="q_status_partner">%1$s answered</string>
+    <string name="q_status_revealed">Revealed</string>
+    <string name="q_open_cta">Open to see your question for today</string>
+    <string name="err_answer_length">Answers need 1 to 2,000 characters.</string>
+    <string name="err_question_locked">You both answered, so the answers are locked.</string>
+    <string name="err_answer_version">Your answer was just edited on another device. Reloaded the latest.</string>
+    <string name="err_setup_required">Finish setting up your shared space first.</string>
 </resources>
