@@ -10,6 +10,7 @@ final class AppModel {
 
     private(set) var state: AppUiState = AppUiState.companion.Initial
     private(set) var diary: DiaryUiState = DiaryUiState.companion.Initial
+    private(set) var questions: QuestionUiState = QuestionUiState.companion.Initial
     var selectedTab: Tab = .home
     /// WID-02: device-local preference, applied to the next snapshot write.
     var hideWidgetNames: Bool {
@@ -22,6 +23,8 @@ final class AppModel {
     @ObservationIgnored let photoStore = IosDraftPhotoStore()
     @ObservationIgnored private var watcher: Cancellable?
     @ObservationIgnored private var diaryWatcher: Cancellable?
+    @ObservationIgnored private(set) var questionController: QuestionController?
+    @ObservationIgnored private var questionWatcher: Cancellable?
 
     init(bundle: Bundle = .main) {
         hideWidgetNames = widgetSync.hideNames
@@ -32,7 +35,9 @@ final class AppModel {
             configurationMissing = true
             return
         }
-        let locale = Locale.preferredLanguages.first ?? "vi"
+        // The iOS UI ships Vietnamese strings only (no en translations yet), so content that has a
+        // language (frozen question prompts, profile locale) follows the UI, not the device language.
+        let locale = "vi"
         let services = Ourverse.companion.create(
             config: SupabaseConfig(url: url, publishableKey: key),
             secureStore: KeychainStore(),
@@ -42,6 +47,7 @@ final class AppModel {
         )
         controller = services.app
         diaryController = services.diary
+        questionController = services.questions
         watcher = controller?.watch { [weak self] newState in
             MainActor.assumeIsolated {
                 self?.state = newState
@@ -51,6 +57,11 @@ final class AppModel {
         diaryWatcher = diaryController?.watch { [weak self] newState in
             MainActor.assumeIsolated {
                 self?.diary = newState
+            }
+        }
+        questionWatcher = questionController?.watch { [weak self] newState in
+            MainActor.assumeIsolated {
+                self?.questions = newState
             }
         }
     }
@@ -69,6 +80,7 @@ final class AppModel {
     func open(_ url: URL) {
         guard url.scheme == "ourverse" else { return }
         if url.host == "home" { selectedTab = .home }
+        if url.host == "questions" { selectedTab = .questions }
     }
 
     // Diary (DIA-01/02/03) — forwarded to the shared DiaryController.
@@ -95,6 +107,15 @@ final class AppModel {
     func resolveConflict(_ id: String, keepMine: Bool) { diaryController?.resolveConflict(id: id, keepMine: keepMine) }
     func deleteEntry(_ id: String) { diaryController?.delete(entryId: id) }
     func dismissDiaryError() { diaryController?.dismissError() }
+    // Daily questions (Q-01/02/03) — forwarded to the shared QuestionController.
+    func refreshQuestions() { questionController?.refresh() }
+    func loadMoreQuestions() { questionController?.loadMore() }
+    /// False when rejected locally (empty/too long, already revealed); the error shows in the banner.
+    @discardableResult
+    func submitAnswer(_ questionId: String, _ body: String) -> Bool {
+        questionController?.submit(questionId: questionId, body: body) ?? false
+    }
+    func dismissQuestionError() { questionController?.dismissError() }
     func disconnect() { controller?.disconnect() }
     func signOut() { controller?.signOut() }
     func refresh() { controller?.refresh() }
