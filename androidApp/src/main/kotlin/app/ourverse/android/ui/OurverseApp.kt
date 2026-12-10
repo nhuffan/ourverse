@@ -67,6 +67,7 @@ import app.ourverse.shared.presentation.AppController
 import app.ourverse.shared.presentation.AppUiState
 import app.ourverse.shared.presentation.LoveCounterFacade
 import app.ourverse.shared.presentation.LoveCounterState
+import app.ourverse.shared.presentation.QuestionController
 import app.ourverse.shared.presentation.RootState
 
 /** Activity-level inputs that are not part of the shared state machine. */
@@ -78,6 +79,8 @@ data class AppChrome(
     val setHideWidgetNames: (Boolean) -> Unit = {},
     /** Shared diary controller and draft photo folder; null without Supabase config. */
     val diary: DiaryDeps? = null,
+    /** Shared daily-question controller; null without Supabase config. */
+    val questions: QuestionController? = null,
 )
 
 /** Routes on the shared root state (spec §3) — the same state machine iOS renders. */
@@ -134,8 +137,16 @@ private fun MainTabs(state: AppUiState, controller: AppController, chrome: AppCh
     // Diary screens pushed above the tab shell (entry detail, draft editor). Saved across rotation.
     var openEntry by rememberSaveable { mutableStateOf<String?>(null) }
     var openDraft by rememberSaveable { mutableStateOf<String?>(null) }
+    var openQuestion by rememberSaveable { mutableStateOf<String?>(null) }
     val diary = chrome.diary
+    val questions = chrome.questions
     val partnerName = state.partner?.displayName
+    if (questions != null) {
+        openQuestion?.let { id ->
+            QuestionDetailScreen(questions, id, partnerName, onBack = { openQuestion = null })
+            return
+        }
+    }
     if (diary != null) {
         openDraft?.let { id ->
             DiaryEditorScreen(diary, id, onClose = { openDraft = null })
@@ -165,20 +176,31 @@ private fun MainTabs(state: AppUiState, controller: AppController, chrome: AppCh
             when (tab) {
                 Tab.Home -> state.couple?.let { couple ->
                     val latest = diary?.let { it.controller.state.collectAsStateWithLifecycle().value.entries.firstOrNull() }
-                    HomeScreen(state, couple, latest, showDiary = diary != null) { selected = Tab.Diary.ordinal }
+                    HomeScreen(state, couple, latest, showDiary = diary != null, onOpenDiary = { selected = Tab.Diary.ordinal }) {
+                        questions?.let { TodayQuestionCard(it, partnerName) { selected = Tab.Questions.ordinal } }
+                    }
                 }
                 Tab.Diary -> if (diary != null) {
                     DiaryListScreen(diary, partnerName, onOpenEntry = { openEntry = it }, onOpenDraft = { openDraft = it })
                 } else ComingSoon()
+                Tab.Questions -> if (questions != null) {
+                    QuestionsScreen(questions, partnerName, onOpen = { openQuestion = it })
+                } else ComingSoon()
                 Tab.Us -> UsScreen(state, controller, chrome)
-                else -> ComingSoon()
             }
         }
     }
 }
 
 @Composable
-private fun HomeScreen(state: AppUiState, couple: Couple, latest: DiaryEntry?, showDiary: Boolean, onOpenDiary: () -> Unit) {
+private fun HomeScreen(
+    state: AppUiState,
+    couple: Couple,
+    latest: DiaryEntry?,
+    showDiary: Boolean,
+    onOpenDiary: () -> Unit,
+    extra: @Composable () -> Unit,
+) {
     val start = couple.startedOnIso ?: return
     val zone = couple.timeZone ?: return
     // Recompute when the server version changes (partner edited the date) and whenever the app
@@ -187,6 +209,7 @@ private fun HomeScreen(state: AppUiState, couple: Couple, latest: DiaryEntry?, s
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { resumes++ }
     val summary = remember(couple.version, start, zone, resumes) { LoveCounterFacade().summary(start, zone) }
     HomeContent(summary, state.profile?.displayName.orEmpty(), state.partner?.displayName.orEmpty(), state.stale) {
+        extra()
         if (showDiary) LatestMemoryCard(latest, onOpenDiary)
     }
 }

@@ -11,6 +11,7 @@ import app.ourverse.shared.data.remote.SupabaseConfig
 import app.ourverse.shared.platform.AndroidSecureStore
 import app.ourverse.shared.presentation.AppController
 import app.ourverse.shared.presentation.DiaryController
+import app.ourverse.shared.presentation.QuestionController
 import app.ourverse.shared.presentation.Ourverse
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -43,6 +44,7 @@ class OurverseViewModel(app: Application) : AndroidViewModel(app) {
         }
     val controller: AppController? = services?.app
     val diary: DiaryController? = services?.diary
+    val questions: QuestionController? = services?.questions
 
     private val widgetPrefs = WidgetPrefs(app)
     private val _hideWidgetNames = MutableStateFlow(widgetPrefs.hideNames)
