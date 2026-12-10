@@ -32,7 +32,7 @@
 ### Not verified
 - **Android runtime** (no system image/AVD on this machine): build + lint only.
 - Partner view as the second member in the UI (read access is covered by pgTAP RLS tests), real conflicts between two devices, offline publish/retry on a device.
-- **Hosted Supabase: the Stage 4 migration is not applied** (needs owner approval).
+- Stage 4 flows against the hosted stack (migration applied to `ourverse-dev` 2026-12-10: private bucket, 3 storage policies, RLS on, diary RPCs authenticated-only, no `private` function executable by anon; app E2E not re-run on hosted).
 
 ### Remaining risks
 - `private.media_cleanup` rows stay after the client deletes the object; there is no operator/scheduled job yet to drain the queue or expired `pending_media` uploads (spec allows an operator job; no DB/Storage atomicity claimed).
