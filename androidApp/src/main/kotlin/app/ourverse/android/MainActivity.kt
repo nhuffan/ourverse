@@ -9,6 +9,7 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ourverse.android.ui.AppChrome
+import app.ourverse.android.ui.DiaryDeps
 import app.ourverse.android.ui.OurverseApp
 import app.ourverse.android.ui.OurverseTheme
 
@@ -19,13 +20,14 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) viewModel.open(intent?.dataString)
+        val diary = viewModel.diary?.let { DiaryDeps(it, java.io.File(viewModel.draftPhotos.directory)) }
         setContent {
             val route by viewModel.route.collectAsStateWithLifecycle()
             val hideNames by viewModel.hideWidgetNames.collectAsStateWithLifecycle()
             OurverseTheme {
                 OurverseApp(
                     viewModel.controller,
-                    AppChrome(route, viewModel::routeHandled, hideNames, viewModel::setHideWidgetNames),
+                    AppChrome(route, viewModel::routeHandled, hideNames, viewModel::setHideWidgetNames, diary),
                 )
             }
         }

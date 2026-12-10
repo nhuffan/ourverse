@@ -23,6 +23,11 @@ object OurverseIcons {
     val People = icon("People", "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3.5 19.5a5.5 5.5 0 0 1 11 0M16 11a2.5 2.5 0 1 0 0-5M17.5 14.5a4.5 4.5 0 0 1 3 5")
     val Clock = icon("Clock", "M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM12 7.5V12l3 2")
     val Alert = icon("Alert", "M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM12 8v4.5M12 16h.01")
+    val Plus = icon("Plus", "M12 5v14M5 12h14")
+    val Pencil = icon("Pencil", "M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4")
+    val Trash = icon("Trash", "M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13")
+    val Photos = icon("Photos", "M4 5h16v14H4zM4 15.5l4.5-4.5 4 4 3-3 4.5 4.5M15.5 9h.01")
+    val Chevron = icon("Chevron", "M9 5l7 7-7 7")
     val Close = icon("Close", "M6.5 6.5l11 11M17.5 6.5l-11 11")
 
     private fun icon(name: String, path: String): ImageVector =

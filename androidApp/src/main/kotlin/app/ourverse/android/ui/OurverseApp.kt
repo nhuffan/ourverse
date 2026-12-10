@@ -61,6 +61,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ourverse.android.R
+import app.ourverse.shared.domain.diary.DiaryEntry
 import app.ourverse.shared.domain.model.Couple
 import app.ourverse.shared.presentation.AppController
 import app.ourverse.shared.presentation.AppUiState
@@ -75,6 +76,8 @@ data class AppChrome(
     val onRouteHandled: () -> Unit = {},
     val hideWidgetNames: Boolean = false,
     val setHideWidgetNames: (Boolean) -> Unit = {},
+    /** Shared diary controller and draft photo folder; null without Supabase config. */
+    val diary: DiaryDeps? = null,
 )
 
 /** Routes on the shared root state (spec §3) — the same state machine iOS renders. */
@@ -128,6 +131,21 @@ private fun MainTabs(state: AppUiState, controller: AppController, chrome: AppCh
         }
     }
     val tab = Tab.entries[selected]
+    // Diary screens pushed above the tab shell (entry detail, draft editor). Saved across rotation.
+    var openEntry by rememberSaveable { mutableStateOf<String?>(null) }
+    var openDraft by rememberSaveable { mutableStateOf<String?>(null) }
+    val diary = chrome.diary
+    val partnerName = state.partner?.displayName
+    if (diary != null) {
+        openDraft?.let { id ->
+            DiaryEditorScreen(diary, id, onClose = { openDraft = null })
+            return
+        }
+        openEntry?.let { id ->
+            DiaryDetailScreen(diary, id, partnerName, onBack = { openEntry = null }, onEdit = { openDraft = it })
+            return
+        }
+    }
     Scaffold(
         topBar = { LargeTopAppBar(title = { Text(stringResource(tab.label)) }) },
         bottomBar = {
@@ -145,7 +163,13 @@ private fun MainTabs(state: AppUiState, controller: AppController, chrome: AppCh
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (tab) {
-                Tab.Home -> state.couple?.let { HomeScreen(state, it) }
+                Tab.Home -> state.couple?.let { couple ->
+                    val latest = diary?.let { it.controller.state.collectAsStateWithLifecycle().value.entries.firstOrNull() }
+                    HomeScreen(state, couple, latest, showDiary = diary != null) { selected = Tab.Diary.ordinal }
+                }
+                Tab.Diary -> if (diary != null) {
+                    DiaryListScreen(diary, partnerName, onOpenEntry = { openEntry = it }, onOpenDraft = { openDraft = it })
+                } else ComingSoon()
                 Tab.Us -> UsScreen(state, controller, chrome)
                 else -> ComingSoon()
             }
@@ -154,7 +178,7 @@ private fun MainTabs(state: AppUiState, controller: AppController, chrome: AppCh
 }
 
 @Composable
-private fun HomeScreen(state: AppUiState, couple: Couple) {
+private fun HomeScreen(state: AppUiState, couple: Couple, latest: DiaryEntry?, showDiary: Boolean, onOpenDiary: () -> Unit) {
     val start = couple.startedOnIso ?: return
     val zone = couple.timeZone ?: return
     // Recompute when the server version changes (partner edited the date) and whenever the app
@@ -162,11 +186,19 @@ private fun HomeScreen(state: AppUiState, couple: Couple) {
     var resumes by remember { mutableIntStateOf(0) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { resumes++ }
     val summary = remember(couple.version, start, zone, resumes) { LoveCounterFacade().summary(start, zone) }
-    HomeContent(summary, state.profile?.displayName.orEmpty(), state.partner?.displayName.orEmpty(), state.stale)
+    HomeContent(summary, state.profile?.displayName.orEmpty(), state.partner?.displayName.orEmpty(), state.stale) {
+        if (showDiary) LatestMemoryCard(latest, onOpenDiary)
+    }
 }
 
 @Composable
-private fun HomeContent(state: LoveCounterState, me: String, partner: String, stale: Boolean = false) {
+private fun HomeContent(
+    state: LoveCounterState,
+    me: String,
+    partner: String,
+    stale: Boolean = false,
+    extra: @Composable () -> Unit = {},
+) {
     val days = stringResource(R.string.days_together)
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -238,6 +270,7 @@ private fun HomeContent(state: LoveCounterState, me: String, partner: String, st
                 daysLeft = state.daysUntilNextDayMilestone,
             )
         }
+        extra()
         if (stale) {
             Text(
                 stringResource(R.string.stale_data),
@@ -438,7 +471,7 @@ private fun ComingSoon() {
 private fun formatDays(n: Int): String = n.toString().reversed().chunked(3).joinToString(".").reversed()
 
 /** "2026-12-01" → "01/12/2026". */
-private fun shortDate(iso: String): String = iso.split("-").takeIf { it.size == 3 }?.reversed()?.joinToString("/") ?: iso
+internal fun shortDate(iso: String): String = iso.split("-").takeIf { it.size == 3 }?.reversed()?.joinToString("/") ?: iso
 
 @Preview
 @Composable
