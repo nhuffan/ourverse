@@ -26,6 +26,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 private const val ME = "user-a"
@@ -201,6 +202,19 @@ class DiaryControllerTest {
         advanceUntilIdle()
         assertEquals(listOf("old"), c.state.value.entries.map { it.id }, "deleted entry absent after refresh")
         assertEquals("2026-12-10", c.state.value.todayIso)
+    }
+
+    @Test
+    fun foregroundRebindRefreshesTimelineAtMostEvery30Seconds() = runTest {
+        repo.entries += entry("a", "2026-11-01")
+        val c = bound()
+        repo.entries.clear()  // partner deleted it while we were in the background
+        c.bind(ME, COUPLE, TZ); advanceUntilIdle()
+        assertEquals(1, repo.calls.count { it.startsWith("list") }, "rebind right after a refresh is throttled")
+        clock.now = clock.now + 31.seconds
+        c.bind(ME, COUPLE, TZ); advanceUntilIdle()
+        assertEquals(2, repo.calls.count { it.startsWith("list") })
+        assertTrue(c.state.value.entries.isEmpty(), "entry deleted elsewhere disappears after foreground")
     }
 
     @Test
