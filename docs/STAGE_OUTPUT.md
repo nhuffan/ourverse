@@ -38,7 +38,7 @@
 - iOS asked for English prompts on an English device although its UI is Vietnamese-only: iOS now requests `vi` until it has English strings.
 
 ### Not verified / skipped
-- **Stage 5 migrations are not applied to hosted `ourverse-dev`** (needs owner approval).
+- Stage 5 migrations applied to hosted `ourverse-dev` on 2026-12-10 (owner approved) with `supabase db push`: 365 questions / 730 translations, clock backfilled for the existing couple, RLS on, 0 direct table grants to anon/authenticated, the 3 RPCs authenticated-only, no `private` function executable by anon, Stage 4 helper grants intact. API smoke test as the hosted Minh account: `get_daily_question` returns today (vi + en, unrevealed, no partner answer); anon gets 401 on the table and the RPC. Advisors: only the known items (RPC-only tables without policies, SECURITY DEFINER RPCs by design, leaked-password protection off). The app flows were not re-run on hosted.
 - The catalog was written by Claude and **needs owner review** before release (spec requires reviewed questions).
 - iOS pull-to-refresh could not be triggered with simulated swipes (foreground refresh verified instead); editing an answer and a real two-device version conflict were covered by unit/pgTAP tests only.
 - Calling an RPC without EXECUTE crashes the local Postgres image, so `anon` is checked with `has_function_privilege` instead of a call.
