@@ -3,6 +3,7 @@ package app.ourverse.shared.presentation
 import app.ourverse.shared.core.AppError
 import app.ourverse.shared.core.ErrorCode
 import app.ourverse.shared.core.OurverseException
+import app.ourverse.shared.data.local.BootstrapCache
 import app.ourverse.shared.data.remote.ServerErrorMapper
 import app.ourverse.shared.domain.model.Bootstrap
 import app.ourverse.shared.domain.model.Couple
@@ -44,6 +45,7 @@ private class FakeRepo : AccountRepository {
     override suspend fun signUp(email: String, password: String) { maybeFail(); signedUpAs = email; publishSession() }
     private suspend fun publishSession() { authStatus.value = AuthStatus.SignedIn; if (slowAfterAuth) delay(500) }
     override suspend fun signOut() { authStatus.value = AuthStatus.SignedOut }
+    override fun currentUserId(): String? = if (authStatus.value == AuthStatus.SignedIn) "me" else null
     override suspend fun bootstrap(): Bootstrap { maybeFail(); return bootstrap }
 
     override suspend fun upsertProfile(displayName: String, locale: String, operationId: String): Profile {
@@ -96,11 +98,46 @@ private class FixedClock(private val i: Instant) : Clock { override fun now() = 
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AppControllerTest {
-    private fun TestScope.controller(repo: FakeRepo) = AppController(
+    private fun TestScope.controller(repo: FakeRepo, cache: BootstrapCache? = null) = AppController(
         repository = repo,
         scope = TestScope(StandardTestDispatcher(testScheduler)),
         clock = FixedClock(Instant.parse("2026-12-09T05:00:00Z")),
+        bootstrapCache = cache,
     )
+
+    private class MemoryBootstrapCache : BootstrapCache {
+        val rows = mutableMapOf<String, Bootstrap>()
+        override fun loadBootstrap(userId: String) = rows[userId]
+        override fun saveBootstrap(userId: String, bootstrap: Bootstrap) { rows[userId] = bootstrap }
+        override fun purgeBootstrapExcept(userId: String) { rows.keys.retainAll(setOf(userId)) }
+    }
+
+    @Test
+    fun coldStartOfflineOpensCachedStateAsStale() = runTest {
+        val ready = Bootstrap(
+            SetupState.Ready, Profile("me", "Minh", null, "vi"),
+            Couple("c1", CoupleStatus.active, "2026-12-01", "Asia/Ho_Chi_Minh", 3), PartnerProfile("p", "Lan", null), null,
+        )
+        val cache = MemoryBootstrapCache().apply { rows["someone-else"] = ready.copy(profile = Profile("x", "X", null, "vi")) }
+        val repo = FakeRepo().apply { authStatus.value = AuthStatus.SignedIn; bootstrap = ready }
+        val online = controller(repo, cache); advanceUntilIdle()
+        assertEquals(RootState.Ready, online.state.value.root)
+        assertEquals(setOf("me"), cache.rows.keys, "only the signed-in user's bootstrap is kept")
+
+        val offlineRepo = FakeRepo().apply { authStatus.value = AuthStatus.SignedIn; nextFailure = AppError(ErrorCode.NETWORK) }
+        val offline = controller(offlineRepo, cache); advanceUntilIdle()
+        assertEquals(RootState.Ready, offline.state.value.root)
+        assertTrue(offline.state.value.stale)
+        assertEquals("Lan", offline.state.value.partner?.displayName)
+    }
+
+    @Test
+    fun offlineWithoutCacheStaysLoadingWithError() = runTest {
+        val repo = FakeRepo().apply { authStatus.value = AuthStatus.SignedIn; nextFailure = AppError(ErrorCode.NETWORK) }
+        val c = controller(repo, MemoryBootstrapCache()); advanceUntilIdle()
+        assertEquals(RootState.Loading, c.state.value.root)
+        assertEquals(ErrorCode.NETWORK, c.state.value.error?.code)
+    }
 
     @Test
     fun fullOnboardingFlowReachesReady() = runTest {

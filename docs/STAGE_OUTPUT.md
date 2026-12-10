@@ -1,5 +1,44 @@
 # Stage output log
 
+## Stage 4 — Diary, private media, local drafts (2026-12-10)
+
+### What changed
+- **Migration `20261210120000_diary.sql`:** `diary_entries` (soft delete, `version`), `diary_media`, `private.pending_media` (upload slots), `private.media_cleanup` (queue). Private bucket `diary-media` (2 MB, JPEG/PNG) with Storage policies through `private.can_upload_media / can_read_media / can_delete_media`. RPCs `list_diary` (stable cursor), `prepare_diary_media`, `publish_diary`, `update_diary`, `delete_diary`: all SECURITY DEFINER, typed errors, operation-id receipts, and `expected_version` on update/delete.
+- **Shared:** SQLDelight cache (`Cache.sq`, entries + drafts + cursor, purged by user/couple scope), `DiaryController` (drafts survive restart; prepare → upload → publish pipeline that reuses ids/operation ids on retry; backoff for transient errors; conflict state with keep-mine/reload; signed-URL cache refreshed before expiry), and the `Ourverse` composition root that binds the diary scope to the auth/couple state (sign-out purges local private content).
+- **iOS:** Diary tab (drafts + timeline, pull-to-refresh, paging), detail (paged photos, edit/delete for the author), editor sheet (autosave, PhotosPicker ≤ 9, `PhotoProcessor`: ≤ 1600 px, orientation baked in, JPEG without metadata, ≤ 1 MB target / 2 MB cap), Home "Kỷ niệm gần nhất" card.
+- **Android:** same features in Compose: `DiaryListScreen` (PullToRefreshBox, FAB), `DiaryDetailScreen` (HorizontalPager), `DiaryEditorScreen` (Photo Picker `PickMultipleVisualMedia`, M3 date picker ≤ couple's today), `PhotoProcessor` (BitmapFactory sampling + ExifInterface rotation, JPEG via `Bitmap.compress` = no EXIF), Coil 3 for signed URLs, Home latest-memory card, vi/en strings. Draft photos in `noBackupFilesDir`.
+
+### Commands and results
+| Command | Result |
+|---|---|
+| `supabase db reset && supabase test db` | ✅ 3 files, 133 tests |
+| `./gradlew :shared:testAndroidHostTest :shared:iosSimulatorArm64Test` | ✅ per target: DiaryController 16, AppController 12, WidgetBridge 6 |
+| `./gradlew :androidApp:assembleDebug :androidApp:assembleRelease :androidApp:lintDebug` | ✅ builds (R8 OK); lint 0 errors, 4 warnings (OldTargetApi, MissingApplicationIcon, UseKtx ×2) |
+| `xcodebuild test` (iPhone 17 Pro sim) | ✅ TEST SUCCEEDED |
+
+### iOS runtime verification (simulator, local stack)
+- Draft kept after swiping the sheet away ("Chưa đăng"); empty draft → EMPTY_ENTRY message.
+- Publish with 2 photos → 1 entry, 2 `diary_media`, 2 Storage objects, pending slots cleared; photos load through signed URLs in list and detail; Home card shows the latest entry and opens the Diary tab.
+- Edit: remove 1 photo → version 2, 1 media row, the removed Storage object **is deleted** (2 → 1).
+- Delete: entry gone from the list, media rows and all objects removed (0 objects).
+
+### Bugs found and fixed
+- `attach_media` ran `DELETE FROM pg_temp.next_media;`. PostgREST sessions load **pg_safeupdate**, so publish failed with UNKNOWN. Fixed with `WHERE true`; pgTAP now scans function sources for unguarded DELETEs (pgTAP cannot load pg_safeupdate itself).
+- Removed photos were never deleted from Storage: Storage **selects** rows before deleting, and `can_read_media` hid queued objects. Queued objects now stay visible to their requester; pgTAP covers it.
+- iOS created several `AppModel`s (`@State` initializer in a View re-runs on every init), each with its own controllers → duplicate uploads and bootstrap calls. The model now lives in the `App` struct.
+- iOS 26 `LazyVStack` mixing conditional sections and `ForEach` kept the "Đang đăng…" row on screen after publish. Only the entry rows are lazy now.
+- Vietnamese Telex/VNI marked text was not in the binding at publish ("Fourth" → "Fou"). The editor ends editing (commits marked text) before saving.
+
+### Not verified
+- **Android runtime** (no system image/AVD on this machine): build + lint only.
+- Partner view as the second member in the UI (read access is covered by pgTAP RLS tests), real conflicts between two devices, offline publish/retry on a device.
+- **Hosted Supabase: the Stage 4 migration is not applied** (needs owner approval).
+
+### Remaining risks
+- `private.media_cleanup` rows stay after the client deletes the object; there is no operator/scheduled job yet to drain the queue or expired `pending_media` uploads (spec allows an operator job; no DB/Storage atomicity claimed).
+- No realtime: the partner's new entries appear on refresh/foreground only.
+- Kong logs show each upload twice even with a single pipeline (handled idempotently; cause not investigated).
+
 ## Stage 3 — Home/counter + native widgets (2026-12-10)
 
 ### What changed

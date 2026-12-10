@@ -165,13 +165,20 @@ fun errorMessage(error: AppError): Int = when (error.code) {
         "DISPLAY_NAME_LENGTH" -> R.string.err_name
         "FUTURE_DATE" -> R.string.err_future_date
         "TIMEZONE" -> R.string.err_timezone
+        "DATE" -> R.string.err_date
+        "TITLE_LENGTH" -> R.string.err_title_length
+        "CONTENT_LENGTH" -> R.string.err_content_length
+        "EMPTY_ENTRY" -> R.string.err_empty_entry
+        "TOO_MANY_MEDIA" -> R.string.err_too_many_media
+        "MEDIA_SIZE", "MEDIA_TYPE", "MEDIA_DIMENSIONS" -> R.string.err_media_invalid
+        "PHOTO_FILE_MISSING" -> R.string.err_photo_missing
         else -> R.string.err_unknown
     }
     ErrorCode.INVITE_INVALID -> R.string.err_invite_invalid
     ErrorCode.INVITE_EXPIRED -> R.string.err_invite_expired
     ErrorCode.COUPLE_FULL -> R.string.err_couple_full
     ErrorCode.ALREADY_PAIRED -> R.string.err_already_paired
-    ErrorCode.CONFLICT -> R.string.err_conflict
+    ErrorCode.CONFLICT -> if (error.detail == "DELETED") R.string.err_deleted else R.string.err_conflict
     ErrorCode.RATE_LIMITED -> R.string.err_rate_limited
     ErrorCode.NETWORK -> R.string.err_network
     ErrorCode.FORBIDDEN -> R.string.err_forbidden

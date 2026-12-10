@@ -1,0 +1,104 @@
+-- Local cache (spec §7/§8). Every row is scoped to the signed-in user and the couple; rows of any
+-- other scope are purged on sign-out, disconnect or partner change. JSON columns hold the server shape.
+
+CREATE TABLE diary_entry (
+  owner_user_id TEXT NOT NULL,
+  couple_id TEXT NOT NULL,
+  id TEXT NOT NULL,
+  memory_date TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  json TEXT NOT NULL,
+  PRIMARY KEY (owner_user_id, couple_id, id)
+);
+
+CREATE INDEX diary_entry_timeline ON diary_entry (owner_user_id, couple_id, memory_date DESC, created_at DESC, id DESC);
+
+CREATE TABLE diary_draft (
+  owner_user_id TEXT NOT NULL,
+  couple_id TEXT NOT NULL,
+  id TEXT NOT NULL,
+  updated_at INTEGER NOT NULL,
+  json TEXT NOT NULL,
+  PRIMARY KEY (owner_user_id, couple_id, id)
+);
+
+CREATE TABLE scope_meta (
+  owner_user_id TEXT NOT NULL,
+  couple_id TEXT NOT NULL,
+  next_cursor TEXT,
+  refreshed_at INTEGER NOT NULL,
+  PRIMARY KEY (owner_user_id, couple_id)
+);
+
+-- Last get_bootstrap result, so a cold start without network can still open cached content.
+CREATE TABLE bootstrap (
+  owner_user_id TEXT NOT NULL PRIMARY KEY,
+  json TEXT NOT NULL
+);
+
+entries:
+SELECT json FROM diary_entry
+WHERE owner_user_id = ? AND couple_id = ?
+ORDER BY memory_date DESC, created_at DESC, id DESC;
+
+upsertEntry:
+INSERT OR REPLACE INTO diary_entry (owner_user_id, couple_id, id, memory_date, created_at, json)
+VALUES (?, ?, ?, ?, ?, ?);
+
+deleteEntry:
+DELETE FROM diary_entry WHERE owner_user_id = ? AND couple_id = ? AND id = ?;
+
+clearEntries:
+DELETE FROM diary_entry WHERE owner_user_id = ? AND couple_id = ?;
+
+drafts:
+SELECT json FROM diary_draft WHERE owner_user_id = ? AND couple_id = ? ORDER BY updated_at DESC;
+
+upsertDraft:
+INSERT OR REPLACE INTO diary_draft (owner_user_id, couple_id, id, updated_at, json) VALUES (?, ?, ?, ?, ?);
+
+deleteDraft:
+DELETE FROM diary_draft WHERE owner_user_id = ? AND couple_id = ? AND id = ?;
+
+meta:
+SELECT next_cursor, refreshed_at FROM scope_meta WHERE owner_user_id = ? AND couple_id = ?;
+
+upsertMeta:
+INSERT OR REPLACE INTO scope_meta (owner_user_id, couple_id, next_cursor, refreshed_at) VALUES (?, ?, ?, ?);
+
+-- Drafts outside the kept scope, so their local photo files can be deleted before purging.
+draftsOutsideScope:
+SELECT json FROM diary_draft WHERE owner_user_id <> :user OR couple_id <> :couple;
+
+purgeEntriesOutsideScope:
+DELETE FROM diary_entry WHERE owner_user_id <> :user OR couple_id <> :couple;
+
+purgeDraftsOutsideScope:
+DELETE FROM diary_draft WHERE owner_user_id <> :user OR couple_id <> :couple;
+
+purgeMetaOutsideScope:
+DELETE FROM scope_meta WHERE owner_user_id <> :user OR couple_id <> :couple;
+
+allDrafts:
+SELECT json FROM diary_draft;
+
+purgeAllEntries:
+DELETE FROM diary_entry;
+
+purgeAllDrafts:
+DELETE FROM diary_draft;
+
+purgeAllMeta:
+DELETE FROM scope_meta;
+
+bootstrapFor:
+SELECT json FROM bootstrap WHERE owner_user_id = ?;
+
+saveBootstrap:
+INSERT OR REPLACE INTO bootstrap (owner_user_id, json) VALUES (?, ?);
+
+purgeBootstrapExcept:
+DELETE FROM bootstrap WHERE owner_user_id <> ?;
+
+purgeAllBootstrap:
+DELETE FROM bootstrap;

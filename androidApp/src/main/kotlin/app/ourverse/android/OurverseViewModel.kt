@@ -5,9 +5,13 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import app.ourverse.android.widget.WidgetPrefs
 import app.ourverse.android.widget.WidgetSync
+import app.ourverse.shared.data.local.AndroidDraftPhotoStore
+import app.ourverse.shared.data.local.androidLocalDatabase
 import app.ourverse.shared.data.remote.SupabaseConfig
 import app.ourverse.shared.platform.AndroidSecureStore
 import app.ourverse.shared.presentation.AppController
+import app.ourverse.shared.presentation.DiaryController
+import app.ourverse.shared.presentation.Ourverse
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,22 +20,29 @@ import kotlinx.coroutines.launch
 import java.util.Locale
 
 /**
- * Thin Android owner of the shared [AppController]: same state machine as iOS, scoped to the ViewModel.
+ * Thin Android owner of the shared [Ourverse] graph: same state machines as iOS, scoped to the ViewModel.
  * `controller` is null when the build has no Supabase config (UI shows a setup hint instead of crashing).
  * Also mirrors state into the widget snapshot and carries widget deep links to the UI.
  */
 class OurverseViewModel(app: Application) : AndroidViewModel(app) {
-    val controller: AppController? =
+    /** Draft photos (private, no-backup storage) — the photo processor writes here. */
+    val draftPhotos = AndroidDraftPhotoStore(app)
+
+    private val services: Ourverse? =
         if (BuildConfig.SUPABASE_URL.isBlank() || BuildConfig.SUPABASE_PUBLISHABLE_KEY.isBlank()) {
             null
         } else {
-            AppController.create(
+            Ourverse.create(
                 config = SupabaseConfig(BuildConfig.SUPABASE_URL, BuildConfig.SUPABASE_PUBLISHABLE_KEY),
                 secureStore = AndroidSecureStore(app),
                 deviceLocale = Locale.getDefault().toLanguageTag(),
+                database = androidLocalDatabase(app),
+                photos = draftPhotos,
                 scope = viewModelScope,
             )
         }
+    val controller: AppController? = services?.app
+    val diary: DiaryController? = services?.diary
 
     private val widgetPrefs = WidgetPrefs(app)
     private val _hideWidgetNames = MutableStateFlow(widgetPrefs.hideNames)

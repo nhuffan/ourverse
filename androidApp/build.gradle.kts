@@ -60,5 +60,8 @@ dependencies {
     implementation(libs.glance.appwidget)
     implementation(libs.glance.material3)
     implementation(libs.work.runtime)
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network)
+    implementation(libs.exifinterface)
     debugImplementation(libs.compose.ui.tooling)
 }

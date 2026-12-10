@@ -4,7 +4,7 @@ import Shared
 /// Routes on the shared root state (spec §3): Loading / SignedOut / NeedsProfile / Unpaired /
 /// WaitingPartner / NeedsRelationshipSetup / Ready.
 struct RootView: View {
-    @State private var model = AppModel()
+    @Environment(AppModel.self) private var model
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -16,7 +16,6 @@ struct RootView: View {
                 content
             }
         }
-        .environment(model)
         .tint(Theme.accent)
         .animation(.smooth, value: model.state.root)
         .onOpenURL { model.open($0) }
@@ -48,7 +47,7 @@ struct MainTabs: View {
         TabView(selection: $model.selectedTab) {
             // `.tabItem` keeps iOS 17 support; iOS 26 still renders the Liquid Glass tab bar.
             HomeView().tabItem { Label("Hôm nay", systemImage: "house.fill") }.tag(AppModel.Tab.home)
-            ComingSoonView(title: "Nhật ký").tabItem { Label("Nhật ký", systemImage: "book.closed") }.tag(AppModel.Tab.diary)
+            DiaryView().tabItem { Label("Nhật ký", systemImage: "book.closed") }.tag(AppModel.Tab.diary)
             ComingSoonView(title: "Câu hỏi").tabItem { Label("Câu hỏi", systemImage: "questionmark.bubble") }.tag(AppModel.Tab.questions)
             UsView().tabItem { Label("Chúng mình", systemImage: "heart") }.tag(AppModel.Tab.us)
         }

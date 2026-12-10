@@ -57,7 +57,8 @@ targets:
         CODE_SIGN_STYLE: Automatic
         # Kotlin Multiplatform direct integration (static framework built by Gradle)
         FRAMEWORK_SEARCH_PATHS: $(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
-        OTHER_LDFLAGS: ["$(inherited)", "-framework", "Shared"]
+        # SQLDelight native driver (static framework) needs the system SQLite.
+        OTHER_LDFLAGS: ["$(inherited)", "-framework", "Shared", "-lsqlite3"]
     preBuildScripts:
       - name: Compile Kotlin Framework
         basedOnDependencyAnalysis: false

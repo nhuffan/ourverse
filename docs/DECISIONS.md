@@ -47,3 +47,11 @@ Compose BOM 2026.12 requires compileSdk ≥ 37.1. targetSdk stays 36 until behav
 **Why:** widget extensions have tight memory limits, and linking Supabase/Ktor into them is unnecessary (debug dylib ~7.6 MB vs ~23 MB). One Kotlin calculator still drives app and widgets, so the counts cannot drift. The snapshot holds only spec §9 fields (couple id, start date, timezone, optional names, updatedAt): no tokens, no diary content or answers. Android excludes it from backup.
 
 **Consequences:** the widget counts offline from the last snapshot; it is cleared on sign-out, unpair or disconnect, which shows a generic placeholder. Refresh happens at OS discretion: iOS timeline entries at couple-local midnights, Android WorkManager one-shot + app sync.
+
+## D-009 · Diary media: private bucket, two-step publish, local drafts (Stage 4, 2026-12-10)
+**Decision:** photos go to the private Storage bucket `diary-media` at `couple_id/entry_id/media_id`, are only read through short-lived signed URLs, and are attached in two steps: `prepare_diary_media` reserves slots (mime/size/dimensions validated) → the client uploads → `publish_diary` / `update_diary` attach exactly the prepared slots in one transaction. Removed/deleted media is queued in `private.media_cleanup`; the requesting member deletes the object through the Storage API, and anything left is for an operator job. Drafts (text + processed photos) are stored on device only (SQLDelight + no-backup files) and are purged on sign-out or when leaving the couple.
+
+**Why:** Storage and Postgres cannot share a transaction, so the database must never point at an object that was not uploaded, and a retried publish (same entry id + operation id) must not duplicate. Keeping drafts local matches spec DIA-03 (offline drafts, server authoritative after publish).
+
+**Consequences:** abandoned uploads and queued cleanups need a scheduled/operator job (not built yet). Storage's delete selects rows first, so `can_read_media` keeps queued objects visible to their requester. Photos are re-encoded on device to JPEG ≤ 1600 px without metadata on both platforms; the server re-checks size/type/dimensions.
+

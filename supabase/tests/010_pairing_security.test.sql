@@ -44,7 +44,8 @@ select is(
   (select array_agg(p.proname::text order by p.proname) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'private'
      and (has_function_privilege('authenticated', p.oid, 'execute') or has_function_privilege('anon', p.oid, 'execute'))),
-  array['my_couple_id'], 'only private.my_couple_id (used by RLS) is executable by clients');
+  array['can_delete_media', 'can_read_media', 'can_upload_media', 'my_couple_id'],
+  'only the RLS / storage-policy helpers are executable by clients');
 
 -- ---------------------------------------------------------------- A: profile + create space
 select pg_temp.login('aaaaaaaa-0000-4000-8000-00000000000a');
