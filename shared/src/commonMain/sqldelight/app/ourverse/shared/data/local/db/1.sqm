@@ -1,0 +1,9 @@
+-- Schema v1 -> v2 (Stage 5): daily question cache.
+CREATE TABLE question_day (
+  owner_user_id TEXT NOT NULL,
+  couple_id TEXT NOT NULL,
+  id TEXT NOT NULL,
+  local_date TEXT NOT NULL,
+  json TEXT NOT NULL,
+  PRIMARY KEY (owner_user_id, couple_id, id)
+);

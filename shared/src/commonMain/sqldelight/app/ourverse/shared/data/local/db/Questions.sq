@@ -1,0 +1,27 @@
+-- Daily questions cache (Q-01/02/03). Same scoping rules as the diary: rows belong to (user, couple)
+-- and are purged on sign-out or scope change. JSON holds the sanitized server shape only (the partner's
+-- answer appears there only after reveal).
+
+CREATE TABLE question_day (
+  owner_user_id TEXT NOT NULL,
+  couple_id TEXT NOT NULL,
+  id TEXT NOT NULL,
+  local_date TEXT NOT NULL,
+  json TEXT NOT NULL,
+  PRIMARY KEY (owner_user_id, couple_id, id)
+);
+
+questionDays:
+SELECT json FROM question_day WHERE owner_user_id = ? AND couple_id = ? ORDER BY local_date DESC;
+
+upsertQuestionDay:
+INSERT OR REPLACE INTO question_day (owner_user_id, couple_id, id, local_date, json) VALUES (?, ?, ?, ?, ?);
+
+clearQuestionDays:
+DELETE FROM question_day WHERE owner_user_id = ? AND couple_id = ?;
+
+purgeQuestionDaysOutsideScope:
+DELETE FROM question_day WHERE owner_user_id <> :user OR couple_id <> :couple;
+
+purgeAllQuestionDays:
+DELETE FROM question_day;

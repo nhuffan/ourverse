@@ -3,6 +3,7 @@ package app.ourverse.shared.data.local
 import app.ourverse.shared.domain.diary.DiaryDraft
 import app.ourverse.shared.domain.diary.DiaryEntry
 import app.ourverse.shared.domain.model.Bootstrap
+import app.ourverse.shared.domain.question.DailyQuestion
 import kotlinx.serialization.json.Json
 
 /** Diary cache scoped to (user, couple). Implementations must never return rows of another scope. */
@@ -32,11 +33,46 @@ interface BootstrapCache {
     fun purgeBootstrapExcept(userId: String)
 }
 
+/** Daily question days (today + history) scoped to (user, couple), newest first. */
+interface QuestionCache {
+    fun questionDays(userId: String, coupleId: String): List<DailyQuestion>
+    /** Replaces the cached history (first page refresh) so deleted/out-of-range days disappear. */
+    fun replaceQuestionDays(userId: String, coupleId: String, days: List<DailyQuestion>)
+    fun upsertQuestionDays(userId: String, coupleId: String, days: List<DailyQuestion>)
+    fun purgeQuestionsOutside(userId: String, coupleId: String)
+    fun purgeAllQuestions()
+}
+
 private val json = Json { ignoreUnknownKeys = true }
 
 /** SQLDelight implementation of both caches. */
-class SqlCache(database: LocalDatabase) : DiaryCache, BootstrapCache {
+class SqlCache(database: LocalDatabase) : DiaryCache, BootstrapCache, QuestionCache {
     private val q = database.db.cacheQueries
+    private val qq = database.db.questionsQueries
+
+    override fun questionDays(userId: String, coupleId: String): List<DailyQuestion> =
+        qq.questionDays(userId, coupleId).executeAsList().mapNotNull { decode<DailyQuestion>(it) }
+
+    override fun replaceQuestionDays(userId: String, coupleId: String, days: List<DailyQuestion>) = qq.transaction {
+        qq.clearQuestionDays(userId, coupleId)
+        days.forEach { putDay(userId, coupleId, it) }
+    }
+
+    override fun upsertQuestionDays(userId: String, coupleId: String, days: List<DailyQuestion>) = qq.transaction {
+        days.forEach { putDay(userId, coupleId, it) }
+    }
+
+    override fun purgeQuestionsOutside(userId: String, coupleId: String) {
+        qq.purgeQuestionDaysOutsideScope(userId, coupleId)
+    }
+
+    override fun purgeAllQuestions() {
+        qq.purgeAllQuestionDays()
+    }
+
+    private fun putDay(userId: String, coupleId: String, day: DailyQuestion) {
+        qq.upsertQuestionDay(userId, coupleId, day.id, day.localDateIso, json.encodeToString(DailyQuestion.serializer(), day))
+    }
 
     override fun entries(userId: String, coupleId: String): List<DiaryEntry> =
         q.entries(userId, coupleId).executeAsList().mapNotNull { decode<DiaryEntry>(it) }
