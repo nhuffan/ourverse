@@ -95,16 +95,6 @@
         }
       }
     },
-    "%lld/%lld": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld/%lld"
-          }
-        }
-      }
-    },
     "%lld/50": {
       "localizations": {
         "en": {

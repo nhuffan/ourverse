@@ -89,7 +89,7 @@ private struct QuestionCard: View {
         let submitting = model.questions.isSubmitting(id: question.id)
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Text(highlight ? "Câu hỏi hôm nay" : DisplayDate.short(question.localDateIso))
+                Text(highlight ? String(localized: "Câu hỏi hôm nay") : DisplayDate.short(question.localDateIso))
                     .font(.caption.weight(.semibold)).foregroundStyle(Theme.accent)
                 Spacer()
                 StatusChip(status: question.status, partner: partner)
@@ -142,7 +142,7 @@ private struct QuestionCard: View {
                 .padding(12)
                 .background(.background.opacity(0.55), in: .rect(cornerRadius: 14))
                 .overlay(RoundedRectangle(cornerRadius: 14).stroke(.primary.opacity(0.12)))
-            Text("\(text.count)/\(Int(QuestionRules.shared.MAX_ANSWER))")
+            Text(verbatim: "\(text.count)/\(Int(QuestionRules.shared.MAX_ANSWER))")
                 .font(.caption2.monospacedDigit())
                 .foregroundStyle(text.count > Int(QuestionRules.shared.MAX_ANSWER) ? .red : .secondary)
         }
