@@ -29,6 +29,9 @@ interface DiaryRepository {
     /** Returns object paths queued for cleanup. */
     suspend fun delete(entryId: String, expectedVersion: Int, operationId: String): List<String>
 
+    /** Idempotent: sets (not toggles) the caller's heart on a partner's entry. */
+    suspend fun setReaction(entryId: String, reacted: Boolean)
+
     /** Best effort; the server keeps a cleanup queue for anything left behind. */
     suspend fun removeObjects(paths: List<String>)
 

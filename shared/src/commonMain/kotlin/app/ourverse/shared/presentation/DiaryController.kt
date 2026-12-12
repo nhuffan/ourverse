@@ -80,6 +80,9 @@ class DiaryController(
     private val jobs = mutableListOf<Job>()
     private val publishing = mutableMapOf<String, Job>()
     private val deleteOperations = mutableMapOf<String, String>()
+    /** Entry id → heart state the user wants but the server has not confirmed yet. */
+    private val heartWanted = mutableMapOf<String, Boolean>()
+    private val heartSending = mutableSetOf<String>()
     private val urlExpiry = mutableMapOf<String, Long>()
     /** Last timeline refresh start; a same-scope rebind (foreground) refreshes again after FOREGROUND_REFRESH_MS. */
     private var lastRefreshAt = Long.MIN_VALUE / 2
@@ -158,7 +161,7 @@ class DiaryController(
                 if (!inScope(user, couple)) return@launchJob
                 cache.replaceEntries(user, couple, page.entries, page.nextCursor, clock.now().toEpochMilliseconds())
                 _state.update {
-                    it.copy(entries = page.entries, canLoadMore = page.nextCursor != null, stale = false, error = null)
+                    it.copy(entries = withWantedHearts(page.entries), canLoadMore = page.nextCursor != null, stale = false, error = null)
                 }
             } catch (e: OurverseException) {
                 if (inScope(user, couple)) report(e.error, markStale = true)
@@ -371,6 +374,68 @@ class DiaryController(
         }
     }
 
+    // ---- reactions (P1)
+
+    /**
+     * Optimistically flips the caller's heart on a partner's entry. Taps while a request is in flight only
+     * change the wanted state; one sender per entry then sends the latest value, so the server ends where
+     * the user left it. On failure the heart goes back to the last confirmed state.
+     */
+    fun toggleHeart(entryId: String) {
+        val (user, couple) = scopeOrNull() ?: return
+        val current = _state.value
+        val me = current.myUserId ?: return
+        val entry = current.entry(entryId) ?: return
+        if (entry.authorId == me) return
+        val wasOn = me in entry.reactedBy
+        applyHeart(user, couple, entryId, me, !wasOn)
+        heartWanted[entryId] = !wasOn
+        if (!heartSending.add(entryId)) return
+        launchJob {
+            var confirmed = wasOn
+            try {
+                while (true) {
+                    val target = heartWanted[entryId] ?: break
+                    repository.setReaction(entryId, target)
+                    confirmed = target
+                    if (heartWanted[entryId] == target) {
+                        heartWanted.remove(entryId)
+                        break
+                    }
+                }
+            } catch (e: OurverseException) {
+                heartWanted.remove(entryId)
+                if (!inScope(user, couple)) return@launchJob
+                applyHeart(user, couple, entryId, me, confirmed)
+                // The entry was deleted or the space closed meanwhile: quietly show the server's view.
+                if (e.error.code == ErrorCode.CONFLICT || e.error.code == ErrorCode.FORBIDDEN) refresh()
+                else report(e.error, markStale = false)
+            } finally {
+                heartSending.remove(entryId)
+            }
+        }
+    }
+
+    private fun withWantedHearts(entries: List<DiaryEntry>): List<DiaryEntry> {
+        val me = _state.value.myUserId ?: return entries
+        if (heartWanted.isEmpty()) return entries
+        return entries.map { e ->
+            val on = heartWanted[e.id] ?: return@map e
+            val others = e.reactedBy.filterNot { it == me }
+            e.copy(reactedBy = if (on) others + me else others)
+        }
+    }
+
+    private fun applyHeart(user: String, couple: String, entryId: String, me: String, on: Boolean) {
+        if (!inScope(user, couple)) return
+        val entry = _state.value.entry(entryId) ?: return
+        val others = entry.reactedBy.filterNot { it == me }
+        val updated = entry.copy(reactedBy = if (on) others + me else others)
+        if (updated == entry) return
+        cache.upsertEntry(user, couple, updated)
+        _state.update { s -> s.copy(entries = s.entries.map { if (it.id == entryId) updated else it }) }
+    }
+
     fun dismissError() = _state.update { it.copy(error = null) }
 
     // ---- internals
@@ -529,6 +594,8 @@ class DiaryController(
         publishing.values.forEach { it.cancel() }
         publishing.clear()
         urlsInFlight.clear()
+        heartWanted.clear()
+        heartSending.clear()
     }
 
     private fun scopeOrNull(): Pair<String, String>? {

@@ -30,6 +30,8 @@ data class DiaryEntry(
     @SerialName("created_at") val createdAtIso: String,
     @SerialName("updated_at") val updatedAtIso: String,
     val media: List<DiaryMedia> = emptyList(),
+    /** Users who left a heart on this entry (only ever the partner; D-012). */
+    @SerialName("reacted_by") val reactedBy: List<String> = emptyList(),
 )
 
 data class DiaryPage(val entries: List<DiaryEntry>, val nextCursor: String?)

@@ -115,6 +115,15 @@ class SupabaseDiaryRepository(private val client: SupabaseClient, private val su
             put("p_operation_id", operationId)
         }).cleanupPaths
 
+    override suspend fun setReaction(entryId: String, reacted: Boolean) {
+        remote {
+            client.postgrest.rpc("set_diary_reaction", buildJsonObject {
+                put("p_entry_id", entryId)
+                put("p_reacted", reacted)
+            })
+        }
+    }
+
     override suspend fun removeObjects(paths: List<String>) {
         if (paths.isNotEmpty()) remote { bucket.delete(paths) }
     }
