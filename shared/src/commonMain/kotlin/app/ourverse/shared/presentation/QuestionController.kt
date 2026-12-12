@@ -68,6 +68,7 @@ class QuestionController(
     private var coupleId: String? = null
     private var nextCursor: String? = null
     private var lastRefreshAt = Long.MIN_VALUE / 2
+    private var refreshAgain = false
     private val jobs = mutableListOf<Job>()
     /** questionId → (body, operation id) of the last submit that did not complete. */
     private val pendingOps = mutableMapOf<String, Pair<String, String>>()
@@ -87,6 +88,7 @@ class QuestionController(
         jobs.clear()
         pendingOps.clear()
         nextCursor = null
+        refreshAgain = false
         lastRefreshAt = Long.MIN_VALUE / 2
         this.userId = userId
         this.coupleId = coupleId
@@ -112,7 +114,11 @@ class QuestionController(
     /** [keepError] stays visible after a successful reload (the conflict that triggered it). */
     private fun refresh(keepError: AppError?) {
         val (user, couple) = scopeOrNull() ?: return
-        if (_state.value.refreshing) return
+        if (_state.value.refreshing) {
+            // Signal/timer during an in-flight refresh: run once more afterwards instead of dropping it.
+            refreshAgain = true
+            return
+        }
         lastRefreshAt = now()
         _state.update { it.copy(refreshing = true, error = keepError) }
         launchJob {
@@ -130,7 +136,13 @@ class QuestionController(
             } catch (e: OurverseException) {
                 if (inScope(user, couple)) report(e.error)
             } finally {
-                if (inScope(user, couple)) _state.update { it.copy(refreshing = false, loading = false) }
+                if (inScope(user, couple)) {
+                    _state.update { it.copy(refreshing = false, loading = false) }
+                    if (refreshAgain) {
+                        refreshAgain = false
+                        refresh()
+                    }
+                }
             }
         }
     }

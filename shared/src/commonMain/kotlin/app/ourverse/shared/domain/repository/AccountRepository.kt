@@ -36,4 +36,7 @@ interface AccountRepository {
         operationId: String,
     ): Couple
     suspend fun disconnect(coupleId: String, operationId: String)
+
+    /** SET-01: archives the space, deletes own content + identity server-side, then drops the local session. */
+    suspend fun deleteAccount()
 }

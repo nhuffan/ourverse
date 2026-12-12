@@ -12,6 +12,7 @@ import app.ourverse.shared.domain.repository.AuthStatus
 import app.ourverse.shared.platform.SecureStore
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.Auth
+import io.github.jan.supabase.auth.SignOutScope
 import io.github.jan.supabase.auth.exception.NoSessionFoundException
 import io.github.jan.supabase.auth.SessionManager
 import io.github.jan.supabase.auth.auth
@@ -22,6 +23,7 @@ import io.github.jan.supabase.auth.user.UserSession
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.exceptions.HttpRequestException
 import io.github.jan.supabase.postgrest.Postgrest
+import io.github.jan.supabase.realtime.Realtime
 import io.github.jan.supabase.postgrest.exception.PostgrestRestException
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.storage.Storage
@@ -65,7 +67,12 @@ fun createOurverseSupabase(config: SupabaseConfig, secureStore: SecureStore): Su
         }
         install(Postgrest)
         install(Storage)
+        // Invalidation signals only (spec §8); the socket is opened by SyncCoordinator while in foreground.
+        install(Realtime)
     }
+
+/** Must match public.delete_account; guards against an accidental call. */
+private const val DELETE_CONFIRMATION = "DELETE_MY_ACCOUNT"
 
 class SupabaseAccountRepository(private val client: SupabaseClient) : AccountRepository {
 
@@ -145,6 +152,13 @@ class SupabaseAccountRepository(private val client: SupabaseClient) : AccountRep
             put("p_couple_id", coupleId)
             put("p_operation_id", operationId)
         })
+    }
+
+    override suspend fun deleteAccount() {
+        rpc<JsonObject>("delete_account", buildJsonObject { put("p_confirmation", DELETE_CONFIRMATION) })
+        // The server already removed the identity, so a remote sign-out would fail; drop the local session only.
+        runCatching { client.auth.signOut(SignOutScope.LOCAL) }
+        runCatching { client.auth.clearSession() }
     }
 
     private suspend inline fun <reified T> rpc(name: String, params: JsonObject = JsonObject(emptyMap())): T =

@@ -122,10 +122,20 @@ class AppController(
 
     // ---- bootstrap
 
-    fun refresh() = run(
-        markStaleOnNetworkError = true,
-        onError = { if (it.code == ErrorCode.NETWORK) applyCachedBootstrap() },
-    ) { apply(repository.bootstrap()) }
+    fun refresh() {
+        // A refresh requested while another call is in flight (realtime signal, timer) runs afterwards
+        // instead of being dropped, so the newest server state is never missed.
+        if (_state.value.busy) {
+            refreshRequested = true
+            return
+        }
+        run(
+            markStaleOnNetworkError = true,
+            onError = { if (it.code == ErrorCode.NETWORK) applyCachedBootstrap() },
+        ) { apply(repository.bootstrap()) }
+    }
+
+    private var refreshRequested = false
 
     /** Cold start without network: open the last known state (marked stale) instead of a blank screen. */
     private fun applyCachedBootstrap() {
@@ -182,6 +192,17 @@ class AppController(
             _state.update { it.copy(inviteCode = null, inviteExpiresAtIso = null) }
             apply(repository.bootstrap())
         }
+    }
+
+    /**
+     * SET-01 account deletion. The server archives the space (the partner loses access too), deletes own
+     * diary entries, photos (queued), answers, profile and identity; locally everything is purged by the
+     * SignedOut transition.
+     */
+    fun deleteAccount() = mutate("delete_account") { _ ->
+        repository.deleteAccount()
+        pendingOperations.clear()
+        _state.value = AppUiState(root = RootState.SignedOut)
     }
 
     // ---- relationship setup (LOVE-01)
@@ -256,6 +277,10 @@ class AppController(
                 }
             } finally {
                 _state.update { it.copy(busy = false) }
+                if (refreshRequested) {
+                    refreshRequested = false
+                    if (_state.value.root != RootState.SignedOut && _state.value.root != RootState.Loading) refresh()
+                }
             }
         }
     }

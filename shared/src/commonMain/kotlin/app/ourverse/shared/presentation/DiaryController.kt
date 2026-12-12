@@ -83,6 +83,7 @@ class DiaryController(
     private val urlExpiry = mutableMapOf<String, Long>()
     /** Last timeline refresh start; a same-scope rebind (foreground) refreshes again after FOREGROUND_REFRESH_MS. */
     private var lastRefreshAt = Long.MIN_VALUE / 2
+    private var refreshAgain = false
     private val urlsInFlight = mutableSetOf<String>()
 
     fun watch(onChange: (DiaryUiState) -> Unit): Cancellable {
@@ -110,6 +111,7 @@ class DiaryController(
         this.coupleId = coupleId
         urlExpiry.clear()
         deleteOperations.clear()
+        refreshAgain = false
         lastRefreshAt = Long.MIN_VALUE / 2
 
         if (userId == null) {
@@ -143,7 +145,11 @@ class DiaryController(
 
     fun refresh() {
         val (user, couple) = scopeOrNull() ?: return
-        if (_state.value.refreshing) return
+        if (_state.value.refreshing) {
+            // Signal/timer during an in-flight refresh: run once more afterwards instead of dropping it.
+            refreshAgain = true
+            return
+        }
         lastRefreshAt = now()
         _state.update { it.copy(refreshing = true, error = null) }
         launchJob {
@@ -157,7 +163,13 @@ class DiaryController(
             } catch (e: OurverseException) {
                 if (inScope(user, couple)) report(e.error, markStale = true)
             } finally {
-                if (inScope(user, couple)) _state.update { it.copy(refreshing = false, loading = false) }
+                if (inScope(user, couple)) {
+                    _state.update { it.copy(refreshing = false, loading = false) }
+                    if (refreshAgain) {
+                        refreshAgain = false
+                        refresh()
+                    }
+                }
             }
         }
     }

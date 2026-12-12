@@ -36,6 +36,7 @@ kotlin {
             implementation(libs.supabase.auth)
             implementation(libs.supabase.postgrest)
             implementation(libs.supabase.storage)
+            implementation(libs.supabase.realtime)
             implementation(libs.sqldelight.runtime)
         }
         androidMain.dependencies {
