@@ -118,6 +118,10 @@ struct EntryCard: View {
                 HStack {
                     Text(DisplayDate.short(entry.memoryDateIso)).font(.caption.weight(.semibold)).foregroundStyle(Theme.accent)
                     Spacer()
+                    if !entry.reactedBy.isEmpty {
+                        Image(systemName: "heart.fill").font(.caption).foregroundStyle(Theme.accent)
+                            .accessibilityLabel(Text("Được thả tim"))
+                    }
                     Text(mine ? String(localized: "Bạn") : (partnerName ?? String(localized: "Người ấy"))).font(.caption).foregroundStyle(.secondary)
                 }
                 if let title = entry.title, !title.isEmpty {

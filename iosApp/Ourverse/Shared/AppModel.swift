@@ -98,6 +98,7 @@ final class AppModel {
     var draftDirectory: URL { URL(fileURLWithPath: photoStore.directory, isDirectory: true) }
     func refreshDiary() { diaryController?.refresh() }
     func loadMoreDiary() { diaryController?.loadMore() }
+    func toggleHeart(_ id: String) { diaryController?.toggleHeart(entryId: id) }
     func requestMedia(_ paths: [String]) { diaryController?.requestMedia(paths: paths) }
     func newDraft() -> String? { syncDiary(diaryController?.doNewDraft()) }
     func editEntry(_ id: String) -> String? { syncDiary(diaryController?.editEntry(entryId: id)) }

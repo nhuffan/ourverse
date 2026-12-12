@@ -21,6 +21,16 @@
         }
       }
     },
+    "%@ đã thả tim": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sent a heart"
+          }
+        }
+      }
+    },
     "%@ đã trả lời": {
       "localizations": {
         "en": {
@@ -1367,6 +1377,16 @@
         }
       }
     },
+    "Thả tim": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send a heart"
+          }
+        }
+      }
+    },
     "Thử lại": {
       "localizations": {
         "en": {
@@ -1809,6 +1829,16 @@
         }
       }
     },
+    "Đã thả tim": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hearted"
+          }
+        }
+      }
+    },
     "Đóng": {
       "localizations": {
         "en": {
@@ -1845,6 +1875,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sign out"
+          }
+        }
+      }
+    },
+    "Được thả tim": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Got a heart"
           }
         }
       }

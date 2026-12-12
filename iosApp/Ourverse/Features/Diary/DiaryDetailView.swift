@@ -52,6 +52,8 @@ struct DiaryDetailView: View {
                     if !entry.content.isEmpty {
                         Text(entry.content).font(.body).textSelection(.enabled).padding(.top, 4)
                     }
+                    HeartRow(entry: entry, mine: mine)
+                        .padding(.top, 8)
                 }
             }
             .padding(16)
@@ -78,6 +80,43 @@ struct DiaryDetailView: View {
             }
         } message: {
             Text("Kỷ niệm và ảnh sẽ biến mất với cả hai bạn. Bản đã tải về máy khác có thể vẫn còn.")
+        }
+    }
+}
+
+/// Partner's entry: a heart toggle. Own entry: shows whether the partner left a heart (P1, D-012).
+private struct HeartRow: View {
+    @Environment(AppModel.self) private var model
+    let entry: DiaryEntry
+    let mine: Bool
+
+    var body: some View {
+        let hearted = !entry.reactedBy.isEmpty
+        if mine {
+            if hearted {
+                Label {
+                    Text("\(model.state.partner?.displayName ?? String(localized: "Người ấy")) đã thả tim")
+                } icon: {
+                    Image(systemName: "heart.fill").foregroundStyle(Theme.accent)
+                }
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            }
+        } else {
+            Button {
+                model.toggleHeart(entry.id)
+            } label: {
+                Label(hearted ? "Đã thả tim" : "Thả tim", systemImage: hearted ? "heart.fill" : "heart")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(hearted ? Theme.accent : .primary)
+                    .contentTransition(.symbolEffect(.replace))
+                    .padding(.horizontal, 16).padding(.vertical, 10)
+                    .glassCapsule()
+            }
+            .buttonStyle(.plain)
+            .sensoryFeedback(.impact(weight: .light), trigger: hearted)
+            .accessibilityAddTraits(hearted ? .isSelected : [])
+            .accessibilityIdentifier("diary.heart")
         }
     }
 }
