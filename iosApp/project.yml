@@ -62,6 +62,16 @@ targets:
         # SQLDelight native driver (static framework) needs the system SQLite.
         OTHER_LDFLAGS: ["$(inherited)", "-framework", "Shared", "-lsqlite3"]
     preBuildScripts:
+      - name: Check Release Backend
+        basedOnDependencyAnalysis: false
+        script: |
+          # Release builds must point at a hosted HTTPS backend, never the local stack or nothing.
+          if [ "$CONFIGURATION" = "Release" ]; then
+            case "$SUPABASE_URL" in
+              https://*) ;;
+              *) echo "error: Release needs SUPABASE_URL=https://… (run scripts/local-config.sh --remote or set CI secrets)"; exit 1 ;;
+            esac
+          fi
       - name: Compile Kotlin Framework
         basedOnDependencyAnalysis: false
         script: |
