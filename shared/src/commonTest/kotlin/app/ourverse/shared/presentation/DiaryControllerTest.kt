@@ -116,6 +116,15 @@ private class FakeDiaryRepo : DiaryRepository {
         return e.media.map { it.path }
     }
 
+    override suspend fun setReaction(entryId: String, reacted: Boolean) {
+        calls += "react:$entryId:$reacted"
+        maybeFail("react")
+        val i = entries.indexOfFirst { it.id == entryId }
+        if (i < 0) throw OurverseException(AppError(ErrorCode.CONFLICT, "DELETED"))
+        val others = entries[i].reactedBy.filterNot { it == ME }
+        entries[i] = entries[i].copy(reactedBy = if (reacted) others + ME else others)
+    }
+
     override suspend fun removeObjects(paths: List<String>) { removed += paths }
 
     override suspend fun signedUrls(paths: List<String>): Map<String, String> {
@@ -459,5 +468,66 @@ class DiaryControllerTest {
         clock.now = Instant.parse("2026-12-10T05:04:30Z")
         c.requestMedia(listOf("p1")); advanceUntilIdle()
         assertEquals(2, repo.calls.count { it.startsWith("sign") }, "refreshed when under a minute left")
+    }
+
+    // ---- reactions (P1)
+
+    @Test
+    fun heartOnPartnerEntryShowsAtOnceAndReachesServerAndCache() = runTest {
+        repo.entries += entry("p1", "2026-12-01")
+        val c = bound()
+        c.toggleHeart("p1")
+        assertEquals(listOf(ME), c.state.value.entry("p1")?.reactedBy, "optimistic before the request completes")
+        advanceUntilIdle()
+        assertEquals(listOf("react:p1:true"), repo.calls.filter { it.startsWith("react") })
+        assertEquals(listOf(ME), repo.entries.single().reactedBy)
+        assertEquals(listOf(ME), cache.entries(ME, COUPLE).single().reactedBy, "cached for offline launch")
+        c.toggleHeart("p1"); advanceUntilIdle()
+        assertEquals(emptyList(), c.state.value.entry("p1")?.reactedBy)
+        assertEquals(emptyList(), repo.entries.single().reactedBy)
+    }
+
+    @Test
+    fun ownEntriesCannotBeHearted() = runTest {
+        repo.entries += entry("mine", "2026-12-01", author = ME)
+        val c = bound()
+        c.toggleHeart("mine"); advanceUntilIdle()
+        assertTrue(repo.calls.none { it.startsWith("react") })
+        assertEquals(emptyList(), c.state.value.entry("mine")?.reactedBy)
+    }
+
+    @Test
+    fun rapidTapsEndWhereTheUserLeftIt() = runTest {
+        repo.entries += entry("p1", "2026-12-01")
+        val c = bound()
+        repeat(3) { c.toggleHeart("p1") }   // on, off, on before any request runs
+        advanceUntilIdle()
+        assertEquals(listOf("react:p1:true"), repo.calls.filter { it.startsWith("react") }, "one request with the final state")
+        assertEquals(listOf(ME), repo.entries.single().reactedBy)
+        repeat(2) { c.toggleHeart("p1") }   // off, on
+        advanceUntilIdle()
+        assertEquals(listOf(ME), c.state.value.entry("p1")?.reactedBy)
+        assertEquals(listOf(ME), repo.entries.single().reactedBy)
+    }
+
+    @Test
+    fun failedHeartRevertsAndShowsError() = runTest {
+        repo.entries += entry("p1", "2026-12-01")
+        val c = bound()
+        repo.failures += "react" to AppError(ErrorCode.NETWORK)
+        c.toggleHeart("p1"); advanceUntilIdle()
+        assertEquals(emptyList(), c.state.value.entry("p1")?.reactedBy, "back to the confirmed state")
+        assertEquals(emptyList(), cache.entries(ME, COUPLE).single().reactedBy)
+        assertEquals(ErrorCode.NETWORK, c.state.value.error?.code)
+    }
+
+    @Test
+    fun heartOnEntryDeletedMeanwhileReloadsTimeline() = runTest {
+        repo.entries += entry("p1", "2026-12-01")
+        val c = bound()
+        repo.entries.clear()   // partner deleted it; no signal yet
+        c.toggleHeart("p1"); advanceUntilIdle()
+        assertNull(c.state.value.entry("p1"), "conflict triggers a refresh that drops the entry")
+        assertNull(c.state.value.error, "nothing to fix for the user, so no banner")
     }
 }
