@@ -116,12 +116,18 @@ private fun OverflowSignOut(onSignOut: () -> Unit) {
 
 /** Primary full-width action with an inline busy indicator (prevents double submit). */
 @Composable
-fun PrimaryAction(text: String, busy: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
+fun PrimaryAction(
+    text: String,
+    busy: Boolean,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
     Button(
         onClick = onClick,
         enabled = enabled && !busy,
         shape = RoundedCornerShape(28.dp),
-        modifier = Modifier.fillMaxWidth().height(56.dp),
+        modifier = modifier.fillMaxWidth().height(56.dp),
     ) {
         if (busy) {
             CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)

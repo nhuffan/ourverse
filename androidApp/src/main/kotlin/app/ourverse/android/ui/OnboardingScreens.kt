@@ -45,6 +45,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -87,6 +88,7 @@ fun SignInScreen(state: AppUiState, controller: AppController) {
                 stringResource(if (signUp) R.string.create_account else R.string.sign_in),
                 busy = state.busy,
                 enabled = email.isNotBlank() && password.isNotEmpty(),
+                modifier = Modifier.testTag("auth.submit"),
                 onClick = submit,
             )
             Text(
@@ -120,7 +122,7 @@ fun SignInScreen(state: AppUiState, controller: AppController) {
                 capitalization = KeyboardCapitalization.None,
                 imeAction = ImeAction.Next,
             ),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().testTag("auth.email"),
         )
         OutlinedSecureTextField(
             state = passwordState,
@@ -128,7 +130,7 @@ fun SignInScreen(state: AppUiState, controller: AppController) {
             shape = RoundedCornerShape(16.dp),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Go),
             onKeyboardAction = { submit() },
-            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("auth.password"),
         )
         state.error?.let { ErrorBanner(it, controller::dismissError, Modifier.padding(top = 12.dp)) }
     }
