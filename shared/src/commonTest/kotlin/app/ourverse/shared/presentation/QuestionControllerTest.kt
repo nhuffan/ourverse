@@ -276,4 +276,14 @@ class QuestionControllerTest {
         c.bind(U, C); advanceUntilIdle()
         assertEquals(2, repo.calls.count { it == "today" })
     }
+
+    @Test
+    fun refreshRequestedWhileRefreshingRunsOnceMoreAfterwards() = runTest {
+        val c = controller()
+        c.bind(U, C)          // starts the first refresh
+        c.refresh()           // signal arrives while it is in flight
+        c.refresh()
+        advanceUntilIdle()
+        assertEquals(2, repo.calls.count { it == "today" })
+    }
 }

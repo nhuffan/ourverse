@@ -46,7 +46,8 @@ private class FakeRepo : AccountRepository {
     private suspend fun publishSession() { authStatus.value = AuthStatus.SignedIn; if (slowAfterAuth) delay(500) }
     override suspend fun signOut() { authStatus.value = AuthStatus.SignedOut }
     override fun currentUserId(): String? = if (authStatus.value == AuthStatus.SignedIn) "me" else null
-    override suspend fun bootstrap(): Bootstrap { maybeFail(); return bootstrap }
+    override suspend fun bootstrap(): Bootstrap { bootstrapCalls++; maybeFail(); if (slowBootstrap) delay(500); return bootstrap }
+    var slowBootstrap = false
 
     override suspend fun upsertProfile(displayName: String, locale: String, operationId: String): Profile {
         operationIds += "profile" to operationId
@@ -91,6 +92,14 @@ private class FakeRepo : AccountRepository {
 
     override suspend fun disconnect(coupleId: String, operationId: String) {
         bootstrap = bootstrap.copy(state = SetupState.Unpaired, couple = null, partner = null)
+    }
+
+    var deleted = 0
+    var bootstrapCalls = 0
+    override suspend fun deleteAccount() {
+        maybeFail()
+        deleted++
+        authStatus.value = AuthStatus.SignedOut
     }
 }
 
@@ -272,5 +281,49 @@ class AppControllerTest {
         assertEquals("K7Q2MX", InviteRules.normalize(" k7q-2mx "))
         assertTrue(InviteRules.isWellFormed("k7q 2mx"))
         assertTrue(!InviteRules.isWellFormed("K7Q2M"))
+    }
+
+    @Test
+    fun deleteAccountSignsOutAndKeepsOperationOnNetworkFailure() = runTest {
+        val repo = FakeRepo().apply {
+            bootstrap = Bootstrap(
+                SetupState.Ready, Profile("me", "Minh", null, "vi"),
+                Couple("c1", CoupleStatus.active, "2026-12-01", "Asia/Ho_Chi_Minh", 3), PartnerProfile("p", "Lan", null), null,
+            )
+            authStatus.value = AuthStatus.SignedIn
+        }
+        val c = controller(repo)
+        advanceUntilIdle()
+        assertEquals(RootState.Ready, c.state.value.root)
+
+        repo.nextFailure = AppError(ErrorCode.NETWORK)
+        c.deleteAccount(); advanceUntilIdle()
+        assertEquals(RootState.Ready, c.state.value.root)
+        assertEquals(ErrorCode.NETWORK, c.state.value.error?.code)
+
+        c.deleteAccount(); advanceUntilIdle()
+        assertEquals(1, repo.deleted)
+        assertEquals(RootState.SignedOut, c.state.value.root)
+        assertNull(c.state.value.profile)
+    }
+
+    @Test
+    fun refreshDuringInFlightCallRunsAfterwardsInsteadOfBeingDropped() = runTest {
+        val repo = FakeRepo().apply {
+            bootstrap = Bootstrap(
+                SetupState.Ready, Profile("me", "Minh", null, "vi"),
+                Couple("c1", CoupleStatus.active, "2026-12-01", "Asia/Ho_Chi_Minh", 3), PartnerProfile("p", "Lan", null), null,
+            )
+            authStatus.value = AuthStatus.SignedIn
+        }
+        val c = controller(repo)
+        advanceUntilIdle()
+        val before = repo.bootstrapCalls
+        repo.slowBootstrap = true
+        c.refresh()
+        testScheduler.advanceTimeBy(100)
+        c.refresh() // e.g. a realtime signal while the first refresh is still running
+        advanceUntilIdle()
+        assertEquals(before + 2, repo.bootstrapCalls)
     }
 }

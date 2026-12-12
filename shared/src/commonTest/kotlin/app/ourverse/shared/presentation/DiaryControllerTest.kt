@@ -218,6 +218,17 @@ class DiaryControllerTest {
     }
 
     @Test
+    fun refreshRequestedWhileRefreshingRunsOnceMoreAfterwards() = runTest {
+        val c = controller()
+        c.bind(ME, COUPLE, TZ)   // first refresh in flight
+        repo.entries += entry("new", "2026-11-03") // partner posts; a realtime signal arrives meanwhile
+        c.refresh()
+        advanceUntilIdle()
+        assertEquals(2, repo.calls.count { it.startsWith("list") })
+        assertEquals(listOf("new"), c.state.value.entries.map { it.id })
+    }
+
+    @Test
     fun networkFailureKeepsCacheAndMarksStale() = runTest {
         cache.replaceEntries(ME, COUPLE, listOf(entry("old", "2026-11-01")), null, 0)
         repo.failures += "list" to AppError(ErrorCode.NETWORK)
