@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import Shared
 
 // MARK: - Sign in (AUTH-01, email + password — D-007)
@@ -107,8 +108,14 @@ struct PairView: View {
                 if joining {
                     FieldBox {
                         TextField("Mã mời", text: $code)
+                            // ASCII keyboard: Vietnamese Telex would turn "ER" into "Ẻ" and break the code.
+                            .keyboardType(.asciiCapable)
                             .textInputAutocapitalization(.characters)
                             .autocorrectionDisabled()
+                            .onChange(of: code) { _, new in
+                                let clean = String(new.uppercased().filter { $0.isASCII && ($0.isLetter || $0.isNumber) }.prefix(6))
+                                if clean != new { code = clean }
+                            }
                             .font(.title3.monospaced().weight(.semibold))
                     }
                 }
@@ -116,7 +123,11 @@ struct PairView: View {
             }
         } actions: {
             if joining {
-                PrimaryButton(title: "Tham gia", busy: model.state.busy, disabled: code.count < 6) { model.joinSpace(code) }
+                PrimaryButton(title: "Tham gia", busy: model.state.busy, disabled: code.count < 6) {
+                    // Hide the keyboard so it does not cover the next screen's action button.
+                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                    model.joinSpace(code)
+                }
             } else {
                 PrimaryButton(title: "Tạo không gian", busy: model.state.busy) { model.createSpace() }
             }
