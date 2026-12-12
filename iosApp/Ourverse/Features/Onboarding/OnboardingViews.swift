@@ -176,7 +176,7 @@ struct InviteView: View {
             if let error = state.error { ErrorBanner(error: error, onDismiss: model.dismissError).padding(.top, 12) }
         } actions: {
             if let code = state.inviteCode {
-                ShareLink(item: "Mã Ourverse của mình: \(code)") {
+                ShareLink(item: String(localized: "Mã Ourverse của mình: \(code)")) {
                     Label("Chia sẻ mã", systemImage: "square.and.arrow.up").fontWeight(.semibold).frame(maxWidth: .infinity, minHeight: 34)
                 }
                 .buttonStyle(.borderedProminent).controlSize(.large).tint(Theme.accent)

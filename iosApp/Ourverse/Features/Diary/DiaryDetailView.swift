@@ -46,7 +46,8 @@ struct DiaryDetailView: View {
                     if let title = entry.title, !title.isEmpty {
                         Text(title).font(.title2.bold())
                     }
-                    Text(mine ? "Bạn viết" : "\(model.state.partner?.displayName ?? "Người ấy") viết")
+                    Text(mine ? String(localized: "Bạn viết")
+                         : String(localized: "\(model.state.partner?.displayName ?? String(localized: "Người ấy")) viết"))
                         .font(.caption).foregroundStyle(.secondary)
                     if !entry.content.isEmpty {
                         Text(entry.content).font(.body).textSelection(.enabled).padding(.top, 4)

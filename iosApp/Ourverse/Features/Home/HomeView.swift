@@ -28,12 +28,12 @@ struct HomeView: View {
                             .padding(.horizontal, 14).padding(.vertical, 8)
                             .glassCapsule()
                         UpcomingCard(icon: "sparkles",
-                                     title: "Tròn \(summary.nextAnniversaryYears) năm",
+                                     title: String(localized: "Tròn \(summary.nextAnniversaryYears) năm"),
                                      date: summary.nextAnniversaryDate,
                                      daysLeft: summary.daysUntilNextAnniversary)
                         if summary.nextDayMilestone > 0 {
                             UpcomingCard(icon: "flag.checkered",
-                                         title: "Mốc \(DisplayDate.number(summary.nextDayMilestone)) ngày",
+                                         title: String(localized: "Mốc \(DisplayDate.number(summary.nextDayMilestone)) ngày"),
                                          date: nil,
                                          daysLeft: summary.daysUntilNextDayMilestone)
                         }
@@ -68,13 +68,13 @@ struct HomeView: View {
     }
 
     static var todayText: String {
-        Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(Locale(identifier: "vi_VN")))
+        Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLocale.current))
     }
 
     static func celebration(_ s: LoveCounterStore.Summary) -> String? {
-        if s.celebratingYears > 0 { return "Hôm nay tròn \(s.celebratingYears) năm bên nhau 🎉" }
-        if s.celebratingDays > 0 { return "Hôm nay là ngày thứ \(DisplayDate.number(s.celebratingDays)) 🎉" }
-        if s.daysTogether == 0 { return "Ngày đầu tiên của hai bạn ✨" }
+        if s.celebratingYears > 0 { return String(localized: "Hôm nay tròn \(s.celebratingYears) năm bên nhau 🎉") }
+        if s.celebratingDays > 0 { return String(localized: "Hôm nay là ngày thứ \(DisplayDate.number(s.celebratingDays)) 🎉") }
+        if s.daysTogether == 0 { return String(localized: "Ngày đầu tiên của hai bạn ✨") }
         return nil
     }
 }
@@ -145,7 +145,7 @@ private struct LatestMemoryCard: View {
     static func headline(_ e: DiaryEntry) -> String {
         if let t = e.title, !t.isEmpty { return t }
         if !e.content.isEmpty { return e.content }
-        return "\(e.media.count) ảnh"
+        return String(localized: "\(e.media.count) ảnh")
     }
 }
 
@@ -185,7 +185,7 @@ private struct OrbitCounter: View {
             }
             .rotationEffect(.degrees(-30 + (sway ? 7 : -7)))
             VStack(spacing: 2) {
-                Text(days.formatted(.number.locale(Locale(identifier: "vi_VN"))))
+                Text(DisplayDate.number(days))
                     .font(.system(size: 58, weight: .ultraLight))
                     .contentTransition(.numericText())
                 Text("ngày bên nhau").font(.footnote).foregroundStyle(.secondary)

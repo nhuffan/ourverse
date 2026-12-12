@@ -131,8 +131,8 @@ private struct SmallCounter: View {
     }
 
     private var celebration: String? {
-        if model.celebratingYears > 0 { return "Tròn \(model.celebratingYears) năm 🎉" }
-        if model.celebratingDays > 0 { return "Tròn \(model.celebratingDays) ngày 🎉" }
+        if model.celebratingYears > 0 { return String(localized: "Tròn \(model.celebratingYears) năm 🎉") }
+        if model.celebratingDays > 0 { return String(localized: "Tròn \(model.celebratingDays) ngày 🎉") }
         return nil
     }
 }
@@ -142,7 +142,7 @@ private struct MediumCounter: View {
     var body: some View {
         HStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 1) {
-                Text(model.names.isEmpty ? "Bên nhau" : model.names).font(.caption.weight(.semibold)).opacity(0.8).lineLimit(1)
+                Text(model.names.isEmpty ? String(localized: "Bên nhau") : model.names).font(.caption.weight(.semibold)).opacity(0.8).lineLimit(1)
                 Text(DisplayDate.number(model.days))
                     .font(.system(size: 38, weight: .light)).minimumScaleFactor(0.5).lineLimit(1)
                     .widgetAccentable()

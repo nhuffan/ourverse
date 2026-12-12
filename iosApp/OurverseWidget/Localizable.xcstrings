@@ -1,0 +1,206 @@
+{
+  "sourceLanguage": "vi",
+  "strings": {
+    "%@ · còn %lld ngày": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%@ · %lld day left"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%@ · %lld days left"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld ngày bên nhau": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld day together"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld days together"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Bên nhau": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Together"
+          }
+        }
+      }
+    },
+    "Bộ đếm ngày yêu": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Love counter"
+          }
+        }
+      }
+    },
+    "Chúc mừng kỷ niệm 🎉": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Happy anniversary 🎉"
+          }
+        }
+      }
+    },
+    "Hôm nay": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
+          }
+        }
+      }
+    },
+    "Kỷ niệm tới": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next anniversary"
+          }
+        }
+      }
+    },
+    "Mở ứng dụng\nđể đồng bộ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the app\nto sync"
+          }
+        }
+      }
+    },
+    "Ourverse": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ourverse"
+          }
+        }
+      }
+    },
+    "Số ngày bên nhau và kỷ niệm sắp tới.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Days together and your next anniversary."
+          }
+        }
+      }
+    },
+    "Tròn %lld ngày 🎉": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld day 🎉"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld days 🎉"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Tròn %lld năm": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld year"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld years"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Tròn %lld năm 🎉": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld year 🎉"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld years 🎉"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "ngày · từ %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "days · since %@"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

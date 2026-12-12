@@ -1,0 +1,1924 @@
+{
+  "sourceLanguage": "vi",
+  "strings": {
+    "%@ & %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ & %@"
+          }
+        }
+      }
+    },
+    "%@ viết": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ wrote"
+          }
+        }
+      }
+    },
+    "%@ đã trả lời": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ answered"
+          }
+        }
+      }
+    },
+    "%@ đã trả lời. Trả lời để cùng xem nhé.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ answered. Answer to see each other's."
+          }
+        }
+      }
+    },
+    "%lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld"
+          }
+        }
+      }
+    },
+    "%lld ngày bên nhau": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld day together"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld days together"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld ảnh": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld photo"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld photos"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld/%lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld/%lld"
+          }
+        }
+      }
+    },
+    "%lld/50": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld/50"
+          }
+        }
+      }
+    },
+    "Bên nhau từ ngày…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Together since…"
+          }
+        }
+      }
+    },
+    "Bạn": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You"
+          }
+        }
+      }
+    },
+    "Bạn bị đăng xuất. Email này có thể dùng để tạo tài khoản mới.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You'll be signed out. This email can be used for a new account."
+          }
+        }
+      }
+    },
+    "Bạn không có quyền thực hiện thao tác này.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You don't have permission to do that."
+          }
+        }
+      }
+    },
+    "Bạn thử quá nhiều lần. Vui lòng đợi một lát.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too many attempts. Please wait a moment."
+          }
+        }
+      }
+    },
+    "Bạn tên là gì?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What's your name?"
+          }
+        }
+      }
+    },
+    "Bạn viết": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You wrote"
+          }
+        }
+      }
+    },
+    "Bạn đang ở trong một không gian khác.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You're already in another space."
+          }
+        }
+      }
+    },
+    "Bản nháp": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drafts"
+          }
+        }
+      }
+    },
+    "Bản nháp chỉ lưu trên máy này cho tới khi bạn đăng.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drafts stay on this device until you post them."
+          }
+        }
+      }
+    },
+    "Bản nháp trống": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empty draft"
+          }
+        }
+      }
+    },
+    "Bắt đầu đếm": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start counting"
+          }
+        }
+      }
+    },
+    "Bỏ ảnh": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove photo"
+          }
+        }
+      }
+    },
+    "Chia sẻ mã": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share code"
+          }
+        }
+      }
+    },
+    "Chúng mình": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Us"
+          }
+        }
+      }
+    },
+    "Chưa có kỷ niệm nào": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No memories yet"
+          }
+        }
+      }
+    },
+    "Chưa trả lời": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not answered"
+          }
+        }
+      }
+    },
+    "Chưa tải được câu hỏi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't load the question"
+          }
+        }
+      }
+    },
+    "Chưa đăng": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not posted"
+          }
+        }
+      }
+    },
+    "Chưa đăng được": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't post"
+          }
+        }
+      }
+    },
+    "Chưa đăng được. Hãy thử lại.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't post yet. Please try again."
+          }
+        }
+      }
+    },
+    "Chạy scripts/local-config.sh rồi build lại.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run scripts/local-config.sh and build again."
+          }
+        }
+      }
+    },
+    "Chế độ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mode"
+          }
+        }
+      }
+    },
+    "Chờ %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for %@"
+          }
+        }
+      }
+    },
+    "Câu hỏi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questions"
+          }
+        }
+      }
+    },
+    "Câu hỏi hôm nay": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today's question"
+          }
+        }
+      }
+    },
+    "Câu trả lời cần từ 1 đến 2.000 ký tự.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Answers need 1 to 2,000 characters."
+          }
+        }
+      }
+    },
+    "Câu trả lời của %@ sẽ hiện khi người ấy trả lời. Bạn vẫn có thể sửa đến lúc đó.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You'll see %@'s answer once they reply. You can still edit until then."
+          }
+        }
+      }
+    },
+    "Câu trả lời của bạn…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your answer…"
+          }
+        }
+      }
+    },
+    "Câu trả lời vừa được sửa ở máy khác. Đã tải lại bản mới nhất.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your answer was just edited on another device. Reloaded the latest."
+          }
+        }
+      }
+    },
+    "Có thay đổi mới ở máy khác": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changed on another device"
+          }
+        }
+      }
+    },
+    "Cùng %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With %@"
+          }
+        }
+      }
+    },
+    "Cả hai đã trả lời nên câu trả lời đã được khoá.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You both answered, so the answers are locked."
+          }
+        }
+      }
+    },
+    "Cả hai đều có thể sửa sau trong “Chúng mình”.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Either of you can change this later in “Us”."
+          }
+        }
+      }
+    },
+    "Dữ liệu vừa được thay đổi ở máy kia. Hãy tải lại.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This was just changed on the other device. Please reload."
+          }
+        }
+      }
+    },
+    "Email": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Email"
+          }
+        }
+      }
+    },
+    "Email chưa đúng định dạng.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That email doesn't look right."
+          }
+        }
+      }
+    },
+    "Email hoặc mật khẩu không đúng.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wrong email or password."
+          }
+        }
+      }
+    },
+    "Email này đã có tài khoản. Hãy chọn Đăng nhập.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This email already has an account. Choose Sign in."
+          }
+        }
+      }
+    },
+    "Ghép đôi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pair up"
+          }
+        }
+      }
+    },
+    "Giữ bản của tôi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep mine"
+          }
+        }
+      }
+    },
+    "Gửi câu trả lời": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send answer"
+          }
+        }
+      }
+    },
+    "Huỷ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
+    "Huỷ không gian": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel space"
+          }
+        }
+      }
+    },
+    "Huỷ không gian đang chờ?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel the pending space?"
+          }
+        }
+      }
+    },
+    "Hãy hoàn tất thiết lập không gian chung trước.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finish setting up your shared space first."
+          }
+        }
+      }
+    },
+    "Hãy thử một ảnh khác (JPEG, PNG hoặc HEIC).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try another photo (JPEG, PNG or HEIC)."
+          }
+        }
+      }
+    },
+    "Hãy viết vài dòng hoặc thêm ít nhất một ảnh.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Write a few lines or add at least one photo."
+          }
+        }
+      }
+    },
+    "Hôm nay": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
+          }
+        }
+      }
+    },
+    "Hôm nay hai bạn đã…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today the two of you…"
+          }
+        }
+      }
+    },
+    "Hôm nay là ngày thứ %@ 🎉": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today is day %@ 🎉"
+          }
+        }
+      }
+    },
+    "Hôm nay tròn %lld năm bên nhau 🎉": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld year together today 🎉"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld years together today 🎉"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Hết hạn %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expires %@"
+          }
+        }
+      }
+    },
+    "Hồ sơ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profile"
+          }
+        }
+      }
+    },
+    "Không có kết nối. Kiểm tra mạng rồi thử lại.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No connection. Check your network and try again."
+          }
+        }
+      }
+    },
+    "Không gian chung sẽ được lưu trữ. Cả hai sẽ không xem được nhật ký và câu hỏi cũ, và không thể khôi phục tự động.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your shared space will be archived. Neither of you will be able to see old diary entries or questions, and it can't be restored automatically."
+          }
+        }
+      }
+    },
+    "Không gian chung được lưu trữ ngay. %@ cũng mất quyền xem nhật ký và câu hỏi cũ.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your shared space is archived right away. %@ also loses access to old diary entries and questions."
+          }
+        }
+      }
+    },
+    "Không gian này đã đủ hai người.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This space already has two people."
+          }
+        }
+      }
+    },
+    "Không tìm thấy câu hỏi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Question not found"
+          }
+        }
+      }
+    },
+    "Không tìm thấy ảnh trong bản nháp. Hãy bỏ ảnh đó và chọn lại.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A photo in this draft is missing. Remove it and pick it again."
+          }
+        }
+      }
+    },
+    "Không xử lý được ảnh": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't process the photo"
+          }
+        }
+      }
+    },
+    "Kiểm tra lại": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check again"
+          }
+        }
+      }
+    },
+    "Kéo xuống để thử lại.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pull down to try again."
+          }
+        }
+      }
+    },
+    "Kỷ niệm": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memories"
+          }
+        }
+      }
+    },
+    "Kỷ niệm gần nhất": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Latest memory"
+          }
+        }
+      }
+    },
+    "Kỷ niệm không còn": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memory unavailable"
+          }
+        }
+      }
+    },
+    "Kỷ niệm mới": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New memory"
+          }
+        }
+      }
+    },
+    "Kỷ niệm này vừa được sửa ở máy khác. Bản nháp của bạn vẫn được giữ nguyên.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This memory was just edited on another device. Your draft is kept as it is."
+          }
+        }
+      }
+    },
+    "Kỷ niệm này đã bị xoá hoặc không còn truy cập được.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This memory was deleted or is no longer available."
+          }
+        }
+      }
+    },
+    "Kỷ niệm này đã bị xoá.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This memory was deleted."
+          }
+        }
+      }
+    },
+    "Kỷ niệm và ảnh sẽ biến mất với cả hai bạn. Bản đã tải về máy khác có thể vẫn còn.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The memory and its photos disappear for both of you. Copies already downloaded to another device may remain."
+          }
+        }
+      }
+    },
+    "Lưu": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        }
+      }
+    },
+    "Lưu lại một khoảnh khắc của hai bạn: vài dòng chữ, vài tấm ảnh.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep a moment of the two of you: a few lines, a few photos."
+          }
+        }
+      }
+    },
+    "Miễn phí · Không quảng cáo · Không chia sẻ công khai": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free · No ads · Nothing public"
+          }
+        }
+      }
+    },
+    "Mã Ourverse của mình: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My Ourverse code: %@"
+          }
+        }
+      }
+    },
+    "Mã hết hạn sau 24 giờ và chỉ dùng được một lần": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codes expire after 24 hours and work only once"
+          }
+        }
+      }
+    },
+    "Mã mời": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invite code"
+          }
+        }
+      }
+    },
+    "Mã mời %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invite code %@"
+          }
+        }
+      }
+    },
+    "Mã mời không đúng hoặc đã được dùng.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That invite code is wrong or was already used."
+          }
+        }
+      }
+    },
+    "Mã mời sẽ không dùng được nữa. Bạn có thể tạo không gian mới bất cứ lúc nào.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The invite code will stop working. You can create a new space at any time."
+          }
+        }
+      }
+    },
+    "Mã mời đã hết hạn. Nhờ người ấy tạo mã mới.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That invite code expired. Ask your partner for a new one."
+          }
+        }
+      }
+    },
+    "Múi giờ chung": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shared time zone"
+          }
+        }
+      }
+    },
+    "Múi giờ chung quyết định khi nào sang ngày mới cho bộ đếm và câu hỏi. Đổi múi giờ có hiệu lực từ ngày hôm sau; các câu hỏi đã có giữ nguyên ngày.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The shared time zone decides when a new day starts for the counter and questions. A change applies from the next day; questions you already have keep their dates."
+          }
+        }
+      }
+    },
+    "Múi giờ không hợp lệ.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invalid time zone."
+          }
+        }
+      }
+    },
+    "Mật khẩu": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Password"
+          }
+        }
+      }
+    },
+    "Mật khẩu (ít nhất 8 ký tự)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Password (at least 8 characters)"
+          }
+        }
+      }
+    },
+    "Mật khẩu cần ít nhất 8 ký tự.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passwords need at least 8 characters."
+          }
+        }
+      }
+    },
+    "Mật khẩu quá yếu. Hãy chọn mật khẩu khác.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That password is too weak. Choose another one."
+          }
+        }
+      }
+    },
+    "Mặc định theo ngôn ngữ của máy; tiếng Việt nếu máy dùng ngôn ngữ khác. Có thể đổi riêng cho Ourverse trong Cài đặt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Follows your device language, or Vietnamese if your device uses another language. You can change it for Ourverse alone in Settings."
+          }
+        }
+      }
+    },
+    "Mốc %@ ngày": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@-day milestone"
+          }
+        }
+      }
+    },
+    "Mối quan hệ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relationship"
+          }
+        }
+      }
+    },
+    "Mỗi Ourverse chỉ có đúng hai người.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each Ourverse has exactly two people."
+          }
+        }
+      }
+    },
+    "Mời người ấy": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invite your partner"
+          }
+        }
+      }
+    },
+    "Mở để xem câu hỏi của hai bạn": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open to see today's question"
+          }
+        }
+      }
+    },
+    "Ngày bắt đầu": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start date"
+          }
+        }
+      }
+    },
+    "Ngày không hợp lệ.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invalid date."
+          }
+        }
+      }
+    },
+    "Ngày không thể ở tương lai.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The date can't be in the future."
+          }
+        }
+      }
+    },
+    "Ngày kỷ niệm": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memory date"
+          }
+        }
+      }
+    },
+    "Ngày đầu tiên của hai bạn ✨": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your first day together ✨"
+          }
+        }
+      }
+    },
+    "Ngôi sao thứ hai đang chờ. Gửi mã này để cùng vào Ourverse.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The second star is waiting. Send this code to join Ourverse together."
+          }
+        }
+      }
+    },
+    "Ngôn ngữ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Language"
+          }
+        }
+      }
+    },
+    "Người ấy": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your partner"
+          }
+        }
+      }
+    },
+    "Người ấy sẽ thấy tên này. Ảnh đại diện có thể thêm sau.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your partner will see this name."
+          }
+        }
+      }
+    },
+    "Ngắt kết nối": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disconnect"
+          }
+        }
+      }
+    },
+    "Ngắt kết nối sẽ lưu trữ không gian chung; cả hai mất quyền truy cập và không tự khôi phục.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disconnecting archives your shared space; you both lose access and it isn't restored automatically."
+          }
+        }
+      }
+    },
+    "Ngắt kết nối với %@?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disconnect from %@?"
+          }
+        }
+      }
+    },
+    "Ngắt kết nối…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disconnect…"
+          }
+        }
+      }
+    },
+    "Nhận mã mời để gửi cho người ấy": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get an invite code to send your partner"
+          }
+        }
+      }
+    },
+    "Nhập mã 6 ký tự người ấy gửi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter the 6-character code your partner sent"
+          }
+        }
+      }
+    },
+    "Nhật ký": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diary"
+          }
+        }
+      }
+    },
+    "Nhật ký chung": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shared diary"
+          }
+        }
+      }
+    },
+    "Nhật ký và câu trả lời của %@ không bị xoá nhưng không ai xem được nữa.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@'s diary entries and answers aren't deleted, but nobody can see them anymore."
+          }
+        }
+      }
+    },
+    "Nhật ký, ảnh và câu trả lời bạn viết bị xoá vĩnh viễn và không thể khôi phục.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The diary entries, photos and answers you wrote are deleted permanently and can't be recovered."
+          }
+        }
+      }
+    },
+    "Những ngày trước": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Earlier days"
+          }
+        }
+      }
+    },
+    "Nội dung tối đa 5.000 ký tự.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text can have at most 5,000 characters."
+          }
+        }
+      }
+    },
+    "OK": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
+    "Ourverse": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ourverse"
+          }
+        }
+      }
+    },
+    "Quay lại": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
+          }
+        }
+      }
+    },
+    "Sửa": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit"
+          }
+        }
+      }
+    },
+    "Sửa câu trả lời": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit answer"
+          }
+        }
+      }
+    },
+    "Sửa kỷ niệm": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit memory"
+          }
+        }
+      }
+    },
+    "Tham gia": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Join"
+          }
+        }
+      }
+    },
+    "Thiếu cấu hình máy chủ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server configuration missing"
+          }
+        }
+      }
+    },
+    "Thêm widget: chạm giữ màn hình chính → nút + → Ourverse. Widget chỉ lưu ngày bắt đầu, múi giờ và (nếu bật) tên hai bạn — không có nhật ký hay câu trả lời. Khi đăng xuất hoặc ngắt kết nối, widget trở về trạng thái ẩn.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To add a widget: touch and hold the Home Screen → + → Ourverse. The widget only stores your start date, time zone and (if enabled) your names — never diary entries or answers. After sign-out or disconnect it shows a hidden placeholder."
+          }
+        }
+      }
+    },
+    "Thêm ảnh": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add photos"
+          }
+        }
+      }
+    },
+    "Thử lại": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again"
+          }
+        }
+      }
+    },
+    "Tiêu đề (không bắt buộc)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Title (optional)"
+          }
+        }
+      }
+    },
+    "Tiêu đề tối đa 120 ký tự.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titles can have at most 120 characters."
+          }
+        }
+      }
+    },
+    "Tiếp tục": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        }
+      }
+    },
+    "Tròn %lld năm": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld year"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld years"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Tuỳ chọn": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Options"
+          }
+        }
+      }
+    },
+    "Tài khoản": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account"
+          }
+        }
+      }
+    },
+    "Tên cần từ 1 đến 50 ký tự.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Names need 1 to 50 characters."
+          }
+        }
+      }
+    },
+    "Tên hiển thị": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Display name"
+          }
+        }
+      }
+    },
+    "Tìm thành phố": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search cities"
+          }
+        }
+      }
+    },
+    "Tôi có mã mời": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I have an invite code"
+          }
+        }
+      }
+    },
+    "Tôi hiểu và muốn xoá tài khoản": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I understand and want to delete my account"
+          }
+        }
+      }
+    },
+    "Tạo không gian": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create space"
+          }
+        }
+      }
+    },
+    "Tạo không gian mới": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create a new space"
+          }
+        }
+      }
+    },
+    "Tạo mã mới": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New code"
+          }
+        }
+      }
+    },
+    "Tạo tài khoản": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create account"
+          }
+        }
+      }
+    },
+    "Tải bản mới, bỏ thay đổi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Load the new version, discard my changes"
+          }
+        }
+      }
+    },
+    "Tối đa 9 ảnh cho một kỷ niệm.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up to 9 photos per memory."
+          }
+        }
+      }
+    },
+    "Từ %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Since %@"
+          }
+        }
+      }
+    },
+    "Viết kỷ niệm": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Write a memory"
+          }
+        }
+      }
+    },
+    "Viết kỷ niệm đầu tiên": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Write your first memory"
+          }
+        }
+      }
+    },
+    "Viết kỷ niệm đầu tiên của hai bạn": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Write your first memory together"
+          }
+        }
+      }
+    },
+    "Vì bảo mật, mã chỉ hiện ngay sau khi tạo. Tạo mã mới để xem lại.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For security, the code is only shown right after it's created. Create a new code to see one again."
+          }
+        }
+      }
+    },
+    "Vũ trụ nhỏ chỉ dành cho hai người.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A tiny universe for just the two of you."
+          }
+        }
+      }
+    },
+    "Widget": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget"
+          }
+        }
+      }
+    },
+    "Xoá": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        }
+      }
+    },
+    "Xoá bản nháp": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete draft"
+          }
+        }
+      }
+    },
+    "Xoá bản nháp?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete draft?"
+          }
+        }
+      }
+    },
+    "Xoá kỷ niệm": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete memory"
+          }
+        }
+      }
+    },
+    "Xoá kỷ niệm này?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this memory?"
+          }
+        }
+      }
+    },
+    "Xoá tài khoản": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete account"
+          }
+        }
+      }
+    },
+    "Xoá tài khoản vĩnh viễn": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete account permanently"
+          }
+        }
+      }
+    },
+    "Xoá tài khoản…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete account…"
+          }
+        }
+      }
+    },
+    "ngày bên nhau": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "days together"
+          }
+        }
+      }
+    },
+    "ngày nữa": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "days left"
+          }
+        }
+      }
+    },
+    "người ấy": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your partner"
+          }
+        }
+      }
+    },
+    "Đang hiển thị dữ liệu đã lưu": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Showing saved data"
+          }
+        }
+      }
+    },
+    "Đang sửa": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editing"
+          }
+        }
+      }
+    },
+    "Đang đăng…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posting…"
+          }
+        }
+      }
+    },
+    "Điều gì sẽ xảy ra": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What happens"
+          }
+        }
+      }
+    },
+    "Đã có lỗi xảy ra. Vui lòng thử lại.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Something went wrong. Please try again."
+          }
+        }
+      }
+    },
+    "Đã mở": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revealed"
+          }
+        }
+      }
+    },
+    "Đã mở và khoá": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revealed and locked"
+          }
+        }
+      }
+    },
+    "Đóng": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        }
+      }
+    },
+    "Đăng": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Post"
+          }
+        }
+      }
+    },
+    "Đăng nhập": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in"
+          }
+        }
+      }
+    },
+    "Đăng xuất": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign out"
+          }
+        }
+      }
+    },
+    "Ảnh (%lld/9)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photos (%lld/9)"
+          }
+        }
+      }
+    },
+    "Ảnh không hợp lệ. Hãy chọn ảnh khác.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That photo can't be used. Choose another one."
+          }
+        }
+      }
+    },
+    "Ảnh kỷ niệm": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memory photo"
+          }
+        }
+      }
+    },
+    "Ảnh đã tải về máy khác có thể vẫn còn trên máy đó.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photos already downloaded to another device may remain there."
+          }
+        }
+      }
+    },
+    "Ảnh được thu nhỏ và xoá thông tin vị trí trước khi tải lên. Chỉ hai bạn xem được.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photos are resized and location data is removed before upload. Only the two of you can see them."
+          }
+        }
+      }
+    },
+    "Ẩn tên trên widget": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide names on widget"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

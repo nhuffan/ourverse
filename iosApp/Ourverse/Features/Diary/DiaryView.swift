@@ -118,7 +118,7 @@ struct EntryCard: View {
                 HStack {
                     Text(DisplayDate.short(entry.memoryDateIso)).font(.caption.weight(.semibold)).foregroundStyle(Theme.accent)
                     Spacer()
-                    Text(mine ? "Bạn" : (partnerName ?? "Người ấy")).font(.caption).foregroundStyle(.secondary)
+                    Text(mine ? String(localized: "Bạn") : (partnerName ?? String(localized: "Người ấy"))).font(.caption).foregroundStyle(.secondary)
                 }
                 if let title = entry.title, !title.isEmpty {
                     Text(title).font(.headline)
@@ -156,7 +156,7 @@ private struct DraftRow: View {
         if !title.isEmpty { return title }
         let body = draft.content.trimmingCharacters(in: .whitespacesAndNewlines)
         if !body.isEmpty { return body }
-        return draft.photos.isEmpty ? "Bản nháp trống" : "\(draft.photos.count) ảnh"
+        return draft.photos.isEmpty ? String(localized: "Bản nháp trống") : String(localized: "\(draft.photos.count) ảnh")
     }
 
     private var statusText: LocalizedStringKey {

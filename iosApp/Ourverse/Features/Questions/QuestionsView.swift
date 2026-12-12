@@ -85,7 +85,7 @@ private struct QuestionCard: View {
     @State private var editing = false
 
     var body: some View {
-        let partner = model.state.partner?.displayName ?? "Người ấy"
+        let partner = model.state.partner?.displayName ?? String(localized: "Người ấy")
         let submitting = model.questions.isSubmitting(id: question.id)
         VStack(alignment: .leading, spacing: 14) {
             HStack {
@@ -99,11 +99,11 @@ private struct QuestionCard: View {
                 .fixedSize(horizontal: false, vertical: true)
 
             if question.revealed {
-                AnswerBubble(author: "Bạn", text: question.myAnswer?.body ?? "", tint: Theme.partnerA)
+                AnswerBubble(author: String(localized: "Bạn"), text: question.myAnswer?.body ?? "", tint: Theme.partnerA)
                 AnswerBubble(author: partner, text: question.partnerAnswer?.body ?? "", tint: Theme.partnerB)
                 Label("Đã mở và khoá", systemImage: "lock.fill").font(.caption).foregroundStyle(.secondary)
             } else if let mine = question.myAnswer, !editing {
-                AnswerBubble(author: "Bạn", text: mine.body, tint: Theme.partnerA)
+                AnswerBubble(author: String(localized: "Bạn"), text: mine.body, tint: Theme.partnerA)
                 Text("Câu trả lời của \(partner) sẽ hiện khi người ấy trả lời. Bạn vẫn có thể sửa đến lúc đó.")
                     .font(.footnote).foregroundStyle(.secondary)
                 SecondaryButton(title: "Sửa câu trả lời", systemImage: "pencil") {
@@ -178,10 +178,10 @@ struct StatusChip: View {
 
     private var label: String {
         switch status {
-        case .revealed: return "Đã mở"
-        case .waitingpartner: return "Chờ \(partner)"
-        case .partneranswered: return "\(partner) đã trả lời"
-        default: return "Chưa trả lời"
+        case .revealed: return String(localized: "Đã mở")
+        case .waitingpartner: return String(localized: "Chờ \(partner)")
+        case .partneranswered: return String(localized: "\(partner) đã trả lời")
+        default: return String(localized: "Chưa trả lời")
         }
     }
 
@@ -202,7 +202,7 @@ private struct HistoryRow: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(DisplayDate.short(question.localDateIso)).font(.caption).foregroundStyle(.secondary)
                 Text(model.questions.prompt(question: question)).font(.subheadline.weight(.semibold)).lineLimit(2)
-                StatusChip(status: question.status, partner: model.state.partner?.displayName ?? "Người ấy")
+                StatusChip(status: question.status, partner: model.state.partner?.displayName ?? String(localized: "Người ấy"))
             }
             Spacer()
             Image(systemName: "chevron.right").foregroundStyle(.tertiary)
@@ -224,7 +224,7 @@ struct TodayQuestionCard: View {
                     Text("Câu hỏi hôm nay").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                     if let q = model.questions.today {
                         Text(model.questions.prompt(question: q)).font(.subheadline.weight(.semibold)).lineLimit(2)
-                        StatusChip(status: q.status, partner: model.state.partner?.displayName ?? "Người ấy")
+                        StatusChip(status: q.status, partner: model.state.partner?.displayName ?? String(localized: "Người ấy"))
                     } else {
                         Text("Mở để xem câu hỏi của hai bạn").font(.subheadline.weight(.semibold))
                     }
