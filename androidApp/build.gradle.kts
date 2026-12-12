@@ -12,6 +12,15 @@ val localProps = Properties().apply {
 }
 fun clientConfig(name: String): String = localProps.getProperty(name) ?: providers.gradleProperty(name).orNull ?: ""
 
+// Upload-key signing for store builds. keystore.properties is git-ignored; CI can pass the same
+// values as ORV_* environment variables. Without them, release builds are produced unsigned.
+val keystoreProps = Properties().apply {
+    rootProject.file("keystore.properties").takeIf { it.exists() }?.inputStream()?.use(::load)
+}
+fun signingValue(name: String, env: String): String? =
+    keystoreProps.getProperty(name) ?: providers.environmentVariable(env).orNull
+val releaseStoreFile = signingValue("storeFile", "ORV_KEYSTORE_FILE")
+
 android {
     namespace = "app.ourverse.android"
     // Compose BOM 2026.12 requires compileSdk >= 37.1 (minor API level). targetSdk stays 36.
@@ -31,8 +40,20 @@ android {
         buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", "\"${clientConfig("supabase.publishableKey")}\"")
     }
 
+    signingConfigs {
+        if (releaseStoreFile != null) {
+            create("release") {
+                storeFile = rootProject.file(releaseStoreFile)
+                storePassword = signingValue("storePassword", "ORV_KEYSTORE_PASSWORD")
+                keyAlias = signingValue("keyAlias", "ORV_KEY_ALIAS")
+                keyPassword = signingValue("keyPassword", "ORV_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfigs.findByName("release")?.let { signingConfig = it }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
@@ -64,4 +85,17 @@ dependencies {
     implementation(libs.coil.network)
     implementation(libs.exifinterface)
     debugImplementation(libs.compose.ui.tooling)
+}
+
+// Store bundles must point at a hosted HTTPS backend. assembleRelease without config stays allowed
+// (CI checks that R8 succeeds), but never with a local/cleartext URL.
+val releaseBackendUrl = clientConfig("supabase.url")
+tasks.matching { it.name == "assembleRelease" || it.name == "bundleRelease" }.configureEach {
+    // Copy into locals so the action does not capture the script object (configuration cache).
+    val taskName = name
+    val url = releaseBackendUrl
+    doFirst {
+        val ok = url.startsWith("https://") || (url.isBlank() && taskName == "assembleRelease")
+        check(ok) { "$taskName needs supabase.url=https://… (scripts/local-config.sh --remote); got '$url'" }
+    }
 }
