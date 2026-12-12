@@ -73,4 +73,7 @@ class OurverseViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun routeHandled() { _route.value = null }
+
+    /** Spec §8: realtime signals + periodic refresh only while the app is visible. */
+    fun setForeground(active: Boolean) { services?.setForeground(active) }
 }

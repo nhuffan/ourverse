@@ -33,6 +33,16 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        viewModel.setForeground(true)
+    }
+
+    override fun onStop() {
+        viewModel.setForeground(false)
+        super.onStop()
+    }
+
     /** Widget tap while the app is already running (singleTop). */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)

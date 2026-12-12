@@ -198,4 +198,23 @@
     <string name="err_question_locked">Cả hai đã trả lời nên câu trả lời đã được khoá.</string>
     <string name="err_answer_version">Câu trả lời vừa được sửa ở máy khác. Đã tải lại bản mới nhất.</string>
     <string name="err_setup_required">Hãy hoàn tất thiết lập không gian chung trước.</string>
+
+    <!-- Stage 6: settings, account deletion -->
+    <string name="profile_section">Hồ sơ</string>
+    <string name="edit_name_title">Đổi tên hiển thị</string>
+    <string name="language">Ngôn ngữ</string>
+    <string name="language_value">Tiếng Việt</string>
+    <string name="language_footer">Mặc định theo ngôn ngữ của máy; tiếng Việt nếu máy dùng ngôn ngữ khác. Có thể đổi riêng cho Ourverse trong Cài đặt.</string>
+    <string name="timezone_footer">Múi giờ chung quyết định khi nào sang ngày mới cho bộ đếm và câu hỏi. Đổi múi giờ có hiệu lực từ ngày hôm sau; các câu hỏi đã có giữ nguyên ngày.</string>
+    <string name="search_cities">Tìm thành phố</string>
+    <string name="delete_account_ellipsis">Xoá tài khoản…</string>
+    <string name="delete_account">Xoá tài khoản</string>
+    <string name="delete_what_happens">Điều gì sẽ xảy ra</string>
+    <string name="delete_c1">Không gian chung được lưu trữ ngay. %1$s cũng mất quyền xem nhật ký và câu hỏi cũ.</string>
+    <string name="delete_c2">Nhật ký, ảnh và câu trả lời bạn viết bị xoá vĩnh viễn và không thể khôi phục.</string>
+    <string name="delete_c3">Nhật ký và câu trả lời của %1$s không bị xoá nhưng không ai xem được nữa.</string>
+    <string name="delete_c4">Ảnh đã tải về máy khác có thể vẫn còn trên máy đó.</string>
+    <string name="delete_c5">Bạn bị đăng xuất. Email này có thể dùng để tạo tài khoản mới.</string>
+    <string name="delete_understand">Tôi hiểu và muốn xoá tài khoản</string>
+    <string name="delete_forever">Xoá tài khoản vĩnh viễn</string>
 </resources>

@@ -3,6 +3,15 @@ package app.ourverse.android.ui
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -346,7 +355,11 @@ private fun todayLabel(): String {
 @Composable
 private fun UsScreen(state: AppUiState, controller: AppController, chrome: AppChrome) {
     var confirmDisconnect by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf(false) }
     var editingDate by remember { mutableStateOf(false) }
+    var editingName by remember { mutableStateOf(false) }
+    var editingZone by remember { mutableStateOf(false) }
+    val context = LocalContext.current
     val partnerName = state.partner?.displayName ?: stringResource(R.string.partner_fallback)
     val rowColors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
     Column(
@@ -369,6 +382,15 @@ private fun UsScreen(state: AppUiState, controller: AppController, chrome: AppCh
                 modifier = Modifier.padding(top = 8.dp),
             )
         }
+        // AUTH-02: display name stays editable after onboarding.
+        SectionLabel(R.string.profile_section)
+        Card(shape = RoundedCornerShape(24.dp)) {
+            ListItem(
+                trailingContent = { Text(state.profile?.displayName.orEmpty()) },
+                colors = rowColors,
+                modifier = Modifier.clickable(enabled = state.profile != null) { editingName = true },
+            ) { Text(stringResource(R.string.display_name)) }
+        }
         SectionLabel(R.string.relationship)
         Card(shape = RoundedCornerShape(24.dp)) {
             // LOVE-01: either active member can change it (optimistic version check on the server).
@@ -381,22 +403,32 @@ private fun UsScreen(state: AppUiState, controller: AppController, chrome: AppCh
             ListItem(
                 trailingContent = { Text(state.couple?.timeZone ?: "—") },
                 colors = rowColors,
+                modifier = Modifier.clickable(enabled = state.couple?.startedOnIso != null) { editingZone = true },
             ) { Text(stringResource(R.string.shared_timezone)) }
         }
+        Footnote(R.string.timezone_footer)
+        SectionLabel(R.string.language)
+        Card(shape = RoundedCornerShape(24.dp)) {
+            ListItem(
+                trailingContent = { Text(stringResource(R.string.language_value)) },
+                colors = rowColors,
+                modifier = Modifier.clickable { openLanguageSettings(context) },
+            ) { Text(stringResource(R.string.language)) }
+        }
+        Footnote(R.string.language_footer)
         SectionLabel(R.string.widget_section)
         Card(shape = RoundedCornerShape(24.dp)) {
             ListItem(
-                trailingContent = { Switch(checked = chrome.hideWidgetNames, onCheckedChange = chrome.setHideWidgetNames) },
+                trailingContent = { Switch(checked = chrome.hideWidgetNames, onCheckedChange = null) },
                 colors = rowColors,
-                modifier = Modifier.clickable { chrome.setHideWidgetNames(!chrome.hideWidgetNames) },
+                modifier = Modifier.toggleable(
+                    value = chrome.hideWidgetNames,
+                    role = Role.Switch,
+                    onValueChange = chrome.setHideWidgetNames,
+                ),
             ) { Text(stringResource(R.string.hide_names)) }
         }
-        Text(
-            stringResource(R.string.widget_footer),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 8.dp),
-        )
+        Footnote(R.string.widget_footer)
         SectionLabel(R.string.account)
         Card(shape = RoundedCornerShape(24.dp)) {
             ListItem(
@@ -409,13 +441,13 @@ private fun UsScreen(state: AppUiState, controller: AppController, chrome: AppCh
                 colors = rowColors,
                 modifier = Modifier.clickable { confirmDisconnect = true },
             ) { Text(stringResource(R.string.disconnect_ellipsis), color = MaterialTheme.colorScheme.error) }
+            HorizontalDivider()
+            ListItem(
+                colors = rowColors,
+                modifier = Modifier.clickable { confirmDelete = true },
+            ) { Text(stringResource(R.string.delete_account_ellipsis), color = MaterialTheme.colorScheme.error) }
         }
-        Text(
-            stringResource(R.string.disconnect_footer),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 8.dp),
-        )
+        Footnote(R.string.disconnect_footer)
         state.error?.let { ErrorBanner(it, controller::dismissError) }
     }
     val couple = state.couple
@@ -428,6 +460,30 @@ private fun UsScreen(state: AppUiState, controller: AppController, chrome: AppCh
                 editingDate = false
                 controller.saveRelationship(iso, couple.timeZone!!)
             },
+        )
+    }
+    if (editingName) {
+        EditNameDialog(
+            current = state.profile?.displayName.orEmpty(),
+            onDismiss = { editingName = false },
+            onSave = { editingName = false; controller.saveProfile(it) },
+        )
+    }
+    if (editingZone && couple?.startedOnIso != null && couple.timeZone != null) {
+        TimeZoneDialog(
+            current = couple.timeZone!!,
+            onDismiss = { editingZone = false },
+            onPick = { zone ->
+                editingZone = false
+                if (zone != couple.timeZone) controller.saveRelationship(couple.startedOnIso!!, zone)
+            },
+        )
+    }
+    if (confirmDelete) {
+        DeleteAccountDialog(
+            partnerName = partnerName,
+            onDismiss = { confirmDelete = false },
+            onConfirm = { confirmDelete = false; controller.deleteAccount() },
         )
     }
     if (confirmDisconnect) {
@@ -475,6 +531,128 @@ private fun EditStartDateDialog(currentIso: String, timeZone: String, onDismiss:
 }
 
 @Composable
+private fun Footnote(@StringRes text: Int) {
+    Text(
+        stringResource(text),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = 8.dp),
+    )
+}
+
+/** Android 13+: the per-app language page; older versions: the system language list. */
+private fun openLanguageSettings(context: android.content.Context) {
+    val intent = if (android.os.Build.VERSION.SDK_INT >= 33) {
+        android.content.Intent(android.provider.Settings.ACTION_APP_LOCALE_SETTINGS)
+            .setData(android.net.Uri.fromParts("package", context.packageName, null))
+    } else {
+        android.content.Intent(android.provider.Settings.ACTION_LOCALE_SETTINGS)
+    }
+    runCatching { context.startActivity(intent) }
+}
+
+@Composable
+private fun EditNameDialog(current: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
+    var name by rememberSaveable { mutableStateOf(current) }
+    val trimmed = name.trim()
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.edit_name_title)) },
+        text = {
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it.take(50) },
+                label = { Text(stringResource(R.string.display_name)) },
+                supportingText = { Text("${name.length}/50") },
+                singleLine = true,
+            )
+        },
+        confirmButton = {
+            TextButton(enabled = trimmed.isNotEmpty() && trimmed != current, onClick = { onSave(trimmed) }) {
+                Text(stringResource(R.string.save))
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+@Composable
+private fun TimeZoneDialog(current: String, onDismiss: () -> Unit, onPick: (String) -> Unit) {
+    var query by rememberSaveable { mutableStateOf("") }
+    val all = remember { java.time.ZoneId.getAvailableZoneIds().filter { '/' in it && !it.startsWith("Etc/") }.sorted() }
+    val shown = remember(query) {
+        val q = query.trim().replace(' ', '_')
+        if (q.isEmpty()) all else all.filter { it.contains(q, ignoreCase = true) }
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.shared_timezone)) },
+        text = {
+            Column {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    label = { Text(stringResource(R.string.search_cities)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                LazyColumn(Modifier.heightIn(max = 360.dp).padding(top = 8.dp)) {
+                    items(shown, key = { it }) { zone ->
+                        ListItem(
+                            trailingContent = if (zone == current) {
+                                { Icon(OurverseIcons.Check, contentDescription = null) }
+                            } else null,
+                            modifier = Modifier.selectable(selected = zone == current, role = Role.RadioButton) { onPick(zone) },
+                        ) { Text(zone.replace('_', ' ')) }
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+/** SET-01: spell out every consequence and require an explicit acknowledgement before deleting. */
+@Composable
+private fun DeleteAccountDialog(partnerName: String, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+    var understood by rememberSaveable { mutableStateOf(false) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.delete_account)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.delete_what_happens), style = MaterialTheme.typography.titleSmall)
+                listOf(
+                    stringResource(R.string.delete_c1, partnerName),
+                    stringResource(R.string.delete_c2),
+                    stringResource(R.string.delete_c3, partnerName),
+                    stringResource(R.string.delete_c4),
+                    stringResource(R.string.delete_c5),
+                ).forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth().toggleable(
+                        value = understood,
+                        role = Role.Checkbox,
+                        onValueChange = { understood = it },
+                    ),
+                ) {
+                    Checkbox(checked = understood, onCheckedChange = null)
+                    Text(stringResource(R.string.delete_understand), Modifier.padding(start = 8.dp))
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(enabled = understood, onClick = onConfirm) {
+                Text(stringResource(R.string.delete_forever), color = MaterialTheme.colorScheme.error)
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+@Composable
 private fun SectionLabel(@StringRes text: Int) {
     Text(
         stringResource(text),
@@ -491,10 +669,16 @@ private fun ComingSoon() {
     }
 }
 
-private fun formatDays(n: Int): String = n.toString().reversed().chunked(3).joinToString(".").reversed()
+/** Grouped with the app language's separator: 1.234 (vi) / 1,234 (en). */
+private fun formatDays(n: Int): String = java.text.NumberFormat.getIntegerInstance(java.util.Locale.getDefault()).format(n)
 
-/** "2026-12-01" → "01/12/2026". */
-internal fun shortDate(iso: String): String = iso.split("-").takeIf { it.size == 3 }?.reversed()?.joinToString("/") ?: iso
+/** "2026-12-01" → "01/12/2026" (vi) or "Dec 1, 2026" (en). */
+internal fun shortDate(iso: String): String {
+    val date = runCatching { java.time.LocalDate.parse(iso) }.getOrNull() ?: return iso
+    val locale = java.util.Locale.getDefault()
+    val pattern = if (locale.language == "en") "MMM d, yyyy" else "dd/MM/yyyy"
+    return date.format(java.time.format.DateTimeFormatter.ofPattern(pattern, locale))
+}
 
 @Preview
 @Composable

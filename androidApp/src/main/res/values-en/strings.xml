@@ -202,4 +202,23 @@
     <string name="err_question_locked">You both answered, so the answers are locked.</string>
     <string name="err_answer_version">Your answer was just edited on another device. Reloaded the latest.</string>
     <string name="err_setup_required">Finish setting up your shared space first.</string>
+
+    <!-- Stage 6: settings, account deletion -->
+    <string name="profile_section">Profile</string>
+    <string name="edit_name_title">Change display name</string>
+    <string name="language">Language</string>
+    <string name="language_value">English</string>
+    <string name="language_footer">Follows your device language, or Vietnamese if your device uses another language. You can change it for Ourverse alone in Settings.</string>
+    <string name="timezone_footer">The shared time zone decides when a new day starts for the counter and questions. A change applies from the next day; questions you already have keep their dates.</string>
+    <string name="search_cities">Search cities</string>
+    <string name="delete_account_ellipsis">Delete account…</string>
+    <string name="delete_account">Delete account</string>
+    <string name="delete_what_happens">What happens</string>
+    <string name="delete_c1">Your shared space is archived right away. %1$s also loses access to old diary entries and questions.</string>
+    <string name="delete_c2">The diary entries, photos and answers you wrote are deleted permanently and can\'t be recovered.</string>
+    <string name="delete_c3">%1$s\'s diary entries and answers aren\'t deleted, but nobody can see them anymore.</string>
+    <string name="delete_c4">Photos already downloaded to another device may remain there.</string>
+    <string name="delete_c5">You\'ll be signed out. This email can be used for a new account.</string>
+    <string name="delete_understand">I understand and want to delete my account</string>
+    <string name="delete_forever">Delete account permanently</string>
 </resources>
