@@ -39,6 +39,7 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -65,8 +66,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -198,6 +202,14 @@ private fun EntryCard(entry: DiaryEntry, d: DiaryUiState, controller: DiaryContr
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row {
                 Text(shortDate(entry.memoryDateIso), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
+                if (entry.reactedBy.isNotEmpty()) {
+                    Icon(
+                        OurverseIcons.HeartFilled,
+                        contentDescription = stringResource(R.string.heart_received),
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(16.dp).padding(end = 2.dp),
+                    )
+                }
                 Text(
                     if (d.isMine(entry)) stringResource(R.string.diary_you) else partnerName ?: stringResource(R.string.partner_fallback),
                     style = MaterialTheme.typography.labelMedium,
@@ -348,6 +360,7 @@ fun DiaryDetailScreen(deps: DiaryDeps, entryId: String, partnerName: String?, on
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (entry.content.isNotEmpty()) Text(entry.content, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 4.dp))
+                HeartRow(entry, mine = d.isMine(entry), partnerName = partnerName, onToggle = { deps.controller.toggleHeart(entry.id) })
             }
         }
     }
@@ -364,6 +377,41 @@ fun DiaryDetailScreen(deps: DiaryDeps, entryId: String, partnerName: String?, on
             dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
+}
+
+/** Partner's entry: a heart toggle. Own entry: shows whether the partner left a heart (P1, D-012). */
+@Composable
+private fun HeartRow(entry: DiaryEntry, mine: Boolean, partnerName: String?, onToggle: () -> Unit) {
+    val hearted = entry.reactedBy.isNotEmpty()
+    if (mine) {
+        if (!hearted) return
+        Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(OurverseIcons.HeartFilled, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+            Text(
+                stringResource(R.string.partner_hearted, partnerName ?: stringResource(R.string.partner_fallback)),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 6.dp),
+            )
+        }
+        return
+    }
+    val haptics = LocalHapticFeedback.current
+    FilterChip(
+        selected = hearted,
+        onClick = { haptics.performHapticFeedback(HapticFeedbackType.ContextClick); onToggle() },
+        label = { Text(stringResource(if (hearted) R.string.hearted else R.string.send_heart)) },
+        leadingIcon = {
+            Icon(
+                if (hearted) OurverseIcons.HeartFilled else OurverseIcons.Heart,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(18.dp),
+            )
+        },
+        shape = CircleShape,
+        modifier = Modifier.padding(top = 8.dp).testTag("diary.heart"),
+    )
 }
 
 // ---------------------------------------------------------------------------------------------

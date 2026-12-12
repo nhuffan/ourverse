@@ -221,4 +221,9 @@
     <string name="delete_c5">You\'ll be signed out. This email can be used for a new account.</string>
     <string name="delete_understand">I understand and want to delete my account</string>
     <string name="delete_forever">Delete account permanently</string>
+    <!-- P1 reactions -->
+    <string name="send_heart">Send a heart</string>
+    <string name="hearted">Hearted</string>
+    <string name="partner_hearted">%1$s sent a heart</string>
+    <string name="heart_received">Got a heart</string>
 </resources>

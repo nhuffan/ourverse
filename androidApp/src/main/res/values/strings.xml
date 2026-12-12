@@ -217,4 +217,9 @@
     <string name="delete_c5">Bạn bị đăng xuất. Email này có thể dùng để tạo tài khoản mới.</string>
     <string name="delete_understand">Tôi hiểu và muốn xoá tài khoản</string>
     <string name="delete_forever">Xoá tài khoản vĩnh viễn</string>
+    <!-- P1 reactions -->
+    <string name="send_heart">Thả tim</string>
+    <string name="hearted">Đã thả tim</string>
+    <string name="partner_hearted">%1$s đã thả tim</string>
+    <string name="heart_received">Được thả tim</string>
 </resources>

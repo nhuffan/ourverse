@@ -14,6 +14,7 @@ object OurverseIcons {
     val Book = icon("Book", "M5 4.5A1.5 1.5 0 0 1 6.5 3H20v14.5H6.5A1.5 1.5 0 0 0 5 19zM5 19a1.5 1.5 0 0 0 1.5 1.5H20v-3")
     val Question = icon("Question", "M4 5h16v11H9.5L5 20v-4H4z M10 9.2a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6.9v.4 M12 14h.01")
     val Heart = icon("Heart", "M12 20s-7.2-4.4-9-8.6C1.6 8 3.7 4.8 7 4.8c2 0 3.3 1.1 5 3 1.7-1.9 3-3 5-3 3.3 0 5.4 3.2 4 6.6C19.2 15.6 12 20 12 20z")
+    val HeartFilled = icon("HeartFilled", "M12 20s-7.2-4.4-9-8.6C1.6 8 3.7 4.8 7 4.8c2 0 3.3 1.1 5 3 1.7-1.9 3-3 5-3 3.3 0 5.4 3.2 4 6.6C19.2 15.6 12 20 12 20z", filled = true)
 
     val Back = icon("Back", "M15 5 8 12l7 7")
     val More = icon("More", "M12 5.5h.01M12 12h.01M12 18.5h.01")
@@ -31,9 +32,10 @@ object OurverseIcons {
     val Close = icon("Close", "M6.5 6.5l11 11M17.5 6.5l-11 11")
     val Check = icon("Check", "M5 12.5l4.5 4.5L19 7.5")
 
-    private fun icon(name: String, path: String): ImageVector =
+    private fun icon(name: String, path: String, filled: Boolean = false): ImageVector =
         ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).addPath(
             pathData = PathParser().parsePathString(path).toNodes(),
+            fill = if (filled) SolidColor(Color.Black) else null,
             stroke = SolidColor(Color.Black),
             strokeLineWidth = 1.9f,
             strokeLineCap = StrokeCap.Round,
