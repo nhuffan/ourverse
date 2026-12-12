@@ -29,8 +29,17 @@ final class AppModel {
 
     init(bundle: Bundle = .main) {
         hideWidgetNames = widgetSync.hideNames
-        let url = (bundle.object(forInfoDictionaryKey: "SupabaseURL") as? String) ?? ""
-        let key = (bundle.object(forInfoDictionaryKey: "SupabasePublishableKey") as? String) ?? ""
+        var url = (bundle.object(forInfoDictionaryKey: "SupabaseURL") as? String) ?? ""
+        var key = (bundle.object(forInfoDictionaryKey: "SupabasePublishableKey") as? String) ?? ""
+        var secureStore: SecureStore = KeychainStore()
+        #if DEBUG
+        // UI tests: start signed out against an unreachable placeholder backend (no network needed).
+        if ProcessInfo.processInfo.arguments.contains("-ui-testing") {
+            url = "https://ui-test.invalid"
+            key = "ui-test"
+            secureStore = InMemorySecureStore()
+        }
+        #endif
         guard !url.isEmpty, !key.isEmpty else {
             controller = nil
             configurationMissing = true
@@ -41,7 +50,7 @@ final class AppModel {
         let locale = Bundle.main.preferredLocalizations.first ?? "vi"
         let services = Ourverse.companion.create(
             config: SupabaseConfig(url: url, publishableKey: key),
-            secureStore: KeychainStore(),
+            secureStore: secureStore,
             deviceLocale: locale,
             database: IosLocalKt.iosLocalDatabase(),
             photos: photoStore
@@ -127,3 +136,13 @@ final class AppModel {
     func refresh() { controller?.refresh() }
     func dismissError() { controller?.dismissError() }
 }
+
+#if DEBUG
+/// Session store for UI tests: nothing persists, so every launch starts signed out.
+private final class InMemorySecureStore: SecureStore {
+    private var values: [String: String] = [:]
+    func get(key: String) -> String? { values[key] }
+    func put(key: String, value: String) { values[key] = value }
+    func remove(key: String) { values[key] = nil }
+}
+#endif

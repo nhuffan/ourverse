@@ -24,7 +24,7 @@ struct SignInView: View {
             .padding(.bottom, 12)
             VStack(spacing: 10) {
                 FieldBox {
-                    TextField("Email", text: $email)
+                    TextField("Email", text: $email).accessibilityIdentifier("auth.email")
                         .textContentType(.username)
                         .keyboardType(.emailAddress)
                         .textInputAutocapitalization(.never)
@@ -35,6 +35,7 @@ struct SignInView: View {
                 }
                 FieldBox {
                     SecureField(mode == .signUp ? "Mật khẩu (ít nhất 8 ký tự)" : "Mật khẩu", text: $password)
+                        .accessibilityIdentifier("auth.password")
                         .textContentType(mode == .signUp ? .newPassword : .password)
                         .submitLabel(.go)
                         .focused($focus, equals: .password)
@@ -45,6 +46,7 @@ struct SignInView: View {
         } actions: {
             PrimaryButton(title: mode == .signUp ? "Tạo tài khoản" : "Đăng nhập", busy: model.state.busy,
                           disabled: email.isEmpty || password.isEmpty, action: submit)
+                .accessibilityIdentifier("auth.submit")
             Text("Miễn phí · Không quảng cáo · Không chia sẻ công khai")
                 .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity)
         }

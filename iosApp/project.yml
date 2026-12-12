@@ -134,10 +134,21 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: com.ourverse.app.tests
         FRAMEWORK_SEARCH_PATHS: $(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
+  OurverseUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [OurverseUITests]
+    dependencies:
+      - target: Ourverse
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.ourverse.app.uitests
+        TEST_TARGET_NAME: Ourverse
 schemes:
   Ourverse:
     build:
       targets:
         Ourverse: all
     test:
-      targets: [OurverseTests]
+      targets: [OurverseTests, OurverseUITests]
