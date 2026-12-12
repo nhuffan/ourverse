@@ -21,6 +21,7 @@ import io.github.jan.supabase.auth.providers.builtin.Email
 import io.github.jan.supabase.auth.status.SessionStatus
 import io.github.jan.supabase.auth.user.UserSession
 import io.github.jan.supabase.createSupabaseClient
+import io.github.jan.supabase.logging.LogLevel
 import io.github.jan.supabase.exceptions.HttpRequestException
 import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.realtime.Realtime
@@ -60,6 +61,8 @@ internal class SecureSessionManager(private val store: SecureStore) : SessionMan
 
 fun createOurverseSupabase(config: SupabaseConfig, secureStore: SecureStore): SupabaseClient =
     createSupabaseClient(config.url, config.publishableKey) {
+        // Keep request/realtime details (ids, payload kinds) out of device logs.
+        defaultLogLevel = LogLevel.WARNING
         install(Auth) {
             sessionManager = SecureSessionManager(secureStore)
             alwaysAutoRefresh = true
