@@ -19,8 +19,9 @@ struct RootView: View {
         .tint(Theme.accent)
         .animation(.smooth, value: model.state.root)
         .onOpenURL { model.open($0) }
-        .onChange(of: scenePhase) { _, phase in
-            // Spec §8: bootstrap on foreground.
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            // Spec §8: bootstrap on foreground; realtime signals and the refresh timer run only while active.
+            model.setForeground(phase == .active)
             if phase == .active, model.state.root != .loading, model.state.root != .signedout { model.refresh() }
         }
     }

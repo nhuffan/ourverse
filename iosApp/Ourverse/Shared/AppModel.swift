@@ -25,6 +25,7 @@ final class AppModel {
     @ObservationIgnored private var diaryWatcher: Cancellable?
     @ObservationIgnored private(set) var questionController: QuestionController?
     @ObservationIgnored private var questionWatcher: Cancellable?
+    @ObservationIgnored private var ourverse: Ourverse?
 
     init(bundle: Bundle = .main) {
         hideWidgetNames = widgetSync.hideNames
@@ -35,9 +36,9 @@ final class AppModel {
             configurationMissing = true
             return
         }
-        // The iOS UI ships Vietnamese strings only (no en translations yet), so content that has a
-        // language (frozen question prompts, profile locale) follows the UI, not the device language.
-        let locale = "vi"
+        // Content that has a language (frozen question prompts, profile locale) follows the language the
+        // UI is actually shown in: the user's per-app choice or device language, Vietnamese fallback.
+        let locale = Bundle.main.preferredLocalizations.first ?? "vi"
         let services = Ourverse.companion.create(
             config: SupabaseConfig(url: url, publishableKey: key),
             secureStore: KeychainStore(),
@@ -47,6 +48,7 @@ final class AppModel {
         )
         controller = services.app
         diaryController = services.diary
+        ourverse = services
         questionController = services.questions
         watcher = controller?.watch { [weak self] newState in
             MainActor.assumeIsolated {
@@ -117,6 +119,10 @@ final class AppModel {
     }
     func dismissQuestionError() { questionController?.dismissError() }
     func disconnect() { controller?.disconnect() }
+    /// SET-01: irreversible; the UI lists the consequences and asks for explicit confirmation first.
+    func deleteAccount() { controller?.deleteAccount() }
+    /// Spec §8: realtime signals + periodic refresh only while visible.
+    func setForeground(_ active: Bool) { ourverse?.setForeground(active: active) }
     func signOut() { controller?.signOut() }
     func refresh() { controller?.refresh() }
     func dismissError() { controller?.dismissError() }
