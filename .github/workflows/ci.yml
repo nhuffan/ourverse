@@ -45,7 +45,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v1
-        # Pinned to the version the tests were verified with locally (docs/BASELINE.md).
+        # Pinned to the version the tests were verified with locally.
         with: { version: 2.95.4 }
       - run: supabase start
       - run: supabase db reset

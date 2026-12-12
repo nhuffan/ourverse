@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Concept C · "Hai vì sao" tokens (docs/DESIGN.md).
+/// Design tokens for the "Hai vì sao" (two stars) theme.
 enum Theme {
     static let accent = Color(light: 0xC2306E, dark: 0xFFA8C9)
     static let partnerA = Color(hex: 0x9EC5FF)

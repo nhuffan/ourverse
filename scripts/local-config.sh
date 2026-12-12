@@ -6,7 +6,7 @@
 #   scripts/local-config.sh --remote   # hosted dev project (ourverse-dev)
 set -euo pipefail
 cd "$(dirname "$0")/.."
-REMOTE_REF="fosfocygposikswshpfy" # ourverse-dev (Singapore); see docs/BASELINE.md
+REMOTE_REF="fosfocygposikswshpfy" # ourverse-dev (Singapore)
 
 if [ "${1:-}" = "--remote" ]; then
   API_URL="https://${REMOTE_REF}.supabase.co"

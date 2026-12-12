@@ -25,7 +25,7 @@ select throws_ok('select count(*) from public.profiles', '42501', null, 'anon ca
 reset role;
 
 -- Function privileges are asserted with has_function_privilege: the local Supabase Postgres image
--- (CLI 2.95.4) segfaults when any role calls a function it may not execute (see docs/STAGE_OUTPUT.md).
+-- (CLI 2.95.4) segfaults when any role calls a function it may not execute.
 select is(
   (select count(*)::int from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public'
