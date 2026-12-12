@@ -36,6 +36,8 @@ targets:
           NSAllowsLocalNetworking: true
         # System UI (DatePicker, relative dates) follows the app's declared localizations.
         CFBundleLocalizations: [vi, en]
+        # HTTPS only (standard encryption): no export-compliance documentation needed.
+        ITSAppUsesNonExemptEncryption: false
         # Widget taps open ourverse://home (WID-01).
         CFBundleURLTypes:
           - CFBundleURLName: com.ourverse.app
