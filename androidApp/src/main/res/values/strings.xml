@@ -27,7 +27,7 @@
     <string name="more_options">Tuỳ chọn</string>
 
     <string name="profile_title">Bạn tên là gì?</string>
-    <string name="profile_subtitle">Người ấy sẽ thấy tên này. Ảnh đại diện có thể thêm sau.</string>
+    <string name="profile_subtitle">Người ấy sẽ thấy tên này.</string>
     <string name="display_name">Tên hiển thị</string>
     <string name="continue_action">Tiếp tục</string>
 

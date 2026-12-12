@@ -27,7 +27,7 @@
     <string name="more_options">Options</string>
 
     <string name="profile_title">What\'s your name?</string>
-    <string name="profile_subtitle">Your partner will see this name. You can add a photo later.</string>
+    <string name="profile_subtitle">Your partner will see this name.</string>
     <string name="display_name">Display name</string>
     <string name="continue_action">Continue</string>
 

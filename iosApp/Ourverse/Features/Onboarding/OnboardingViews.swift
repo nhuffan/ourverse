@@ -70,7 +70,7 @@ struct ProfileSetupView: View {
     @State private var name = ""
 
     var body: some View {
-        OnboardingScreen(title: "Bạn tên là gì?", subtitle: "Người ấy sẽ thấy tên này. Ảnh đại diện có thể thêm sau.", onSignOut: model.signOut) {
+        OnboardingScreen(title: "Bạn tên là gì?", subtitle: "Người ấy sẽ thấy tên này.", onSignOut: model.signOut) {
             Text(String(name.trimmingCharacters(in: .whitespaces).prefix(1)).uppercased())
                 .font(.system(size: 44, weight: .bold)).foregroundStyle(.white)
                 .frame(width: 112, height: 112)
