@@ -56,6 +56,8 @@ struct DiaryDetailView: View {
                         .padding(.top, 8)
                 }
             }
+            // Full width even for short text-only entries, so the background fills the screen.
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
         }
         .toolbar {
