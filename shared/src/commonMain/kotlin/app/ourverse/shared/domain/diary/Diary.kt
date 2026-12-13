@@ -34,6 +34,34 @@ data class DiaryEntry(
     @SerialName("reacted_by") val reactedBy: List<String> = emptyList(),
 )
 
+/** Whose entries a [DiaryFilter] keeps. */
+enum class DiaryAuthorFilter { All, Mine, Partner }
+
+/**
+ * P1 timeline filter (D-013). Applied on device to the cached timeline; the controller pages further back
+ * until a page of matches is shown or the timeline ends, so filters also work offline.
+ */
+data class DiaryFilter(
+    val author: DiaryAuthorFilter = DiaryAuthorFilter.All,
+    val withPhotos: Boolean = false,
+    val hearted: Boolean = false,
+) {
+    val isActive: Boolean get() = this != None
+
+    fun matches(entry: DiaryEntry, myUserId: String?): Boolean {
+        val mine = entry.authorId == myUserId
+        return when (author) {
+            DiaryAuthorFilter.All -> true
+            DiaryAuthorFilter.Mine -> mine
+            DiaryAuthorFilter.Partner -> !mine
+        } && (!withPhotos || entry.media.isNotEmpty()) && (!hearted || entry.reactedBy.isNotEmpty())
+    }
+
+    companion object {
+        val None = DiaryFilter()
+    }
+}
+
 data class DiaryPage(val entries: List<DiaryEntry>, val nextCursor: String?)
 
 /** A photo already processed on device (≤1600 px, JPEG/PNG, EXIF stripped) and stored in the draft folder. */

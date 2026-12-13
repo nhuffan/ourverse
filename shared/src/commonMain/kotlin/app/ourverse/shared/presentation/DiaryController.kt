@@ -6,6 +6,7 @@ import app.ourverse.shared.core.OurverseException
 import app.ourverse.shared.data.local.DiaryCache
 import app.ourverse.shared.domain.diary.DiaryDraft
 import app.ourverse.shared.domain.diary.DiaryEntry
+import app.ourverse.shared.domain.diary.DiaryFilter
 import app.ourverse.shared.domain.diary.DiaryRepository
 import app.ourverse.shared.domain.diary.DiaryRules
 import app.ourverse.shared.domain.diary.DraftPhoto
@@ -47,7 +48,12 @@ data class DiaryUiState(
     val mediaUrls: Map<String, String> = emptyMap(),
     /** Couple-local today, the upper bound for memory dates. */
     val todayIso: String = "",
+    /** Timeline filter (P1); [entries] stays the full timeline, [visibleEntries] is what the list shows. */
+    val filter: DiaryFilter = DiaryFilter.None,
 ) {
+    val visibleEntries: List<DiaryEntry> =
+        if (filter.isActive) entries.filter { filter.matches(it, myUserId) } else entries
+
     fun draft(id: String): DiaryDraft? = drafts.firstOrNull { it.id == id }
     fun entry(id: String): DiaryEntry? = entries.firstOrNull { it.id == id }
     fun isMine(entry: DiaryEntry): Boolean = entry.authorId == myUserId
@@ -171,6 +177,8 @@ class DiaryController(
                     if (refreshAgain) {
                         refreshAgain = false
                         refresh()
+                    } else {
+                        fillFilter()
                     }
                 }
             }
@@ -184,6 +192,7 @@ class DiaryController(
         val cursor = cache.nextCursor(user, couple) ?: return
         _state.update { it.copy(loadingMore = true) }
         launchJob {
+            var loaded = false
             try {
                 val page = repository.list(cursor, DiaryRules.PAGE_SIZE)
                 if (!inScope(user, couple)) return@launchJob
@@ -192,12 +201,32 @@ class DiaryController(
                     s.copy(entries = sorted(s.entries.filterNot { e -> page.entries.any { it.id == e.id } } + page.entries),
                         canLoadMore = page.nextCursor != null)
                 }
+                loaded = true
             } catch (e: OurverseException) {
                 if (inScope(user, couple)) report(e.error, markStale = true)
             } finally {
-                if (inScope(user, couple)) _state.update { it.copy(loadingMore = false) }
+                if (inScope(user, couple)) {
+                    _state.update { it.copy(loadingMore = false) }
+                    // Only after a successful page, so an offline filter does not spin on failures.
+                    if (loaded) fillFilter()
+                }
             }
         }
+    }
+
+    /**
+     * Shows only matching entries (D-013). Filtering runs on device over the cached timeline, so it works
+     * offline; older pages are fetched until a page of matches is visible or the timeline ends.
+     */
+    fun setFilter(filter: DiaryFilter) {
+        if (filter == _state.value.filter) return
+        _state.update { it.copy(filter = filter) }
+        fillFilter()
+    }
+
+    private fun fillFilter() {
+        val s = _state.value
+        if (s.filter.isActive && s.canLoadMore && s.visibleEntries.size < DiaryRules.PAGE_SIZE) loadMore()
     }
 
     /** Requests signed URLs for private photos that are missing or about to expire (URLs live 5 min). */
