@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Seeds a ready couple on the LOCAL stack only (after `supabase db reset`): owner signs up, creates the
 # space, partner joins via scripts/e2e-partner.sh, owner sets the start date. Password is read from the
-# git-ignored .env.e2e (E2E_PASSWORD) and never printed.
+# git-ignored scripts/.env.e2e (E2E_PASSWORD) and never printed.
 #
 #   scripts/e2e-local-couple.sh <owner_email> <owner_name> <partner_email> <partner_name> <started_on>
 set -euo pipefail
 cd "$(dirname "$0")/.."
 eval "$(supabase status -o env 2>/dev/null | grep -E '^(API_URL|PUBLISHABLE_KEY)=')"
 case "$API_URL" in http://127.0.0.1*|http://localhost*) ;; *) echo "local stack only" >&2; exit 1;; esac
-PASSWORD=$(sed -n 's/^E2E_PASSWORD=//p' .env.e2e)
+PASSWORD=$(sed -n 's/^E2E_PASSWORD=//p' scripts/.env.e2e)
 OWNER=${1:?owner email}; OWNER_NAME=${2:?}; PARTNER=${3:?partner email}; PARTNER_NAME=${4:?}; STARTED_ON=${5:?yyyy-mm-dd}
 
 json() { python3 -c "import json,sys; print(json.dumps(dict(zip(sys.argv[1::2], sys.argv[2::2]))))" "$@"; }
