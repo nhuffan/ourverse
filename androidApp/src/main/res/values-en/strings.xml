@@ -232,4 +232,12 @@
     <string name="filter_hearted">With hearts</string>
     <string name="filter_no_match">No memories match these filters</string>
     <string name="filter_clear">Clear filters</string>
+    <string name="reminder_section">Reminders</string>
+    <string name="reminder_daily">Daily reminder</string>
+    <string name="reminder_time">Time</string>
+    <string name="reminder_open_settings">Open settings to allow notifications</string>
+    <string name="reminder_blocked">Notifications for Ourverse are turned off in settings.</string>
+    <string name="reminder_footer">One notification a day to check in on today\'s question. It never shows names, diary entries or answers. Saved on this device only.</string>
+    <string name="reminder_channel">Daily reminders</string>
+    <string name="reminder_body">Stop by to answer today\'s question or save a memory.</string>
 </resources>

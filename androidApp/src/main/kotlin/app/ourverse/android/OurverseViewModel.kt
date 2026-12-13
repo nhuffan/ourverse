@@ -3,11 +3,14 @@ package app.ourverse.android
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import app.ourverse.android.reminder.DailyReminderScheduler
 import app.ourverse.android.widget.WidgetPrefs
 import app.ourverse.android.widget.WidgetSync
 import app.ourverse.shared.data.local.AndroidDraftPhotoStore
 import app.ourverse.shared.data.local.androidLocalDatabase
 import app.ourverse.shared.data.remote.SupabaseConfig
+import app.ourverse.shared.domain.reminder.DailyReminder
+import app.ourverse.shared.domain.reminder.ReminderSettings
 import app.ourverse.shared.platform.AndroidSecureStore
 import app.ourverse.shared.presentation.AppController
 import app.ourverse.shared.presentation.DiaryController
@@ -50,6 +53,10 @@ class OurverseViewModel(app: Application) : AndroidViewModel(app) {
     private val _hideWidgetNames = MutableStateFlow(widgetPrefs.hideNames)
     val hideWidgetNames: StateFlow<Boolean> = _hideWidgetNames.asStateFlow()
 
+    /** P1 daily reminder (D-014): device-local preference shown in the Us tab. */
+    private val _reminder = MutableStateFlow(DailyReminderScheduler.settings(app))
+    val reminder: StateFlow<ReminderSettings> = _reminder.asStateFlow()
+
     /** Pending deep-link route ("home") from a widget tap; the UI consumes it once. */
     private val _route = MutableStateFlow<String?>(null)
     val route: StateFlow<String?> = _route.asStateFlow()
@@ -60,6 +67,9 @@ class OurverseViewModel(app: Application) : AndroidViewModel(app) {
                 combine(c.state, _hideWidgetNames) { state, hide -> state to hide }
                     .collect { (state, hide) -> WidgetSync.apply(app, state, hide) }
             }
+            viewModelScope.launch {
+                c.state.collect { DailyReminderScheduler.onRootState(app, it.root) }
+            }
         }
     }
 
@@ -68,8 +78,14 @@ class OurverseViewModel(app: Application) : AndroidViewModel(app) {
         _hideWidgetNames.value = hide
     }
 
+    fun setReminder(settings: ReminderSettings) {
+        DailyReminderScheduler.save(getApplication(), settings)
+        _reminder.value = settings
+    }
+
     fun open(uri: String?) {
         if (uri == MainActivity.HOME_URI) _route.value = "home"
+        if (uri == DailyReminder.ROUTE) _route.value = "questions"
     }
 
     fun routeHandled() { _route.value = null }

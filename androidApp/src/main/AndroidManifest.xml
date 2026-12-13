@@ -2,6 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- P1 daily reminder (D-014): local notification, rescheduled after reboot. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
         android:allowBackup="false"
@@ -34,6 +37,20 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/love_counter_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".reminder.DailyReminderReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".reminder.DailyReminderRescheduleReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+            </intent-filter>
         </receiver>
     </application>
 </manifest>

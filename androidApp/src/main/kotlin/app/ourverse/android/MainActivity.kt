@@ -24,10 +24,14 @@ class MainActivity : ComponentActivity() {
         setContent {
             val route by viewModel.route.collectAsStateWithLifecycle()
             val hideNames by viewModel.hideWidgetNames.collectAsStateWithLifecycle()
+            val reminder by viewModel.reminder.collectAsStateWithLifecycle()
             OurverseTheme {
                 OurverseApp(
                     viewModel.controller,
-                    AppChrome(route, viewModel::routeHandled, hideNames, viewModel::setHideWidgetNames, diary, viewModel.questions),
+                    AppChrome(
+                        route, viewModel::routeHandled, hideNames, viewModel::setHideWidgetNames, diary, viewModel.questions,
+                        reminder, viewModel::setReminder,
+                    ),
                 )
             }
         }
@@ -43,7 +47,7 @@ class MainActivity : ComponentActivity() {
         super.onStop()
     }
 
-    /** Widget tap while the app is already running (singleTop). */
+    /** Widget or reminder tap while the app is already running (singleTop). */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         viewModel.open(intent.dataString)

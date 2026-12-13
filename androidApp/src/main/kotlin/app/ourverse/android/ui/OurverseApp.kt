@@ -71,6 +71,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ourverse.android.R
 import app.ourverse.shared.domain.diary.DiaryEntry
+import app.ourverse.shared.domain.reminder.ReminderSettings
 import app.ourverse.shared.domain.model.Couple
 import app.ourverse.shared.presentation.AppController
 import app.ourverse.shared.presentation.AppUiState
@@ -90,6 +91,9 @@ data class AppChrome(
     val diary: DiaryDeps? = null,
     /** Shared daily-question controller; null without Supabase config. */
     val questions: QuestionController? = null,
+    /** P1 daily reminder preference (device-local, D-014). */
+    val reminder: ReminderSettings = ReminderSettings(),
+    val setReminder: (ReminderSettings) -> Unit = {},
 )
 
 /** Routes on the shared root state (spec §3) — the same state machine iOS renders. */
@@ -137,10 +141,12 @@ private enum class Tab(@StringRes val label: Int, val icon: ImageVector) {
 private fun MainTabs(state: AppUiState, controller: AppController, chrome: AppChrome) {
     var selected by rememberSaveable { mutableIntStateOf(0) }
     LaunchedEffect(chrome.route) {
-        if (chrome.route == "home") {
-            selected = Tab.Home.ordinal
-            chrome.onRouteHandled()
+        when (chrome.route) {
+            "home" -> selected = Tab.Home.ordinal
+            "questions" -> selected = Tab.Questions.ordinal
+            else -> return@LaunchedEffect
         }
+        chrome.onRouteHandled()
     }
     val tab = Tab.entries[selected]
     // Diary screens pushed above the tab shell (entry detail, draft editor). Saved across rotation.
@@ -416,6 +422,7 @@ private fun UsScreen(state: AppUiState, controller: AppController, chrome: AppCh
             ) { Text(stringResource(R.string.language)) }
         }
         Footnote(R.string.language_footer)
+        ReminderSection(chrome, rowColors)
         SectionLabel(R.string.widget_section)
         Card(shape = RoundedCornerShape(24.dp)) {
             ListItem(
@@ -531,7 +538,7 @@ private fun EditStartDateDialog(currentIso: String, timeZone: String, onDismiss:
 }
 
 @Composable
-private fun Footnote(@StringRes text: Int) {
+internal fun Footnote(@StringRes text: Int) {
     Text(
         stringResource(text),
         style = MaterialTheme.typography.bodySmall,
@@ -653,7 +660,7 @@ private fun DeleteAccountDialog(partnerName: String, onDismiss: () -> Unit, onCo
 }
 
 @Composable
-private fun SectionLabel(@StringRes text: Int) {
+internal fun SectionLabel(@StringRes text: Int) {
     Text(
         stringResource(text),
         style = MaterialTheme.typography.titleSmall,

@@ -228,4 +228,12 @@
     <string name="filter_hearted">Có tim</string>
     <string name="filter_no_match">Không có kỷ niệm nào khớp bộ lọc</string>
     <string name="filter_clear">Bỏ lọc</string>
+    <string name="reminder_section">Nhắc nhở</string>
+    <string name="reminder_daily">Nhắc mỗi ngày</string>
+    <string name="reminder_time">Giờ nhắc</string>
+    <string name="reminder_open_settings">Mở cài đặt để bật thông báo</string>
+    <string name="reminder_blocked">Thông báo của Ourverse đang tắt trong cài đặt.</string>
+    <string name="reminder_footer">Một thông báo mỗi ngày nhắc bạn ghé câu hỏi hôm nay. Không hiện tên, nhật ký hay câu trả lời. Chỉ lưu trên máy này.</string>
+    <string name="reminder_channel">Nhắc nhở hằng ngày</string>
+    <string name="reminder_body">Ghé qua trả lời câu hỏi hôm nay hoặc lưu một kỷ niệm nhé.</string>
 </resources>
