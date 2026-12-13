@@ -5,7 +5,9 @@ import app.ourverse.shared.core.ErrorCode
 import app.ourverse.shared.core.OurverseException
 import app.ourverse.shared.data.local.DiaryCache
 import app.ourverse.shared.domain.diary.DiaryDraft
+import app.ourverse.shared.domain.diary.DiaryAuthorFilter
 import app.ourverse.shared.domain.diary.DiaryEntry
+import app.ourverse.shared.domain.diary.DiaryFilter
 import app.ourverse.shared.domain.diary.DiaryMedia
 import app.ourverse.shared.domain.diary.DiaryPage
 import app.ourverse.shared.domain.diary.DiaryRepository
@@ -529,5 +531,77 @@ class DiaryControllerTest {
         c.toggleHeart("p1"); advanceUntilIdle()
         assertNull(c.state.value.entry("p1"), "conflict triggers a refresh that drops the entry")
         assertNull(c.state.value.error, "nothing to fix for the user, so no banner")
+    }
+
+    // ---- filters (P1, D-013)
+
+    @Test
+    fun filtersNarrowTheTimelineByAuthorPhotosAndHearts() = runTest {
+        repo.entries += entry("mine", "2026-12-03", author = ME)
+        repo.entries += entry("photo", "2026-12-02").copy(
+            media = listOf(DiaryMedia("m", "$COUPLE/photo/m", 0, 10, 10, 100, "image/jpeg")),
+        )
+        repo.entries += entry("loved", "2026-12-01").copy(reactedBy = listOf(ME))
+        val c = bound()
+        fun visible() = c.state.value.visibleEntries.map { it.id }
+
+        c.setFilter(DiaryFilter(author = DiaryAuthorFilter.Mine))
+        assertEquals(listOf("mine"), visible())
+        c.setFilter(DiaryFilter(author = DiaryAuthorFilter.Partner))
+        assertEquals(listOf("photo", "loved"), visible())
+        c.setFilter(DiaryFilter(withPhotos = true))
+        assertEquals(listOf("photo"), visible())
+        c.setFilter(DiaryFilter(author = DiaryAuthorFilter.Mine, hearted = true))
+        assertEquals(emptyList(), visible(), "filters combine")
+        assertEquals(3, c.state.value.entries.size, "the full timeline stays intact (Home reads it)")
+
+        c.setFilter(DiaryFilter(hearted = true))
+        c.toggleHeart("loved"); advanceUntilIdle()
+        assertEquals(emptyList(), visible(), "an entry leaves the hearted filter once its heart is removed")
+
+        c.setFilter(DiaryFilter.None)
+        assertEquals(listOf("mine", "photo", "loved"), visible())
+        c.setFilter(DiaryFilter(author = DiaryAuthorFilter.Mine))
+        c.bind(PARTNER, COUPLE, TZ); advanceUntilIdle()
+        assertEquals(DiaryFilter.None, c.state.value.filter, "a new scope starts unfiltered")
+    }
+
+    @Test
+    fun sparseFilterPagesBackUntilAPageOfMatchesOrTheEnd() = runTest {
+        repeat(45) { repo.entries += entry("p$it", "2026-11-${(it % 28 + 1).toString().padStart(2, '0')}") }
+        repo.entries += entry("m1", "2026-01-02", author = ME)
+        repo.entries += entry("m2", "2026-01-01", author = ME)
+        val c = bound()
+        assertEquals(1, repo.calls.count { it.startsWith("list") })
+
+        c.setFilter(DiaryFilter(author = DiaryAuthorFilter.Mine)); advanceUntilIdle()
+        assertEquals(listOf("m1", "m2"), c.state.value.visibleEntries.map { it.id })
+        assertFalse(c.state.value.canLoadMore)
+        assertEquals(3, repo.calls.count { it.startsWith("list") }, "pages fetched until the timeline ended")
+
+        c.setFilter(DiaryFilter(author = DiaryAuthorFilter.Partner)); advanceUntilIdle()
+        assertEquals(3, repo.calls.count { it.startsWith("list") }, "nothing left to fetch")
+    }
+
+    @Test
+    fun filterStopsPagingWhenEnoughMatchesAreShown() = runTest {
+        repeat(45) { repo.entries += entry("p$it", "2026-11-${(it % 28 + 1).toString().padStart(2, '0')}") }
+        val c = bound()
+        c.setFilter(DiaryFilter(author = DiaryAuthorFilter.Partner)); advanceUntilIdle()
+        assertEquals(1, repo.calls.count { it.startsWith("list") }, "the first page already fills the screen")
+        assertTrue(c.state.value.canLoadMore)
+    }
+
+    @Test
+    fun filterWorksOfflineOnTheCacheWithoutRetryingInALoop() = runTest {
+        cache.replaceEntries(ME, COUPLE, listOf(entry("p", "2026-11-02"), entry("m", "2026-11-01", author = ME)), "m", 0)
+        repo.failures += "list" to AppError(ErrorCode.NETWORK)
+        repo.failures += "list" to AppError(ErrorCode.NETWORK)
+        val c = bound()
+        assertTrue(c.state.value.stale)
+        c.setFilter(DiaryFilter(author = DiaryAuthorFilter.Mine)); advanceUntilIdle()
+        assertEquals(listOf("m"), c.state.value.visibleEntries.map { it.id })
+        assertEquals(2, repo.calls.count { it.startsWith("list") }, "one refresh, one failed page, then it waits")
+        assertFalse(c.state.value.loadingMore)
     }
 }
