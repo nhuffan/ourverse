@@ -8,21 +8,26 @@ struct CounterWidgetView: View {
     @Environment(\.widgetFamily) private var family
 
     var body: some View {
-        Group {
-            if model.placeholder {
-                PlaceholderView()
-            } else if family == .systemMedium {
-                MediumCounter(model: model)
-            } else {
-                SmallCounter(model: model)
+        switch family {
+        case .accessoryCircular, .accessoryRectangular, .accessoryInline:
+            LockScreenCounterView(model: model)
+        default:
+            Group {
+                if model.placeholder {
+                    PlaceholderView()
+                } else if family == .systemMedium {
+                    MediumCounter(model: model)
+                } else {
+                    SmallCounter(model: model)
+                }
             }
-        }
-        .foregroundStyle(.white)
-        .widgetURL(WidgetShared.homeURL)
-        .containerBackground(for: .widget) {
-            LinearGradient(colors: [Color(red: 0x2B / 255, green: 0x23 / 255, blue: 0x70 / 255),
-                                    Color(red: 0x6D / 255, green: 0x2A / 255, blue: 0x66 / 255)],
-                           startPoint: .topLeading, endPoint: .bottomTrailing)
+            .foregroundStyle(.white)
+            .widgetURL(WidgetShared.homeURL)
+            .containerBackground(for: .widget) {
+                LinearGradient(colors: [Color(red: 0x2B / 255, green: 0x23 / 255, blue: 0x70 / 255),
+                                        Color(red: 0x6D / 255, green: 0x2A / 255, blue: 0x66 / 255)],
+                               startPoint: .topLeading, endPoint: .bottomTrailing)
+            }
         }
     }
 }
@@ -37,17 +42,11 @@ private struct SmallCounter: View {
             Text(DisplayDate.number(model.days))
                 .font(.system(size: 40, weight: .light)).minimumScaleFactor(0.5).lineLimit(1)
                 .widgetAccentable()
-            Text(celebration ?? "ngày bên nhau").font(.caption.weight(.semibold)).opacity(0.85).lineLimit(1)
+            Text(model.celebration ?? String(localized: "ngày bên nhau")).font(.caption.weight(.semibold)).opacity(0.85).lineLimit(1)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(model.days) ngày bên nhau")
-    }
-
-    private var celebration: String? {
-        if model.celebratingYears > 0 { return String(localized: "Tròn \(model.celebratingYears) năm 🎉") }
-        if model.celebratingDays > 0 { return String(localized: "Tròn \(model.celebratingDays) ngày 🎉") }
-        return nil
     }
 }
 
@@ -77,16 +76,5 @@ private struct MediumCounter: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityElement(children: .combine)
-    }
-}
-
-private struct PlaceholderView: View {
-    var body: some View {
-        VStack(spacing: 6) {
-            Image(systemName: "heart.fill").font(.title3)
-            Text("Ourverse").font(.footnote.weight(.semibold))
-            Text("Mở ứng dụng\nđể đồng bộ").font(.caption2).multilineTextAlignment(.center).opacity(0.8)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

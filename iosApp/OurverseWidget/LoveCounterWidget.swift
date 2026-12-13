@@ -9,6 +9,7 @@ struct LoveCounterWidget: Widget {
         }
         .configurationDisplayName("Bộ đếm ngày yêu")
         .description("Số ngày bên nhau và kỷ niệm sắp tới.")
-        .supportedFamilies([.systemSmall, .systemMedium])
+        // Lock-screen families never show names (LockScreenCounterView).
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular, .accessoryInline])
     }
 }

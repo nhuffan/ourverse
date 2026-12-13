@@ -4,6 +4,8 @@ import Foundation
 enum WidgetShared {
     static let appGroup = "group.com.ourverse.app"
     static let kind = "LoveCounterWidget"
+    static let momentKind = "NextMomentWidget"
+    static let allKinds = [kind, momentKind]
     static let homeURL = URL(string: "ourverse://home")!
 
     /// `group.com.ourverse.app/widget-snapshot.json` — the only data the widget can see (spec §9).

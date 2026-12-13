@@ -32,6 +32,6 @@ final class WidgetSync {
             // No content in logs: only that the write failed.
             NSLog("WidgetSync: snapshot write failed (%ld)", (error as NSError).code)
         }
-        WidgetCenter.shared.reloadTimelines(ofKind: WidgetShared.kind)
+        WidgetShared.allKinds.forEach { WidgetCenter.shared.reloadTimelines(ofKind: $0) }
     }
 }

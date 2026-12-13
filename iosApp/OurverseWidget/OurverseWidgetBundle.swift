@@ -4,6 +4,9 @@ import WidgetKit
 
 @main
 struct OurverseWidgetBundle: WidgetBundle {
-    var body: some Widget { LoveCounterWidget() }
+    var body: some Widget {
+        LoveCounterWidget()
+        NextMomentWidget()
+    }
 }
 

@@ -23,6 +23,28 @@
         }
       }
     },
+    "%lld ngày": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld day"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld days"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld ngày bên nhau": {
       "localizations": {
         "en": {
@@ -65,6 +87,16 @@
         }
       }
     },
+    "Chúc mừng hai bạn": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Congratulations, you two"
+          }
+        }
+      }
+    },
     "Chúc mừng kỷ niệm 🎉": {
       "localizations": {
         "en": {
@@ -95,12 +127,32 @@
         }
       }
     },
+    "Mốc tới": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next moment"
+          }
+        }
+      }
+    },
     "Mở ứng dụng\nđể đồng bộ": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Open the app\nto sync"
+          }
+        }
+      }
+    },
+    "Mở ứng dụng để đồng bộ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the app to sync"
           }
         }
       }
@@ -191,12 +243,42 @@
         }
       }
     },
+    "ngày bên nhau": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "days together"
+          }
+        }
+      }
+    },
+    "ngày nữa": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "to go"
+          }
+        }
+      }
+    },
     "ngày · từ %@": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "days · since %@"
+          }
+        }
+      }
+    },
+    "Đếm ngược tới mốc ngày hoặc kỷ niệm gần nhất.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Counts down to your next day milestone or anniversary."
           }
         }
       }
