@@ -42,7 +42,7 @@ private struct SmallCounter: View {
             Text(DisplayDate.number(model.days))
                 .font(.system(size: 40, weight: .light)).minimumScaleFactor(0.5).lineLimit(1)
                 .widgetAccentable()
-            Text(model.celebration ?? String(localized: "ngày bên nhau")).font(.caption.weight(.semibold)).opacity(0.85).lineLimit(1)
+            Text(model.celebration ?? String(widget: "ngày bên nhau")).font(.caption.weight(.semibold)).opacity(0.85).lineLimit(1)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
@@ -55,7 +55,7 @@ private struct MediumCounter: View {
     var body: some View {
         HStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 1) {
-                Text(model.names.isEmpty ? String(localized: "Bên nhau") : model.names).font(.caption.weight(.semibold)).opacity(0.8).lineLimit(1)
+                Text(model.names.isEmpty ? String(widget: "Bên nhau") : model.names).font(.caption.weight(.semibold)).opacity(0.8).lineLimit(1)
                 Text(DisplayDate.number(model.days))
                     .font(.system(size: 38, weight: .light)).minimumScaleFactor(0.5).lineLimit(1)
                     .widgetAccentable()

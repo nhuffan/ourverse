@@ -36,14 +36,14 @@ struct LockScreenCounterView: View {
                 .gaugeStyle(.accessoryCircular)
                 .widgetAccentable()
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(String(localized: "\(model.days) ngày bên nhau"))
+                .accessibilityLabel(String(widget: "\(model.days) ngày bên nhau"))
             }
         }
     }
 
     private var inline: some View {
         Label {
-            Text(model.placeholder ? "Ourverse" : String(localized: "\(model.days) ngày bên nhau"))
+            Text(model.placeholder ? "Ourverse" : String(widget: "\(model.days) ngày bên nhau"))
         } icon: {
             Image(systemName: "heart.fill")
         }

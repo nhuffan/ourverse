@@ -15,6 +15,22 @@ enum WidgetShared {
             .appendingPathComponent("widget-snapshot.json")
     }
 
+    private static let languageKey = "widget.language"
+
+    /// The app's UI language ("vi"/"en"), published for the widget extension: an extension resolves
+    /// strings against its own bundle and does not follow the app's per-app language on its own.
+    static var sharedLanguage: String? { UserDefaults(suiteName: appGroup)?.string(forKey: languageKey) }
+
+    /// App side: stores the current UI language. True when it changed, so widgets need a reload.
+    static func publishLanguage() -> Bool {
+        let language = Bundle.main.preferredLocalizations.first ?? "vi"
+        guard let defaults = UserDefaults(suiteName: appGroup), defaults.string(forKey: languageKey) != language else {
+            return false
+        }
+        defaults.set(language, forKey: languageKey)
+        return true
+    }
+
     static func readSnapshot() -> String? {
         guard let url = snapshotURL else { return nil }
         return try? String(contentsOf: url, encoding: .utf8)

@@ -25,7 +25,7 @@ struct NextMomentView: View {
 
     private var content: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Label(model.celebration == nil ? String(localized: "Mốc tới") : String(localized: "Hôm nay"),
+            Label(model.celebration == nil ? String(widget: "Mốc tới") : String(widget: "Hôm nay"),
                   systemImage: "sparkles")
                 .font(.caption2.weight(.semibold)).lineLimit(1).opacity(0.85)
             Spacer(minLength: 0)

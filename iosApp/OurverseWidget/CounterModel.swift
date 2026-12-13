@@ -57,13 +57,13 @@ struct CounterModel: Equatable, Sendable {
 
     /// "Tròn 2 năm 🎉" / "Tròn 100 ngày 🎉" on the day itself, else nil.
     var celebration: String? {
-        if celebratingYears > 0 { return String(localized: "Tròn \(celebratingYears) năm 🎉") }
-        if celebratingDays > 0 { return String(localized: "Tròn \(celebratingDays) ngày 🎉") }
+        if celebratingYears > 0 { return String(widget: "Tròn \(celebratingYears) năm 🎉") }
+        if celebratingDays > 0 { return String(widget: "Tròn \(celebratingDays) ngày 🎉") }
         return nil
     }
 
     /// "500 ngày" / "Tròn 2 năm": the next moment's name.
     var momentTitle: String {
-        moment.isAnniversary ? String(localized: "Tròn \(moment.value) năm") : String(localized: "\(moment.value) ngày")
+        moment.isAnniversary ? String(widget: "Tròn \(moment.value) năm") : String(widget: "\(moment.value) ngày")
     }
 }

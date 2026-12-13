@@ -10,7 +10,11 @@ final class WidgetSync {
     private let defaults: UserDefaults
     private static let hideNamesKey = "widget.hideNames"
 
-    init(defaults: UserDefaults = .standard) { self.defaults = defaults }
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        // iOS relaunches the app after a language change, so checking at start is enough.
+        if WidgetShared.publishLanguage() { WidgetCenter.shared.reloadAllTimelines() }
+    }
 
     var hideNames: Bool {
         get { defaults.bool(forKey: Self.hideNamesKey) }
