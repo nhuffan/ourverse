@@ -2,10 +2,12 @@ package app.ourverse.core.widget
 
 import app.ourverse.shared.domain.love.Celebration
 import app.ourverse.shared.domain.love.LoveCalendar
+import app.ourverse.shared.domain.love.Upcoming
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.Serializable
@@ -60,6 +62,16 @@ data class WidgetDisplay(
     val progressToNextAnniversary: Double,
     val celebratingDays: Int,
     val celebratingYears: Int,
+    /**
+     * The sooner of the next day milestone and the next anniversary (P1.4 "next moment" widget).
+     * An anniversary wins a tie. [nextMomentValue] is years for an anniversary, days otherwise.
+     */
+    val nextMomentIsAnniversary: Boolean = false,
+    val nextMomentValue: Int = 0,
+    val nextMomentIso: String = "",
+    val daysUntilNextMoment: Int = 0,
+    /** Fraction (0..1) of the way from the latest past moment (or the start date) to the next one. */
+    val progressToNextMoment: Double = 0.0,
 ) {
     companion object {
         val Placeholder = WidgetDisplay(true, "", 0, "", 0, "", 0, 0.0, 0, 0)
@@ -80,6 +92,15 @@ class WidgetPresenter {
         if (today < start) return WidgetDisplay.Placeholder
         val summary = LoveCalendar.summaryOn(start, today)
         val names = listOfNotNull(s.myName, s.partnerName).filter { it.isNotBlank() }
+        val anniversary = summary.nextAnniversary
+        val next = summary.nextDayMilestone?.takeIf { it.date < anniversary.date } ?: anniversary
+        // Latest moment on or before today: the previous anniversary (the start date before year one)
+        // or the latest day milestone already reached.
+        val previous = listOfNotNull(
+            LoveCalendar.anniversaryDate(start, anniversary.value - 1),
+            LoveCalendar.DAY_MILESTONES.lastOrNull { it <= summary.daysTogether }?.let { start.plus(DatePeriod(days = it)) },
+        ).max()
+        val span = previous.daysUntil(next.date).coerceAtLeast(1)
         return WidgetDisplay(
             placeholder = false,
             names = if (names.size == 2) names.joinToString(" & ") else "",
@@ -91,6 +112,11 @@ class WidgetPresenter {
             progressToNextAnniversary = summary.progressToNextAnniversary,
             celebratingDays = summary.celebrationsToday.filterIsInstance<Celebration.Days>().firstOrNull()?.days ?: 0,
             celebratingYears = summary.celebrationsToday.filterIsInstance<Celebration.Anniversary>().firstOrNull()?.years ?: 0,
+            nextMomentIsAnniversary = next.kind == Upcoming.Kind.ANNIVERSARY,
+            nextMomentValue = next.value,
+            nextMomentIso = next.date.toString(),
+            daysUntilNextMoment = next.daysUntil,
+            progressToNextMoment = previous.daysUntil(today).toDouble() / span,
         )
     }
 
