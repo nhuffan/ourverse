@@ -8,6 +8,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -82,8 +83,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ourverse.android.R
 import app.ourverse.android.diary.PhotoProcessor
 import app.ourverse.shared.core.ErrorCode
+import app.ourverse.shared.domain.diary.DiaryAuthorFilter
 import app.ourverse.shared.domain.diary.DiaryDraft
 import app.ourverse.shared.domain.diary.DiaryEntry
+import app.ourverse.shared.domain.diary.DiaryFilter
 import app.ourverse.shared.domain.diary.DiaryRules
 import app.ourverse.shared.domain.diary.DraftPhoto
 import app.ourverse.shared.domain.diary.DraftStatus
@@ -131,9 +134,16 @@ fun DiaryListScreen(deps: DiaryDeps, partnerName: String?, onOpenEntry: (String)
                         Box(Modifier.fillMaxWidth().padding(top = 80.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                     }
                     d.entries.isEmpty() -> item(key = "empty") { EmptyDiary(newDraft) }
-                    else -> items(d.entries, key = { it.id }) { entry ->
-                        EntryCard(entry, d, deps.controller, partnerName) { onOpenEntry(entry.id) }
-                        if (entry.id == d.entries.last().id) LaunchedEffect(entry.id) { deps.controller.loadMore() }
+                    else -> {
+                        item(key = "filters") { FilterBar(d.filter, partnerName, deps.controller::setFilter) }
+                        val visible = d.visibleEntries
+                        if (visible.isEmpty() && !d.loadingMore) item(key = "no-match") {
+                            NoMatches { deps.controller.setFilter(DiaryFilter()) }
+                        }
+                        items(visible, key = { it.id }) { entry ->
+                            EntryCard(entry, d, deps.controller, partnerName) { onOpenEntry(entry.id) }
+                            if (entry.id == visible.last().id) LaunchedEffect(entry.id) { deps.controller.loadMore() }
+                        }
                     }
                 }
                 if (d.loadingMore) item(key = "more") {
@@ -152,6 +162,49 @@ fun DiaryListScreen(deps: DiaryDeps, partnerName: String?, onOpenEntry: (String)
         FloatingActionButton(onClick = newDraft, modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp)) {
             Icon(OurverseIcons.Pencil, contentDescription = stringResource(R.string.diary_new))
         }
+    }
+}
+
+/** P1 filters (D-013): who wrote it, with photos, with a heart. Author chips are mutually exclusive. */
+@Composable
+private fun FilterBar(filter: DiaryFilter, partnerName: String?, onChange: (DiaryFilter) -> Unit) {
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Chip(filter.author == DiaryAuthorFilter.Mine, stringResource(R.string.filter_mine), "mine") {
+            onChange(filter.copy(author = if (filter.author == DiaryAuthorFilter.Mine) DiaryAuthorFilter.All else DiaryAuthorFilter.Mine))
+        }
+        Chip(
+            filter.author == DiaryAuthorFilter.Partner,
+            stringResource(R.string.filter_partner, partnerName ?: stringResource(R.string.partner_fallback)),
+            "partner",
+        ) {
+            onChange(filter.copy(author = if (filter.author == DiaryAuthorFilter.Partner) DiaryAuthorFilter.All else DiaryAuthorFilter.Partner))
+        }
+        Chip(filter.withPhotos, stringResource(R.string.filter_photos), "photos") { onChange(filter.copy(withPhotos = !filter.withPhotos)) }
+        Chip(filter.hearted, stringResource(R.string.filter_hearted), "hearted") { onChange(filter.copy(hearted = !filter.hearted)) }
+    }
+}
+
+@Composable
+private fun Chip(selected: Boolean, label: String, tag: String, onClick: () -> Unit) {
+    val haptics = LocalHapticFeedback.current
+    FilterChip(
+        selected = selected,
+        onClick = { haptics.performHapticFeedback(HapticFeedbackType.SegmentTick); onClick() },
+        label = { Text(label, maxLines = 1) },
+        shape = CircleShape,
+        modifier = Modifier.testTag("diary.filter.$tag"),
+    )
+}
+
+@Composable
+private fun NoMatches(onClear: () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().padding(top = 40.dp, start = 24.dp, end = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(stringResource(R.string.filter_no_match), style = MaterialTheme.typography.titleMedium)
+        TextButton(onClick = onClear, modifier = Modifier.testTag("diary.filter.clear")) { Text(stringResource(R.string.filter_clear)) }
     }
 }
 

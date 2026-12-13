@@ -226,4 +226,10 @@
     <string name="hearted">Hearted</string>
     <string name="partner_hearted">%1$s sent a heart</string>
     <string name="heart_received">Got a heart</string>
+    <string name="filter_mine">Mine</string>
+    <string name="filter_partner">%1$s\'s</string>
+    <string name="filter_photos">With photos</string>
+    <string name="filter_hearted">With hearts</string>
+    <string name="filter_no_match">No memories match these filters</string>
+    <string name="filter_clear">Clear filters</string>
 </resources>

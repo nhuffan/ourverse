@@ -222,4 +222,10 @@
     <string name="hearted">Đã thả tim</string>
     <string name="partner_hearted">%1$s đã thả tim</string>
     <string name="heart_received">Được thả tim</string>
+    <string name="filter_mine">Của bạn</string>
+    <string name="filter_partner">Của %1$s</string>
+    <string name="filter_photos">Có ảnh</string>
+    <string name="filter_hearted">Có tim</string>
+    <string name="filter_no_match">Không có kỷ niệm nào khớp bộ lọc</string>
+    <string name="filter_clear">Bỏ lọc</string>
 </resources>
