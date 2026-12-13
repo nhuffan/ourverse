@@ -285,7 +285,7 @@ private fun HomeContent(
                     gapSize = 10.dp,
                 )
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(formatDays(state.daysTogether), fontSize = 52.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
+                    Text(formatNumber(state.daysTogether), fontSize = 52.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
                     Text(days, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -303,7 +303,7 @@ private fun HomeContent(
         )
         if (state.nextDayMilestone > 0) {
             UpcomingCard(
-                title = stringResource(R.string.milestone_title, formatDays(state.nextDayMilestone)),
+                title = stringResource(R.string.milestone_title, formatNumber(state.nextDayMilestone)),
                 date = null,
                 daysLeft = state.daysUntilNextDayMilestone,
             )
@@ -344,7 +344,7 @@ private fun UpcomingCard(title: String, date: String?, daysLeft: Int) {
 @Composable
 private fun celebrationText(s: LoveCounterState): String? = when {
     s.celebratingYears > 0 -> pluralStringResource(R.plurals.celebrate_years, s.celebratingYears, s.celebratingYears)
-    s.celebratingDays > 0 -> stringResource(R.string.celebrate_days, formatDays(s.celebratingDays))
+    s.celebratingDays > 0 -> stringResource(R.string.celebrate_days, formatNumber(s.celebratingDays))
     s.daysTogether == 0 -> stringResource(R.string.first_day)
     else -> null
 }
@@ -674,17 +674,6 @@ private fun ComingSoon() {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Text(stringResource(R.string.coming_soon), color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
-}
-
-/** Grouped with the app language's separator: 1.234 (vi) / 1,234 (en). */
-private fun formatDays(n: Int): String = java.text.NumberFormat.getIntegerInstance(java.util.Locale.getDefault()).format(n)
-
-/** "2026-12-01" → "01/12/2026" (vi) or "Dec 1, 2026" (en). */
-internal fun shortDate(iso: String): String {
-    val date = runCatching { java.time.LocalDate.parse(iso) }.getOrNull() ?: return iso
-    val locale = java.util.Locale.getDefault()
-    val pattern = if (locale.language == "en") "MMM d, yyyy" else "dd/MM/yyyy"
-    return date.format(java.time.format.DateTimeFormatter.ofPattern(pattern, locale))
 }
 
 @Preview

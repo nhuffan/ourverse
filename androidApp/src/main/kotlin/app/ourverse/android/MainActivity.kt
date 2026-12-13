@@ -8,10 +8,13 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import app.ourverse.android.ui.AppChrome
 import app.ourverse.android.ui.DiaryDeps
 import app.ourverse.android.ui.OurverseApp
 import app.ourverse.android.ui.OurverseTheme
+import app.ourverse.android.widget.refreshWidgetsIfLanguageChanged
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private val viewModel: OurverseViewModel by viewModels()
@@ -40,6 +43,7 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         viewModel.setForeground(true)
+        lifecycleScope.launch { refreshWidgetsIfLanguageChanged(applicationContext) }
     }
 
     override fun onStop() {

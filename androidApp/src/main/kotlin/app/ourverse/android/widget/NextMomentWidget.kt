@@ -28,7 +28,8 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import app.ourverse.android.R
 import app.ourverse.core.widget.WidgetDisplay
-import app.ourverse.core.widget.WidgetPresenter
+import app.ourverse.android.ui.formatNumber
+import app.ourverse.android.ui.shortDate
 
 /**
  * "Next moment" countdown (P1.4): days until the sooner of the next day milestone and the next
@@ -38,8 +39,7 @@ class NextMomentWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Single
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val display = WidgetPresenter().displayAt(WidgetSnapshotStore(context).read(), System.currentTimeMillis())
-        provideContent { GlanceTheme { MomentContent(display) } }
+        provideContent { GlanceTheme { WidgetContent(context) { MomentContent(it) } } }
     }
 }
 
@@ -56,16 +56,17 @@ private fun MomentContent(d: WidgetDisplay) {
 @Composable
 private fun Moment(d: WidgetDisplay, modifier: GlanceModifier) {
     val context = LocalContext.current
+    val locale = widgetLocale()
     val ink = GlanceTheme.colors.onTertiaryContainer
     val celebration = when {
         d.celebratingYears > 0 -> context.resources.getQuantityString(R.plurals.celebrate_short_years, d.celebratingYears, d.celebratingYears)
-        d.celebratingDays > 0 -> context.getString(R.string.celebrate_short_days, formatNumber(d.celebratingDays))
+        d.celebratingDays > 0 -> context.getString(R.string.celebrate_short_days, formatNumber(d.celebratingDays, locale))
         else -> null
     }
     val title = if (d.nextMomentIsAnniversary) {
         context.getString(R.string.next_anniversary_title, d.nextMomentValue)
     } else {
-        context.getString(R.string.milestone_title, formatNumber(d.nextMomentValue))
+        context.getString(R.string.milestone_title, formatNumber(d.nextMomentValue, locale))
     }
     Column(
         modifier.background(GlanceTheme.colors.tertiaryContainer).padding(14.dp)
@@ -90,7 +91,7 @@ private fun Moment(d: WidgetDisplay, modifier: GlanceModifier) {
         } else {
             Text(title, maxLines = 1, style = TextStyle(color = ink, fontSize = 14.sp, fontWeight = FontWeight.Bold))
             Row(verticalAlignment = Alignment.Bottom) {
-                Text(formatNumber(d.daysUntilNextMoment), maxLines = 1, style = TextStyle(color = ink, fontSize = 34.sp, fontWeight = FontWeight.Bold))
+                Text(formatNumber(d.daysUntilNextMoment, locale), maxLines = 1, style = TextStyle(color = ink, fontSize = 34.sp, fontWeight = FontWeight.Bold))
                 Text(
                     context.getString(R.string.moment_to_go),
                     maxLines = 1,
@@ -105,7 +106,7 @@ private fun Moment(d: WidgetDisplay, modifier: GlanceModifier) {
                 backgroundColor = GlanceTheme.colors.surfaceVariant,
             )
             Spacer(GlanceModifier.height(4.dp))
-            Text(shortDate(d.nextMomentIso), maxLines = 1, style = TextStyle(color = ink, fontSize = 11.sp))
+            Text(shortDate(d.nextMomentIso, locale), maxLines = 1, style = TextStyle(color = ink, fontSize = 11.sp))
         }
     }
 }

@@ -4,6 +4,9 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.net.toUri
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -45,6 +48,10 @@ import app.ourverse.android.MainActivity
 import app.ourverse.android.R
 import app.ourverse.core.widget.WidgetDisplay
 import app.ourverse.core.widget.WidgetPresenter
+import app.ourverse.android.ui.formatNumber
+import app.ourverse.android.ui.shortDate
+import java.util.Locale
+import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
  * Glance love counter (WID-01/02). Reads the app-private snapshot and evaluates the shared Kotlin
@@ -54,8 +61,7 @@ class LoveCounterWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Responsive(setOf(SLIM, WIDE_SLIM, SMALL, MEDIUM))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val display = WidgetPresenter().displayAt(WidgetSnapshotStore(context).read(), System.currentTimeMillis())
-        provideContent { GlanceTheme { CounterContent(display) } }
+        provideContent { GlanceTheme { WidgetContent(context) { CounterContent(it) } } }
     }
 
     companion object {
@@ -69,6 +75,23 @@ class LoveCounterWidget : GlanceAppWidget() {
 
 class LoveCounterWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = LoveCounterWidget()
+}
+
+/**
+ * Bumped by [updateAllWidgets]. A Glance session stays alive for a while after it draws, and an update
+ * during that time only recomposes it, so the content must read the data (and strings) in composition.
+ */
+internal object WidgetRefresh {
+    val tick = MutableStateFlow(0L)
+}
+
+/** Reads the snapshot afresh on every refresh tick and draws [content] from it; shared by every widget. */
+@Composable
+internal fun WidgetContent(context: Context, content: @Composable (WidgetDisplay) -> Unit) {
+    val tick by WidgetRefresh.tick.collectAsState()
+    key(tick) {
+        content(WidgetPresenter().displayAt(WidgetSnapshotStore(context).read(), System.currentTimeMillis()))
+    }
 }
 
 /** Opens the Home tab; shared by every Ourverse widget. */
@@ -101,10 +124,11 @@ private fun CounterContent(d: WidgetDisplay) {
 @Composable
 private fun Slim(d: WidgetDisplay, modifier: GlanceModifier) {
     val context = LocalContext.current
+    val locale = widgetLocale()
     val ink = GlanceTheme.colors.onPrimaryContainer
     val trailing = when {
         d.celebratingYears > 0 -> context.resources.getQuantityString(R.plurals.celebrate_short_years, d.celebratingYears, d.celebratingYears)
-        d.celebratingDays > 0 -> context.getString(R.string.celebrate_short_days, formatNumber(d.celebratingDays))
+        d.celebratingDays > 0 -> context.getString(R.string.celebrate_short_days, formatNumber(d.celebratingDays, locale))
         else -> context.getString(R.string.next_anniversary_title, d.nextAnniversaryYears) + " · " +
             context.resources.getQuantityString(R.plurals.days_left, d.daysUntilNextAnniversary, d.daysUntilNextAnniversary)
     }
@@ -115,7 +139,7 @@ private fun Slim(d: WidgetDisplay, modifier: GlanceModifier) {
     ) {
         Heart(ink)
         Text(
-            formatNumber(d.daysTogether),
+            formatNumber(d.daysTogether, locale),
             maxLines = 1,
             style = TextStyle(color = ink, fontSize = 20.sp, fontWeight = FontWeight.Bold),
             modifier = GlanceModifier.padding(start = 6.dp),
@@ -158,10 +182,11 @@ private fun SlimPlaceholder(modifier: GlanceModifier) {
 @Composable
 private fun Small(d: WidgetDisplay, modifier: GlanceModifier) {
     val context = LocalContext.current
+    val locale = widgetLocale()
     val ink = GlanceTheme.colors.onPrimaryContainer
     val caption = when {
         d.celebratingYears > 0 -> context.resources.getQuantityString(R.plurals.celebrate_short_years, d.celebratingYears, d.celebratingYears)
-        d.celebratingDays > 0 -> context.getString(R.string.celebrate_short_days, formatNumber(d.celebratingDays))
+        d.celebratingDays > 0 -> context.getString(R.string.celebrate_short_days, formatNumber(d.celebratingDays, locale))
         else -> context.getString(R.string.days_together)
     }
     Column(
@@ -178,7 +203,7 @@ private fun Small(d: WidgetDisplay, modifier: GlanceModifier) {
             )
         }
         Spacer(GlanceModifier.defaultWeight())
-        Text(formatNumber(d.daysTogether), maxLines = 1, style = TextStyle(color = ink, fontSize = 40.sp, fontWeight = FontWeight.Bold))
+        Text(formatNumber(d.daysTogether, locale), maxLines = 1, style = TextStyle(color = ink, fontSize = 40.sp, fontWeight = FontWeight.Bold))
         Text(caption, maxLines = 1, style = TextStyle(color = ink, fontSize = 12.sp, fontWeight = FontWeight.Medium))
     }
 }
@@ -186,6 +211,7 @@ private fun Small(d: WidgetDisplay, modifier: GlanceModifier) {
 @Composable
 private fun Medium(d: WidgetDisplay, modifier: GlanceModifier) {
     val context = LocalContext.current
+    val locale = widgetLocale()
     val ink = GlanceTheme.colors.onSurface
     val sub = GlanceTheme.colors.onSurfaceVariant
     Row(modifier.background(GlanceTheme.colors.widgetBackground).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -194,7 +220,7 @@ private fun Medium(d: WidgetDisplay, modifier: GlanceModifier) {
             contentAlignment = Alignment.Center,
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(formatNumber(d.daysTogether), maxLines = 1, style = TextStyle(color = GlanceTheme.colors.onPrimary, fontSize = 28.sp, fontWeight = FontWeight.Bold))
+                Text(formatNumber(d.daysTogether, locale), maxLines = 1, style = TextStyle(color = GlanceTheme.colors.onPrimary, fontSize = 28.sp, fontWeight = FontWeight.Bold))
                 Text(context.getString(R.string.widget_days), style = TextStyle(color = GlanceTheme.colors.onPrimary, fontSize = 11.sp))
             }
         }
@@ -211,7 +237,7 @@ private fun Medium(d: WidgetDisplay, modifier: GlanceModifier) {
             )
             Text(
                 if (celebrating) context.getString(R.string.widget_congrats)
-                else context.resources.getQuantityString(R.plurals.widget_until, d.daysUntilNextAnniversary, shortDate(d.nextAnniversaryIso), d.daysUntilNextAnniversary),
+                else context.resources.getQuantityString(R.plurals.widget_until, d.daysUntilNextAnniversary, shortDate(d.nextAnniversaryIso, locale), d.daysUntilNextAnniversary),
                 maxLines = 1,
                 style = TextStyle(color = sub, fontSize = 12.sp),
             )
@@ -254,8 +280,9 @@ internal fun Heart(tint: ColorProvider) {
     )
 }
 
-/** 1248 → "1.248" (vi grouping, same as the app). */
-internal fun formatNumber(n: Int): String = n.toString().reversed().chunked(3).joinToString(".").reversed()
-
-/** "2026-12-01" → "01/12/2026". */
-internal fun shortDate(iso: String): String = iso.split("-").takeIf { it.size == 3 }?.reversed()?.joinToString("/") ?: iso
+/**
+ * The language the widget's strings resolve in (the per-app language when one is set), so dates and
+ * numbers match the text around them instead of following the device default.
+ */
+@Composable
+internal fun widgetLocale(): Locale = LocalContext.current.resources.configuration.locales[0]

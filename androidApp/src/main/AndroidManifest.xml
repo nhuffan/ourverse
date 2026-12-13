@@ -52,6 +52,15 @@
                 android:resource="@xml/next_moment_widget_info" />
         </receiver>
 
+        <!-- Redraws widgets in the new device language (per-app changes are handled on app start). -->
+        <receiver
+            android:name=".widget.WidgetLanguageReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
         <receiver
             android:name=".reminder.DailyReminderReceiver"
             android:exported="false" />

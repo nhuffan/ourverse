@@ -1,7 +1,10 @@
 package app.ourverse.android.widget
 
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
 import android.util.AtomicFile
+import androidx.core.content.edit
 import androidx.glance.appwidget.updateAll
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
@@ -11,7 +14,9 @@ import androidx.work.WorkerParameters
 import app.ourverse.core.widget.WidgetPresenter
 import app.ourverse.shared.presentation.AppUiState
 import app.ourverse.shared.presentation.WidgetBridge
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileNotFoundException
@@ -51,17 +56,53 @@ class WidgetPrefs(context: Context) {
     private val prefs = context.getSharedPreferences("ourverse.widget", Context.MODE_PRIVATE)
     var hideNames: Boolean
         get() = prefs.getBoolean(KEY_HIDE_NAMES, false)
-        set(value) = prefs.edit().putBoolean(KEY_HIDE_NAMES, value).apply()
+        set(value) = prefs.edit { putBoolean(KEY_HIDE_NAMES, value) }
+
+    /** Language tag the widgets were last drawn in. */
+    var drawnLanguage: String?
+        get() = prefs.getString(KEY_DRAWN_LANGUAGE, null)
+        set(value) = prefs.edit { putString(KEY_DRAWN_LANGUAGE, value) }
 
     private companion object {
         const val KEY_HIDE_NAMES = "hideNames"
+        const val KEY_DRAWN_LANGUAGE = "drawnLanguage"
     }
 }
 
-/** Redraws every Ourverse widget from the current snapshot. */
+/** Redraws every Ourverse widget from the current snapshot, and records the language they use. */
 suspend fun updateAllWidgets(context: Context) {
+    WidgetRefresh.tick.value++
     LoveCounterWidget().updateAll(context)
     NextMomentWidget().updateAll(context)
+    WidgetPrefs(context).drawnLanguage = context.widgetLanguage()
+}
+
+/**
+ * Redraws the widgets if the app or device language changed since they were drawn. Widgets otherwise
+ * keep their old language until the next snapshot change or midnight refresh.
+ */
+suspend fun refreshWidgetsIfLanguageChanged(context: Context) {
+    if (WidgetPrefs(context).drawnLanguage != context.widgetLanguage()) updateAllWidgets(context)
+}
+
+private fun Context.widgetLanguage(): String = resources.configuration.locales[0].toLanguageTag()
+
+/**
+ * Device language change while the app is not open. A per-app language change has no usable
+ * broadcast (it needs a system permission); the app redraws on its next start instead.
+ */
+class WidgetLanguageReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != Intent.ACTION_LOCALE_CHANGED) return
+        val pending = goAsync()
+        CoroutineScope(Dispatchers.Default).launch {
+            try {
+                updateAllWidgets(context.applicationContext)
+            } finally {
+                pending.finish()
+            }
+        }
+    }
 }
 
 /** Applies the shared [WidgetBridge] decision: persist, redraw widgets, (re)schedule the midnight refresh. */
