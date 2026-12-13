@@ -235,6 +235,16 @@
         }
       }
     },
+    "Bỏ lọc": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear filters"
+          }
+        }
+      }
+    },
     "Bỏ ảnh": {
       "localizations": {
         "en": {
@@ -425,6 +435,26 @@
         }
       }
     },
+    "Có tim": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With hearts"
+          }
+        }
+      }
+    },
+    "Có ảnh": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With photos"
+          }
+        }
+      }
+    },
     "Cùng %@": {
       "localizations": {
         "en": {
@@ -451,6 +481,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Either of you can change this later in “Us”."
+          }
+        }
+      }
+    },
+    "Của %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@'s"
+          }
+        }
+      }
+    },
+    "Của bạn": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mine"
           }
         }
       }
@@ -673,6 +723,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "No connection. Check your network and try again."
+          }
+        }
+      }
+    },
+    "Không có kỷ niệm nào khớp bộ lọc": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No memories match these filters"
           }
         }
       }

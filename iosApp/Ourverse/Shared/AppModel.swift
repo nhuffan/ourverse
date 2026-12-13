@@ -99,6 +99,7 @@ final class AppModel {
     func refreshDiary() { diaryController?.refresh() }
     func loadMoreDiary() { diaryController?.loadMore() }
     func toggleHeart(_ id: String) { diaryController?.toggleHeart(entryId: id) }
+    func setDiaryFilter(_ filter: DiaryFilter) { diaryController?.setFilter(filter: filter) }
     func requestMedia(_ paths: [String]) { diaryController?.requestMedia(paths: paths) }
     func newDraft() -> String? { syncDiary(diaryController?.doNewDraft()) }
     func editEntry(_ id: String) -> String? { syncDiary(diaryController?.editEntry(entryId: id)) }
