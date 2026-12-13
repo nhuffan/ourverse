@@ -115,40 +115,6 @@ private struct PairHeader: View {
     }
 }
 
-/// Home summary (spec §3): latest shared diary entry, or a nudge to write the first one.
-private struct LatestMemoryCard: View {
-    let entry: DiaryEntry?
-    let onOpen: () -> Void
-    var body: some View {
-        Button(action: onOpen) {
-            HStack(spacing: 12) {
-                Image(systemName: "book.closed.fill").font(.title3).foregroundStyle(Theme.accent).frame(width: 36)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(entry == nil ? "Nhật ký chung" : "Kỷ niệm gần nhất").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                    if let entry {
-                        Text(Self.headline(entry)).font(.subheadline.weight(.semibold)).lineLimit(2)
-                        Text(DisplayDate.short(entry.memoryDateIso)).font(.caption).foregroundStyle(.secondary)
-                    } else {
-                        Text("Viết kỷ niệm đầu tiên của hai bạn").font(.subheadline.weight(.semibold))
-                    }
-                }
-                Spacer()
-                Image(systemName: "chevron.right").foregroundStyle(.tertiary)
-            }
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(.regularMaterial, in: .rect(cornerRadius: 22))
-        }
-        .buttonStyle(.plain)
-    }
-
-    static func headline(_ e: DiaryEntry) -> String {
-        if let t = e.title, !t.isEmpty { return t }
-        if !e.content.isEmpty { return e.content }
-        return String(localized: "\(e.media.count) ảnh")
-    }
-}
-
 private struct CelebrationBanner: View {
     let text: String
     var body: some View {
@@ -159,82 +125,5 @@ private struct CelebrationBanner: View {
             .frame(maxWidth: .infinity)
             .background(Theme.accent.opacity(0.16), in: .rect(cornerRadius: 18))
             .foregroundStyle(Theme.accent)
-    }
-}
-
-private struct OrbitCounter: View {
-    let days: Int
-    let progress: Double
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var sway = false
-
-    var body: some View {
-        ZStack {
-            Circle().stroke(.primary.opacity(0.12), lineWidth: 3)
-            Circle()
-                .trim(from: 0, to: progress)
-                .stroke(LinearGradient(colors: [Theme.partnerA, Theme.partnerB],
-                                       startPoint: .leading, endPoint: .trailing),
-                        style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-            ZStack {
-                Ellipse().stroke(.primary.opacity(0.16), lineWidth: 1)
-                    .frame(width: 210, height: 64)
-                Star(color: Theme.partnerB).offset(x: -100)
-                Star(color: Theme.partnerA).offset(x: 100)
-            }
-            .rotationEffect(.degrees(-30 + (sway ? 7 : -7)))
-            VStack(spacing: 2) {
-                Text(DisplayDate.number(days))
-                    .font(.system(size: 58, weight: .ultraLight))
-                    .contentTransition(.numericText())
-                Text("ngày bên nhau").font(.footnote).foregroundStyle(.secondary)
-            }
-        }
-        .padding(8)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(days) ngày bên nhau")
-        .onAppear {
-            guard !reduceMotion else { return }
-            withAnimation(.easeInOut(duration: 9).repeatForever(autoreverses: true)) { sway = true }
-        }
-    }
-}
-
-private struct Star: View {
-    let color: Color
-    var body: some View {
-        Circle()
-            .fill(RadialGradient(colors: [.white, color, color.opacity(0)],
-                                 center: .center, startRadius: 0, endRadius: 16))
-            .frame(width: 32, height: 32)
-    }
-}
-
-private struct UpcomingCard: View {
-    let icon: String
-    let title: String
-    let date: String?
-    let daysLeft: Int
-
-    var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: icon)
-                .frame(width: 42, height: 42)
-                .background(Theme.accent.opacity(0.16), in: .rect(cornerRadius: 14))
-                .foregroundStyle(Theme.accent)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.headline)
-                if let date { Text(DisplayDate.short(date)).font(.caption).foregroundStyle(.secondary) }
-            }
-            Spacer()
-            VStack(alignment: .trailing, spacing: 0) {
-                Text(DisplayDate.number(daysLeft)).font(.title2.bold()).foregroundStyle(Theme.accent)
-                Text("ngày nữa").font(.caption2).foregroundStyle(.secondary)
-            }
-        }
-        .padding(14)
-        .background(.background.opacity(0.35), in: .rect(cornerRadius: 22))
-        .accessibilityElement(children: .combine)
     }
 }
