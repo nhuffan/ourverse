@@ -88,4 +88,45 @@ class WidgetPresenterTest {
         assertNull(WidgetSnapshotCodec.decode("null"))
         assertEquals("c1", WidgetSnapshotCodec.decode(withExtra)?.coupleId)
     }
+
+    @Test
+    fun nextMomentIsTheSoonerOfDayMilestoneAndAnniversary() {
+        // Day 9: the 30-day milestone comes long before the first anniversary.
+        val early = presenter.displayAt(snapshot(), at("2026-12-10T05:00:00Z"))
+        assertFalse(early.nextMomentIsAnniversary)
+        assertEquals(30, early.nextMomentValue)
+        assertEquals("2026-12-31", early.nextMomentIso)
+        assertEquals(21, early.daysUntilNextMoment)
+        assertEquals(9.0 / 30, early.progressToNextMoment, 1e-9)
+
+        // Day 100 is today: progress restarts from it towards 200 days.
+        val hundred = presenter.displayAt(snapshot(startedOn = "2026-09-01"), at("2026-12-10T05:00:00Z"))
+        assertEquals(200, hundred.nextMomentValue)
+        assertEquals(100, hundred.daysUntilNextMoment)
+        assertEquals(0.0, hundred.progressToNextMoment, 1e-9)
+    }
+
+    @Test
+    fun anniversaryWinsATieAndTakesOverAfterTheLastDayMilestone() {
+        // Day 200 of a 2026-12-01 start → next is 365 days on 2027-12-01, the same date as year one.
+        val tie = presenter.displayAt(snapshot(), at("2027-06-20T05:00:00Z"))
+        assertTrue(tie.nextMomentIsAnniversary)
+        assertEquals(1, tie.nextMomentValue)
+        assertEquals("2027-12-01", tie.nextMomentIso)
+
+        // Past 1000 days only anniversaries remain; progress runs from the 1000-day mark (2029-08-27).
+        val late = presenter.displayAt(snapshot(), at("2029-09-06T05:00:00Z"))
+        assertTrue(late.nextMomentIsAnniversary)
+        assertEquals(3, late.nextMomentValue)
+        assertEquals("2029-12-01", late.nextMomentIso)
+        assertEquals(86, late.daysUntilNextMoment)
+        assertEquals(10.0 / 96, late.progressToNextMoment, 1e-9)
+    }
+
+    @Test
+    fun placeholderHasNoNextMoment() {
+        val p = presenter.displayAt(null, 0)
+        assertEquals(0, p.nextMomentValue)
+        assertEquals("", p.nextMomentIso)
+    }
 }
