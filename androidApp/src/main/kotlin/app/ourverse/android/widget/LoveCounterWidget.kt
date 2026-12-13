@@ -51,7 +51,7 @@ import app.ourverse.core.widget.WidgetPresenter
  * calculator "now" — so it keeps counting offline. Static (no animation), dynamic color via GlanceTheme.
  */
 class LoveCounterWidget : GlanceAppWidget() {
-    override val sizeMode = SizeMode.Responsive(setOf(SMALL, MEDIUM))
+    override val sizeMode = SizeMode.Responsive(setOf(SLIM, WIDE_SLIM, SMALL, MEDIUM))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val display = WidgetPresenter().displayAt(WidgetSnapshotStore(context).read(), System.currentTimeMillis())
@@ -59,6 +59,9 @@ class LoveCounterWidget : GlanceAppWidget() {
     }
 
     companion object {
+        /** One row (P1.4). Responsive mode reports the bucket, not the real size, so wide gets its own. */
+        val SLIM = DpSize(180.dp, 48.dp)
+        val WIDE_SLIM = DpSize(320.dp, 48.dp)
         val SMALL = DpSize(110.dp, 110.dp)
         val MEDIUM = DpSize(250.dp, 110.dp)
     }
@@ -68,8 +71,9 @@ class LoveCounterWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = LoveCounterWidget()
 }
 
+/** Opens the Home tab; shared by every Ourverse widget. */
 @Composable
-private fun CounterContent(d: WidgetDisplay) {
+internal fun openHomeModifier(): GlanceModifier {
     val context = LocalContext.current
     val open = actionStartActivity(
         Intent(context, MainActivity::class.java)
@@ -77,11 +81,77 @@ private fun CounterContent(d: WidgetDisplay) {
             .setData(MainActivity.HOME_URI.toUri())
             .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),
     )
-    val base = GlanceModifier.fillMaxSize().cornerRadius(24.dp).clickable(open)
+    return GlanceModifier.fillMaxSize().cornerRadius(24.dp).clickable(open)
+}
+
+@Composable
+private fun CounterContent(d: WidgetDisplay) {
+    val base = openHomeModifier()
+    val size = LocalSize.current
     when {
+        d.placeholder && size.height < LoveCounterWidget.SMALL.height -> SlimPlaceholder(base)
         d.placeholder -> Placeholder(base)
-        LocalSize.current.width >= LoveCounterWidget.MEDIUM.width -> Medium(d, base)
+        size.height < LoveCounterWidget.SMALL.height -> Slim(d, base)
+        size.width >= LoveCounterWidget.MEDIUM.width -> Medium(d, base)
         else -> Small(d, base)
+    }
+}
+
+/** One-row style: heart, day count, and the next anniversary when there is room. */
+@Composable
+private fun Slim(d: WidgetDisplay, modifier: GlanceModifier) {
+    val context = LocalContext.current
+    val ink = GlanceTheme.colors.onPrimaryContainer
+    val trailing = when {
+        d.celebratingYears > 0 -> context.resources.getQuantityString(R.plurals.celebrate_short_years, d.celebratingYears, d.celebratingYears)
+        d.celebratingDays > 0 -> context.getString(R.string.celebrate_short_days, formatNumber(d.celebratingDays))
+        else -> context.getString(R.string.next_anniversary_title, d.nextAnniversaryYears) + " · " +
+            context.resources.getQuantityString(R.plurals.days_left, d.daysUntilNextAnniversary, d.daysUntilNextAnniversary)
+    }
+    Row(
+        modifier.background(GlanceTheme.colors.primaryContainer).padding(horizontal = 14.dp)
+            .semantics { contentDescription = "${d.daysTogether} ${context.getString(R.string.days_together)}" },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Heart(ink)
+        Text(
+            formatNumber(d.daysTogether),
+            maxLines = 1,
+            style = TextStyle(color = ink, fontSize = 20.sp, fontWeight = FontWeight.Bold),
+            modifier = GlanceModifier.padding(start = 6.dp),
+        )
+        Text(
+            context.getString(R.string.days_together),
+            maxLines = 1,
+            style = TextStyle(color = ink, fontSize = 12.sp, fontWeight = FontWeight.Medium),
+            modifier = GlanceModifier.padding(start = 4.dp),
+        )
+        if (LocalSize.current.width >= LoveCounterWidget.WIDE_SLIM.width) {
+            Text(
+                trailing,
+                maxLines = 1,
+                style = TextStyle(color = ink, fontSize = 12.sp, textAlign = androidx.glance.text.TextAlign.End),
+                modifier = GlanceModifier.defaultWeight().padding(start = 8.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun SlimPlaceholder(modifier: GlanceModifier) {
+    val context = LocalContext.current
+    val sub = GlanceTheme.colors.onSurfaceVariant
+    Row(
+        modifier.background(GlanceTheme.colors.widgetBackground).padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Heart(sub)
+        Text(
+            context.getString(R.string.app_name),
+            maxLines = 1,
+            style = TextStyle(color = sub, fontSize = 12.sp, fontWeight = FontWeight.Medium),
+            modifier = GlanceModifier.padding(start = 6.dp),
+        )
     }
 }
 
@@ -157,7 +227,7 @@ private fun Medium(d: WidgetDisplay, modifier: GlanceModifier) {
 }
 
 @Composable
-private fun Placeholder(modifier: GlanceModifier) {
+internal fun Placeholder(modifier: GlanceModifier) {
     val context = LocalContext.current
     val sub = GlanceTheme.colors.onSurfaceVariant
     Column(
@@ -175,7 +245,7 @@ private fun Placeholder(modifier: GlanceModifier) {
 }
 
 @Composable
-private fun Heart(tint: ColorProvider) {
+internal fun Heart(tint: ColorProvider) {
     Image(
         provider = ImageProvider(R.drawable.ic_widget_heart),
         contentDescription = null,

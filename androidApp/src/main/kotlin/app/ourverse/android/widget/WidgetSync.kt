@@ -58,6 +58,12 @@ class WidgetPrefs(context: Context) {
     }
 }
 
+/** Redraws every Ourverse widget from the current snapshot. */
+suspend fun updateAllWidgets(context: Context) {
+    LoveCounterWidget().updateAll(context)
+    NextMomentWidget().updateAll(context)
+}
+
 /** Applies the shared [WidgetBridge] decision: persist, redraw widgets, (re)schedule the midnight refresh. */
 object WidgetSync {
     private val bridge = WidgetBridge()
@@ -69,7 +75,7 @@ object WidgetSync {
             bridge.update(state, hideNames, store.read()).also { if (it.changed) store.write(it.json) }
         }
         if (!write.changed) return
-        LoveCounterWidget().updateAll(context)
+        updateAllWidgets(context)
         scheduleMidnight(context, write.json)
     }
 
@@ -91,7 +97,7 @@ object WidgetSync {
 
 class MidnightRefreshWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        LoveCounterWidget().updateAll(applicationContext)
+        updateAllWidgets(applicationContext)
         WidgetSync.scheduleMidnight(applicationContext, WidgetSnapshotStore(applicationContext).read())
         return Result.success()
     }

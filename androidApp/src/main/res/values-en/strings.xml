@@ -240,4 +240,9 @@
     <string name="reminder_footer">One notification a day to check in on today\'s question. It never shows names, diary entries or answers. Saved on this device only.</string>
     <string name="reminder_channel">Daily reminders</string>
     <string name="reminder_body">Stop by to answer today\'s question or save a memory.</string>
+    <!-- P1.4: next-moment widget -->
+    <string name="moment_widget_name">Next moment</string>
+    <string name="moment_widget_description">Counts down to your next day milestone or anniversary.</string>
+    <string name="moment_to_go">to go</string>
+    <string name="moment_congrats">Congratulations, you two</string>
 </resources>

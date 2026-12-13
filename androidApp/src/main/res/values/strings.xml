@@ -236,4 +236,9 @@
     <string name="reminder_footer">Một thông báo mỗi ngày nhắc bạn ghé câu hỏi hôm nay. Không hiện tên, nhật ký hay câu trả lời. Chỉ lưu trên máy này.</string>
     <string name="reminder_channel">Nhắc nhở hằng ngày</string>
     <string name="reminder_body">Ghé qua trả lời câu hỏi hôm nay hoặc lưu một kỷ niệm nhé.</string>
+    <!-- P1.4: next-moment widget -->
+    <string name="moment_widget_name">Mốc tới</string>
+    <string name="moment_widget_description">Đếm ngược tới mốc ngày hoặc kỷ niệm gần nhất.</string>
+    <string name="moment_to_go">ngày nữa</string>
+    <string name="moment_congrats">Chúc mừng hai bạn</string>
 </resources>
