@@ -22,6 +22,7 @@ struct RootView: View {
         .onChange(of: scenePhase, initial: true) { _, phase in
             // Spec §8: bootstrap on foreground; realtime signals and the refresh timer run only while active.
             model.setForeground(phase == .active)
+            if phase == .active { model.refreshReminderPermission() }
             if phase == .active, model.state.root != .loading, model.state.root != .signedout { model.refresh() }
         }
     }

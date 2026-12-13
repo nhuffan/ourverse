@@ -555,12 +555,32 @@
         }
       }
     },
+    "Ghé qua trả lời câu hỏi hôm nay hoặc lưu một kỷ niệm nhé.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop by to answer today's question or save a memory."
+          }
+        }
+      }
+    },
     "Ghép đôi": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Pair up"
+          }
+        }
+      }
+    },
+    "Giờ nhắc": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time"
           }
         }
       }
@@ -1107,12 +1127,32 @@
         }
       }
     },
+    "Một thông báo mỗi ngày nhắc bạn ghé câu hỏi hôm nay. Không hiện tên, nhật ký hay câu trả lời. Chỉ lưu trên máy này.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One notification a day to check in on today's question. It never shows names, diary entries or answers. Saved on this device only."
+          }
+        }
+      }
+    },
     "Mời người ấy": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Invite your partner"
+          }
+        }
+      }
+    },
+    "Mở Cài đặt để bật thông báo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Settings to allow notifications"
           }
         }
       }
@@ -1317,6 +1357,26 @@
         }
       }
     },
+    "Nhắc mỗi ngày": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daily reminder"
+          }
+        }
+      }
+    },
+    "Nhắc nhở": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reminders"
+          }
+        }
+      }
+    },
     "Những ngày trước": {
       "localizations": {
         "en": {
@@ -1433,6 +1493,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Add photos"
+          }
+        }
+      }
+    },
+    "Thông báo của Ourverse đang tắt trong Cài đặt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications for Ourverse are turned off in Settings."
           }
         }
       }

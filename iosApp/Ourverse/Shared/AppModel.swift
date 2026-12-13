@@ -17,6 +17,11 @@ final class AppModel {
         didSet { widgetSync.hideNames = hideWidgetNames; widgetSync.apply(state) }
     }
     @ObservationIgnored private let widgetSync = WidgetSync()
+    /// P1 daily reminder (D-014): device-local preference mirrored here for the settings UI.
+    private(set) var reminder: ReminderSettings
+    /// The user turned reminders on but iOS notifications are off for Ourverse.
+    private(set) var reminderBlocked = false
+    @ObservationIgnored private let reminders = ReminderScheduler()
     private(set) var configurationMissing = false
     private let controller: AppController?
     @ObservationIgnored private(set) var diaryController: DiaryController?
@@ -29,6 +34,7 @@ final class AppModel {
 
     init(bundle: Bundle = .main) {
         hideWidgetNames = widgetSync.hideNames
+        reminder = reminders.settings
         var url = (bundle.object(forInfoDictionaryKey: "SupabaseURL") as? String) ?? ""
         var key = (bundle.object(forInfoDictionaryKey: "SupabasePublishableKey") as? String) ?? ""
         var secureStore: SecureStore = KeychainStore()
@@ -63,6 +69,7 @@ final class AppModel {
             MainActor.assumeIsolated {
                 self?.state = newState
                 self?.widgetSync.apply(newState)
+                self?.reminders.apply(root: newState.root)
             }
         }
         diaryWatcher = diaryController?.watch { [weak self] newState in
@@ -70,6 +77,7 @@ final class AppModel {
                 self?.diary = newState
             }
         }
+        reminders.onOpen = { [weak self] url in self?.open(url) }
         questionWatcher = questionController?.watch { [weak self] newState in
             MainActor.assumeIsolated {
                 self?.questions = newState
@@ -92,6 +100,39 @@ final class AppModel {
         guard url.scheme == "ourverse" else { return }
         if url.host == "home" { selectedTab = .home }
         if url.host == "questions" { selectedTab = .questions }
+    }
+
+    // Daily reminder (P1, D-014)
+    func setReminderEnabled(_ on: Bool) {
+        Task {
+            if on {
+                let allowed = await reminders.requestPermission()
+                reminderBlocked = !allowed
+                guard allowed else { return }
+            } else {
+                reminderBlocked = false
+            }
+            saveReminder(ReminderSettings(enabled: on, hour: reminder.hour, minute: reminder.minute))
+        }
+    }
+
+    func setReminderTime(hour: Int, minute: Int) {
+        saveReminder(ReminderSettings(enabled: reminder.enabled, hour: Int32(hour), minute: Int32(minute)))
+    }
+
+    /// Re-checks permission when Settings may have changed it (app returns to the foreground).
+    func refreshReminderPermission() {
+        guard reminder.enabled else { reminderBlocked = false; return }
+        Task {
+            let denied = await reminders.permissionDenied()
+            reminderBlocked = denied
+        }
+    }
+
+    private func saveReminder(_ settings: ReminderSettings) {
+        reminders.settings = settings
+        reminder = settings
+        reminders.apply(root: state.root)
     }
 
     // Diary (DIA-01/02/03) — forwarded to the shared DiaryController.
