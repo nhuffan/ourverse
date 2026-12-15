@@ -52,3 +52,15 @@ jobs:
       - run: supabase test db
       - name: Concurrent join (PAIR-01, exactly one winner)
         run: bash supabase/tests/concurrency/join_race.sh
+      - name: Photo cleanup job (end to end)
+        run: |
+          # Throwaway secret for this run only; the file is git-ignored and never printed.
+          umask 077
+          printf 'MEDIA_CLEANUP_SECRET=%s\n' "$(openssl rand -hex 32)" > supabase/functions/.env
+          supabase functions serve --env-file supabase/functions/.env > /tmp/functions.log 2>&1 &
+          for i in $(seq 1 60); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:55421/functions/v1/media-cleanup || true)
+            [ "$code" = 401 ] && break
+            sleep 2
+          done
+          bash scripts/e2e-media-cleanup.sh
