@@ -1,6 +1,6 @@
 # Ourverse Privacy Policy
 
-_Last updated: December 13, 2026_
+_Last updated: December 15, 2026_
 
 Ourverse is a private space for two people. This policy explains what the app stores, who can see it and how to delete it.
 
@@ -30,10 +30,12 @@ On your device, the app keeps a cache of your shared space and unsent drafts so 
 ## Deleting your data
 In the app, open **Us → Delete account**. This immediately:
 - archives your shared space, so neither of you can view it;
-- permanently deletes your account and the diary entries, photos and answers you wrote;
+- permanently deletes your account and the diary entries, photos and answers you wrote (photo files are erased from storage by an automatic cleanup that runs every hour);
 - signs you out.
 
 Your partner's own entries and answers are not deleted, but no one can see them. Copies of photos that were already downloaded to another device may remain on that device.
+
+Photos you remove from an entry, and uploads that were never published, are erased the same way within a few hours.
 
 ## Children
 Ourverse is not directed at children under 13.
