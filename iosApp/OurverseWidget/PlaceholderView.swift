@@ -6,7 +6,8 @@ struct PlaceholderView: View {
         VStack(spacing: 6) {
             Image(systemName: "heart.fill").font(.title3)
             Text("Ourverse").font(.footnote.weight(.semibold))
-            Text("Mở ứng dụng\nđể đồng bộ").font(.caption2).multilineTextAlignment(.center).opacity(0.8)
+            // One line: a wrapped caption here was laid out as two lines but drawn as one, truncated.
+            Text("Mở ứng dụng để đồng bộ").font(.caption2).lineLimit(1).minimumScaleFactor(0.8).opacity(0.8)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }

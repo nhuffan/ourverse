@@ -137,16 +137,6 @@
         }
       }
     },
-    "Mở ứng dụng\nđể đồng bộ": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open the app\nto sync"
-          }
-        }
-      }
-    },
     "Mở ứng dụng để đồng bộ": {
       "localizations": {
         "en": {
