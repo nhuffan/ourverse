@@ -43,3 +43,13 @@ supabase test db                       # pgTAP: RLS, RPC contracts, concurrency
 ./gradlew :shared:allTests             # shared logic on JVM + iOS simulator
 cd iosApp && xcodebuild test -scheme Ourverse -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
 ```
+
+## Photo cleanup job
+Deleted photos and abandoned uploads are queued in the database and removed from Storage by the
+`media-cleanup` Edge Function, which runs hourly. Local check (needs `MEDIA_CLEANUP_SECRET` in the
+git-ignored `supabase/functions/.env`, e.g. from `openssl rand -hex 32`):
+```bash
+supabase functions serve --env-file supabase/functions/.env
+scripts/e2e-media-cleanup.sh
+```
+To schedule it on a hosted project, see `supabase/ops/media_cleanup_schedule.sql`.

@@ -423,3 +423,7 @@ max_frequency = "1m0s"
 [remotes.ourverse-dev.auth.mfa.totp]
 enroll_enabled = true
 verify_enabled = true
+
+# Scheduled photo cleanup: authenticated by its own MEDIA_CLEANUP_SECRET, not a user JWT.
+[functions.media-cleanup]
+verify_jwt = false
