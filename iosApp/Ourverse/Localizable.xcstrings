@@ -1087,12 +1087,12 @@
         }
       }
     },
-    "Mặc định theo ngôn ngữ của máy; tiếng Việt nếu máy dùng ngôn ngữ khác. Có thể đổi riêng cho Ourverse trong Cài đặt.": {
+    "Mặc định theo ngôn ngữ của máy; tiếng Việt nếu máy dùng ngôn ngữ khác. Để đổi riêng cho Ourverse: Cài đặt → Ứng dụng → Ourverse → Ngôn ngữ.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Follows your device language, or Vietnamese if your device uses another language. You can change it for Ourverse alone in Settings."
+            "value": "Follows your device language, or Vietnamese if your device uses another language. To change it for Ourverse alone: Settings → Apps → Ourverse → Language."
           }
         }
       }

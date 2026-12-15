@@ -50,7 +50,8 @@ struct UsView: View {
                     Text("Múi giờ chung quyết định khi nào sang ngày mới cho bộ đếm và câu hỏi. Đổi múi giờ có hiệu lực từ ngày hôm sau; các câu hỏi đã có giữ nguyên ngày.")
                 }
                 Section {
-                    // iOS keeps the per-app language in the Settings app (Ourverse → Language).
+                    // iOS keeps the per-app language in Settings → Apps → Ourverse → Language. iOS 26 Settings can
+                    // receive app-settings: and still stay on its root page, so the footer spells out the path.
                     Button {
                         if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                     } label: {
@@ -58,7 +59,7 @@ struct UsView: View {
                     }
                     .tint(.primary)
                 } footer: {
-                    Text("Mặc định theo ngôn ngữ của máy; tiếng Việt nếu máy dùng ngôn ngữ khác. Có thể đổi riêng cho Ourverse trong Cài đặt.")
+                    Text("Mặc định theo ngôn ngữ của máy; tiếng Việt nếu máy dùng ngôn ngữ khác. Để đổi riêng cho Ourverse: Cài đặt → Ứng dụng → Ourverse → Ngôn ngữ.")
                 }
                 ReminderSection()
                 Section {
