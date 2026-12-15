@@ -13,7 +13,7 @@
 --          delete from vault.secrets where name in ('media_cleanup_url', 'media_cleanup_secret');
 
 create extension if not exists pg_cron;
-create extension if not exists pg_net;
+create extension if not exists pg_net with schema extensions;
 
 select vault.create_secret(:'url', 'media_cleanup_url', 'Base URL for the media-cleanup job');
 select vault.create_secret(:'secret', 'media_cleanup_secret', 'Bearer secret for the media-cleanup job');
