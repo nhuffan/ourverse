@@ -179,6 +179,7 @@
     <string name="err_empty_entry">Write a few lines or add at least one photo.</string>
     <string name="err_too_many_media">At most 9 photos per memory.</string>
     <string name="err_media_invalid">This photo isn’t valid. Please pick another.</string>
+    <string name="err_avatar_invalid">This photo can’t be used. Please choose another one.</string>
     <string name="err_photo_missing">A draft photo is missing. Remove it and pick it again.</string>
     <string name="err_deleted">This memory was deleted.</string>
     <!-- Daily questions (Q-01/02/03) -->
@@ -205,6 +206,15 @@
 
     <!-- Stage 6: settings, account deletion -->
     <string name="profile_section">Profile</string>
+    <string name="avatar_title">Profile photo</string>
+    <string name="avatar_none">None</string>
+    <string name="avatar_set">Set</string>
+    <string name="avatar_footer">A profile photo is optional. Only you and your partner can see it.</string>
+    <string name="avatar_choose">Choose photo</string>
+    <string name="avatar_remove">Remove photo</string>
+    <string name="avatar_use">Use photo</string>
+    <string name="avatar_crop_hint">Drag and pinch to fit the photo in the circle</string>
+    <string name="avatar_unreadable">This photo can’t be read. Please choose another one.</string>
     <string name="edit_name_title">Change display name</string>
     <string name="language">Language</string>
     <string name="language_value">English</string>

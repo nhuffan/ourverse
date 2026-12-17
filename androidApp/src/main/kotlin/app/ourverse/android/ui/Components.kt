@@ -178,6 +178,7 @@ fun errorMessage(error: AppError): Int = when (error.code) {
         "TOO_MANY_MEDIA" -> R.string.err_too_many_media
         "MEDIA_SIZE", "MEDIA_TYPE", "MEDIA_DIMENSIONS" -> R.string.err_media_invalid
         "PHOTO_FILE_MISSING" -> R.string.err_photo_missing
+        "AVATAR_TYPE", "AVATAR_INVALID", "AVATAR_MISSING", "AVATAR_EXPIRED" -> R.string.err_avatar_invalid
         "ANSWER_LENGTH" -> R.string.err_answer_length
         else -> R.string.err_unknown
     }

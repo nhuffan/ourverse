@@ -24,24 +24,7 @@ object PhotoProcessor {
     private val QUALITIES = intArrayOf(82, 72, 62, 52, 42)
 
     fun process(resolver: ContentResolver, uri: Uri, directory: File): LocalPhoto {
-        // Bounds first, then decode at the smallest power-of-two sample that still covers MAX_EDGE.
-        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        // decodeStream returns null in bounds mode; only the stream itself may be missing.
-        val stream = resolver.openInputStream(uri) ?: throw Failure("unreadable")
-        stream.use { BitmapFactory.decodeStream(it, null, bounds) }
-        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) throw Failure("unreadable")
-
-        var sample = 1
-        while (max(bounds.outWidth, bounds.outHeight) / (sample * 2) >= DiaryRules.MAX_EDGE) sample *= 2
-        val decoded = resolver.openInputStream(uri)?.use {
-            BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample })
-        } ?: throw Failure("unreadable")
-
-        val orientation = resolver.openInputStream(uri)?.use {
-            runCatching { ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL) }.getOrNull()
-        } ?: ExifInterface.ORIENTATION_NORMAL
-
-        val image = orient(scaleDown(decoded), orientation)
+        val image = decodeUpright(resolver, uri, DiaryRules.MAX_EDGE)
         var jpeg: ByteArray? = null
         for (quality in QUALITIES) {
             jpeg = java.io.ByteArrayOutputStream().use { out ->
@@ -62,10 +45,35 @@ object PhotoProcessor {
         return result
     }
 
-    private fun scaleDown(bitmap: Bitmap): Bitmap {
+    /**
+     * Decodes [uri] with its longest edge ≤ [maxEdge] and the EXIF orientation baked into the pixels.
+     * Also used for the avatar crop (D-017).
+     */
+    fun decodeUpright(resolver: ContentResolver, uri: Uri, maxEdge: Int): Bitmap {
+        // Bounds first, then decode at the smallest power-of-two sample that still covers maxEdge.
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        // decodeStream returns null in bounds mode; only the stream itself may be missing.
+        val stream = resolver.openInputStream(uri) ?: throw Failure("unreadable")
+        stream.use { BitmapFactory.decodeStream(it, null, bounds) }
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) throw Failure("unreadable")
+
+        var sample = 1
+        while (max(bounds.outWidth, bounds.outHeight) / (sample * 2) >= maxEdge) sample *= 2
+        val decoded = resolver.openInputStream(uri)?.use {
+            BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample })
+        } ?: throw Failure("unreadable")
+
+        val orientation = resolver.openInputStream(uri)?.use {
+            runCatching { ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL) }.getOrNull()
+        } ?: ExifInterface.ORIENTATION_NORMAL
+
+        return orient(scaleDown(decoded, maxEdge), orientation)
+    }
+
+    private fun scaleDown(bitmap: Bitmap, maxEdge: Int): Bitmap {
         val edge = max(bitmap.width, bitmap.height)
-        if (edge <= DiaryRules.MAX_EDGE) return bitmap
-        val f = DiaryRules.MAX_EDGE.toFloat() / edge
+        if (edge <= maxEdge) return bitmap
+        val f = maxEdge.toFloat() / edge
         val scaled = Bitmap.createScaledBitmap(bitmap, (bitmap.width * f).roundToInt().coerceAtLeast(1), (bitmap.height * f).roundToInt().coerceAtLeast(1), true)
         if (scaled !== bitmap) bitmap.recycle()
         return scaled

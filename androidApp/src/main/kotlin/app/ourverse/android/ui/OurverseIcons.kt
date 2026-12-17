@@ -31,6 +31,7 @@ object OurverseIcons {
     val Chevron = icon("Chevron", "M9 5l7 7-7 7")
     val Close = icon("Close", "M6.5 6.5l11 11M17.5 6.5l-11 11")
     val Check = icon("Check", "M5 12.5l4.5 4.5L19 7.5")
+    val Camera = icon("Camera", "M4 8h3.5L9 5.5h6L16.5 8H20v11H4zM12 16.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6z")
 
     private fun icon(name: String, path: String, filled: Boolean = false): ImageVector =
         ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).addPath(

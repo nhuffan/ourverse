@@ -79,6 +79,19 @@ import app.ourverse.shared.presentation.LoveCounterFacade
 import app.ourverse.shared.presentation.LoveCounterState
 import app.ourverse.shared.presentation.QuestionController
 import app.ourverse.shared.presentation.RootState
+import android.graphics.Bitmap
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.zIndex
+import app.ourverse.android.diary.PhotoProcessor
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Activity-level inputs that are not part of the shared state machine. */
 data class AppChrome(
@@ -191,7 +204,10 @@ private fun MainTabs(state: AppUiState, controller: AppController, chrome: AppCh
             when (tab) {
                 Tab.Home -> state.couple?.let { couple ->
                     val latest = diary?.let { it.controller.state.collectAsStateWithLifecycle().value.entries.firstOrNull() }
-                    HomeScreen(state, couple, latest, showDiary = diary != null, onOpenDiary = { selected = Tab.Diary.ordinal }) {
+                    HomeScreen(
+                        state, couple, latest, showDiary = diary != null,
+                        onOpenDiary = { selected = Tab.Diary.ordinal }, onLoadAvatars = controller::loadAvatars,
+                    ) {
                         questions?.let { TodayQuestionCard(it, partnerName) { selected = Tab.Questions.ordinal } }
                     }
                 }
@@ -214,6 +230,7 @@ private fun HomeScreen(
     latest: DiaryEntry?,
     showDiary: Boolean,
     onOpenDiary: () -> Unit,
+    onLoadAvatars: () -> Unit,
     extra: @Composable () -> Unit,
 ) {
     val start = couple.startedOnIso ?: return
@@ -223,11 +240,25 @@ private fun HomeScreen(
     var resumes by remember { mutableIntStateOf(0) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { resumes++ }
     val summary = remember(couple.version, start, zone, resumes) { LoveCounterFacade().summary(start, zone) }
-    HomeContent(summary, state.profile?.displayName.orEmpty(), state.partner?.displayName.orEmpty(), state.stale) {
+    HomeContent(
+        summary,
+        state.profile?.displayName.orEmpty(),
+        state.partner?.displayName.orEmpty(),
+        state.stale,
+        avatars = AvatarPair(state.profile?.avatarPath, state.partner?.avatarPath, state.avatarUrls, onLoadAvatars),
+    ) {
         extra()
         if (showDiary) LatestMemoryCard(latest, onOpenDiary)
     }
 }
+
+/** Avatar paths + signed URLs for the header circles (initials when missing). */
+private data class AvatarPair(
+    val mine: String? = null,
+    val partner: String? = null,
+    val urls: Map<String, String> = emptyMap(),
+    val load: () -> Unit = {},
+)
 
 @Composable
 private fun HomeContent(
@@ -235,6 +266,7 @@ private fun HomeContent(
     me: String,
     partner: String,
     stale: Boolean = false,
+    avatars: AvatarPair = AvatarPair(),
     extra: @Composable () -> Unit = {},
 ) {
     val days = stringResource(R.string.days_together)
@@ -243,8 +275,11 @@ private fun HomeContent(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Avatar(me.take(1).uppercase(), listOf(Color(0xFF5AC8FA), Color(0xFF3A6DF0)), 32)
-            Avatar(partner.take(1).uppercase(), listOf(Color(0xFFFFB37B), Color(0xFFFF5E8A)), 32, Modifier.offset(x = (-8).dp))
+            ProfileAvatar(me, avatars.mine, avatars.urls, listOf(Color(0xFF5AC8FA), Color(0xFF3A6DF0)), 32, onNeedUrl = avatars.load)
+            ProfileAvatar(
+                partner, avatars.partner, avatars.urls, listOf(Color(0xFFFFB37B), Color(0xFFFF5E8A)), 32,
+                Modifier.offset(x = (-8).dp), onNeedUrl = avatars.load,
+            )
             Column(Modifier.padding(start = 4.dp)) {
                 Text("$me & $partner", style = MaterialTheme.typography.titleSmall)
                 Text(
@@ -365,7 +400,21 @@ private fun UsScreen(state: AppUiState, controller: AppController, chrome: AppCh
     var editingDate by remember { mutableStateOf(false) }
     var editingName by remember { mutableStateOf(false) }
     var editingZone by remember { mutableStateOf(false) }
+    var avatarOptions by remember { mutableStateOf(false) }
+    var cropping by remember { mutableStateOf<Bitmap?>(null) }
+    var unreadable by remember { mutableStateOf(false) }
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) scope.launch {
+            val bitmap = withContext(Dispatchers.Default) {
+                runCatching { PhotoProcessor.decodeUpright(context.contentResolver, uri, 2048) }.getOrNull()
+            }
+            if (bitmap != null) cropping = bitmap else unreadable = true
+        }
+    }
+    val pickPhoto = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+    val editAvatar = { if (state.profile?.avatarPath == null) pickPhoto() else avatarOptions = true }
     val partnerName = state.partner?.displayName ?: stringResource(R.string.partner_fallback)
     val rowColors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
     Column(
@@ -374,12 +423,34 @@ private fun UsScreen(state: AppUiState, controller: AppController, chrome: AppCh
     ) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             Row {
-                Avatar(state.profile?.displayName?.take(1)?.uppercase().orEmpty(), listOf(Color(0xFF5AC8FA), Color(0xFF3A6DF0)), 56)
-                Avatar(
-                    state.partner?.displayName?.take(1)?.uppercase().orEmpty(),
-                    listOf(Color(0xFFFFB37B), Color(0xFFFF5E8A)),
-                    56,
-                    Modifier.offset(x = (-10).dp),
+                val avatarLabel = stringResource(R.string.avatar_title)
+                Box(
+                    Modifier
+                        .zIndex(1f)
+                        .clickable(enabled = !state.busy && state.profile != null, onClickLabel = avatarLabel) { editAvatar() }
+                        .semantics { contentDescription = avatarLabel },
+                ) {
+                    ProfileAvatar(
+                        state.profile?.displayName, state.profile?.avatarPath, state.avatarUrls,
+                        listOf(Color(0xFF5AC8FA), Color(0xFF3A6DF0)), 56, onNeedUrl = controller::loadAvatars,
+                    )
+                    Box(
+                        Modifier.align(Alignment.BottomEnd).size(22.dp)
+                            .background(MaterialTheme.colorScheme.primary, CircleShape)
+                            .border(2.dp, MaterialTheme.colorScheme.surface, CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (state.busy) {
+                            CircularProgressIndicator(Modifier.size(12.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
+                        } else {
+                            Icon(OurverseIcons.Camera, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(12.dp))
+                        }
+                    }
+                }
+                ProfileAvatar(
+                    state.partner?.displayName, state.partner?.avatarPath, state.avatarUrls,
+                    listOf(Color(0xFFFFB37B), Color(0xFFFF5E8A)), 56,
+                    Modifier.offset(x = (-10).dp), onNeedUrl = controller::loadAvatars,
                 )
             }
             Text(
@@ -396,7 +467,16 @@ private fun UsScreen(state: AppUiState, controller: AppController, chrome: AppCh
                 colors = rowColors,
                 modifier = Modifier.clickable(enabled = state.profile != null) { editingName = true },
             ) { Text(stringResource(R.string.display_name)) }
+            HorizontalDivider()
+            ListItem(
+                trailingContent = {
+                    Text(stringResource(if (state.profile?.avatarPath == null) R.string.avatar_none else R.string.avatar_set))
+                },
+                colors = rowColors,
+                modifier = Modifier.clickable(enabled = !state.busy && state.profile != null) { editAvatar() },
+            ) { Text(stringResource(R.string.avatar_title)) }
         }
+        Footnote(R.string.avatar_footer)
         SectionLabel(R.string.relationship)
         Card(shape = RoundedCornerShape(24.dp)) {
             // LOVE-01: either active member can change it (optimistic version check on the server).
@@ -456,6 +536,34 @@ private fun UsScreen(state: AppUiState, controller: AppController, chrome: AppCh
         }
         Footnote(R.string.disconnect_footer)
         state.error?.let { ErrorBanner(it, controller::dismissError) }
+    }
+    if (avatarOptions) {
+        AlertDialog(
+            onDismissRequest = { avatarOptions = false },
+            title = { Text(stringResource(R.string.avatar_title)) },
+            confirmButton = {
+                TextButton(onClick = { avatarOptions = false; pickPhoto() }) { Text(stringResource(R.string.avatar_choose)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { avatarOptions = false; controller.removeAvatar() }) {
+                    Text(stringResource(R.string.avatar_remove), color = MaterialTheme.colorScheme.error)
+                }
+            },
+        )
+    }
+    cropping?.let { bitmap ->
+        AvatarCropDialog(
+            source = bitmap,
+            onDismiss = { cropping = null },
+            onDone = { jpeg -> cropping = null; controller.setAvatar(jpeg) },
+        )
+    }
+    if (unreadable) {
+        AlertDialog(
+            onDismissRequest = { unreadable = false },
+            text = { Text(stringResource(R.string.avatar_unreadable)) },
+            confirmButton = { TextButton(onClick = { unreadable = false }) { Text(stringResource(android.R.string.ok)) } },
+        )
     }
     val couple = state.couple
     if (editingDate && couple?.startedOnIso != null && couple.timeZone != null) {

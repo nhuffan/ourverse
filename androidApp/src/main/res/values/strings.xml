@@ -175,6 +175,7 @@
     <string name="err_empty_entry">Hãy viết vài dòng hoặc thêm ít nhất một ảnh.</string>
     <string name="err_too_many_media">Tối đa 9 ảnh cho một kỷ niệm.</string>
     <string name="err_media_invalid">Ảnh không hợp lệ. Hãy chọn ảnh khác.</string>
+    <string name="err_avatar_invalid">Không dùng được ảnh này. Hãy chọn ảnh khác.</string>
     <string name="err_photo_missing">Không tìm thấy ảnh trong bản nháp. Hãy bỏ ảnh đó và chọn lại.</string>
     <string name="err_deleted">Kỷ niệm này đã bị xoá.</string>
     <!-- Daily questions (Q-01/02/03) -->
@@ -201,6 +202,15 @@
 
     <!-- Stage 6: settings, account deletion -->
     <string name="profile_section">Hồ sơ</string>
+    <string name="avatar_title">Ảnh đại diện</string>
+    <string name="avatar_none">Chưa có</string>
+    <string name="avatar_set">Đã đặt</string>
+    <string name="avatar_footer">Ảnh đại diện là tuỳ chọn. Chỉ bạn và người ấy xem được.</string>
+    <string name="avatar_choose">Chọn ảnh</string>
+    <string name="avatar_remove">Xoá ảnh</string>
+    <string name="avatar_use">Dùng ảnh</string>
+    <string name="avatar_crop_hint">Kéo và chụm để căn ảnh trong vòng tròn</string>
+    <string name="avatar_unreadable">Không đọc được ảnh này. Hãy chọn ảnh khác.</string>
     <string name="edit_name_title">Đổi tên hiển thị</string>
     <string name="language">Ngôn ngữ</string>
     <string name="language_value">Tiếng Việt</string>
