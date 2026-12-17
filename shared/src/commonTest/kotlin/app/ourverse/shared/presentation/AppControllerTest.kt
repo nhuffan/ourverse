@@ -94,6 +94,41 @@ private class FakeRepo : AccountRepository {
         bootstrap = bootstrap.copy(state = SetupState.Unpaired, couple = null, partner = null)
     }
 
+    // ---- avatar
+    var slots = 0
+    private val slotByOperation = mutableMapOf<String, String>()
+    val uploads = mutableMapOf<String, ByteArray>()
+    val urlRequests = mutableListOf<List<String>>()
+    var failSetWith: AppError? = null
+
+    override suspend fun prepareAvatar(operationId: String): String {
+        operationIds += "prepare" to operationId
+        maybeFail()
+        // Same operation → same slot, like the server receipt.
+        return slotByOperation.getOrPut(operationId) { "avatars/me/slot-${++slots}.jpg" }
+    }
+
+    override suspend fun uploadAvatar(path: String, jpeg: ByteArray) { maybeFail(); uploads.getOrPut(path) { jpeg } }
+
+    override suspend fun setAvatar(path: String, operationId: String): Profile {
+        operationIds += "set" to operationId
+        failSetWith?.let { failSetWith = null; throw OurverseException(it) }
+        val p = bootstrap.profile!!.copy(avatarPath = path)
+        bootstrap = bootstrap.copy(profile = p)
+        return p
+    }
+
+    override suspend fun removeAvatar(operationId: String): Profile {
+        val p = bootstrap.profile!!.copy(avatarPath = null)
+        bootstrap = bootstrap.copy(profile = p)
+        return p
+    }
+
+    override suspend fun avatarUrls(paths: List<String>): Map<String, String> {
+        urlRequests += paths
+        return paths.associateWith { "https://signed/$it?n=${urlRequests.size}" }
+    }
+
     var deleted = 0
     var bootstrapCalls = 0
     override suspend fun deleteAccount() {
@@ -104,6 +139,8 @@ private class FakeRepo : AccountRepository {
 }
 
 private class FixedClock(private val i: Instant) : Clock { override fun now() = i }
+
+private class MovableClock(var now: Instant) : Clock { override fun now() = now }
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AppControllerTest {
@@ -325,5 +362,107 @@ class AppControllerTest {
         c.refresh() // e.g. a realtime signal while the first refresh is still running
         advanceUntilIdle()
         assertEquals(before + 2, repo.bootstrapCalls)
+    }
+
+    // ---- private avatar (AUTH-02)
+
+    private fun readyRepo(partnerAvatar: String? = null) = FakeRepo().apply {
+        bootstrap = Bootstrap(
+            SetupState.Ready, Profile("me", "Minh", null, "vi"),
+            Couple("c1", CoupleStatus.active, "2026-12-01", "Asia/Ho_Chi_Minh", 3), PartnerProfile("p", "Lan", partnerAvatar), null,
+        )
+        authStatus.value = AuthStatus.SignedIn
+    }
+
+    private fun TestScope.avatarController(repo: FakeRepo, clock: Clock) = AppController(
+        repository = repo,
+        scope = TestScope(StandardTestDispatcher(testScheduler)),
+        clock = clock,
+    )
+
+    @Test
+    fun setAvatarUploadsIntoSlotAndShowsSignedUrl() = runTest {
+        val repo = readyRepo()
+        val c = controller(repo)
+        advanceUntilIdle()
+        val jpeg = ByteArray(2000) { it.toByte() }
+
+        c.setAvatar(jpeg); advanceUntilIdle()
+
+        val path = c.state.value.profile?.avatarPath
+        assertEquals("avatars/me/slot-1.jpg", path)
+        assertTrue(repo.uploads[path]!!.contentEquals(jpeg))
+        assertEquals("https://signed/$path?n=1", c.state.value.avatarUrls[path])
+        assertNull(c.state.value.error)
+    }
+
+    @Test
+    fun avatarRetryReusesOperationsButAnotherPhotoDoesNot() = runTest {
+        val repo = readyRepo()
+        val c = controller(repo)
+        advanceUntilIdle()
+        val photo = ByteArray(500) { 1 }
+
+        repo.failSetWith = AppError(ErrorCode.NETWORK)
+        c.setAvatar(photo); advanceUntilIdle()
+        assertEquals(ErrorCode.NETWORK, c.state.value.error?.code)
+        c.setAvatar(photo); advanceUntilIdle()
+        val prepares = repo.operationIds.filter { it.first == "prepare" }.map { it.second }
+        val sets = repo.operationIds.filter { it.first == "set" }.map { it.second }
+        assertEquals(1, prepares.distinct().size, "same photo → same prepare operation")
+        assertEquals(1, sets.distinct().size, "same photo → same set operation")
+        assertEquals("avatars/me/slot-1.jpg", c.state.value.profile?.avatarPath)
+
+        // A definitive failure forgets both operations, and a different photo starts fresh.
+        repo.failSetWith = AppError(ErrorCode.INVALID_INPUT, "AVATAR_EXPIRED")
+        c.setAvatar(photo); advanceUntilIdle()
+        c.setAvatar(ByteArray(500) { 2 }); advanceUntilIdle()
+        assertEquals(3, repo.operationIds.filter { it.first == "prepare" }.map { it.second }.distinct().size)
+        assertEquals(3, repo.operationIds.filter { it.first == "set" }.map { it.second }.distinct().size)
+    }
+
+    @Test
+    fun oversizedOrEmptyAvatarIsRejectedLocally() = runTest {
+        val repo = readyRepo()
+        val c = controller(repo)
+        advanceUntilIdle()
+        c.setAvatar(ByteArray(AppController.MAX_AVATAR_BYTES + 1)); advanceUntilIdle()
+        assertEquals("AVATAR_TYPE", c.state.value.error?.detail)
+        c.setAvatar(ByteArray(0)); advanceUntilIdle()
+        assertTrue(repo.operationIds.none { it.first == "prepare" })
+    }
+
+    @Test
+    fun removeAvatarDropsPathAndUrl() = runTest {
+        val repo = readyRepo()
+        val c = controller(repo)
+        advanceUntilIdle()
+        c.setAvatar(ByteArray(10) { 3 }); advanceUntilIdle()
+        assertEquals(1, c.state.value.avatarUrls.size)
+
+        c.removeAvatar(); advanceUntilIdle()
+        assertNull(c.state.value.profile?.avatarPath)
+        assertTrue(c.state.value.avatarUrls.isEmpty())
+    }
+
+    @Test
+    fun avatarUrlsAreRenewedBeforeTheyRunOutAndClearedOnSignOut() = runTest {
+        val repo = readyRepo(partnerAvatar = "avatars/p/a.jpg")
+        val clock = MovableClock(Instant.parse("2026-12-09T05:00:00Z"))
+        val c = avatarController(repo, clock)
+        advanceUntilIdle()
+        assertEquals(listOf(listOf("avatars/p/a.jpg")), repo.urlRequests)
+        assertEquals("https://signed/avatars/p/a.jpg?n=1", c.state.value.avatarUrls["avatars/p/a.jpg"])
+
+        clock.now = Instant.parse("2026-12-09T05:03:00Z")
+        c.loadAvatars(); advanceUntilIdle()
+        assertEquals(1, repo.urlRequests.size, "a fresh URL is kept")
+
+        clock.now = Instant.parse("2026-12-09T05:04:00Z")
+        c.loadAvatars(); advanceUntilIdle()
+        assertEquals("https://signed/avatars/p/a.jpg?n=2", c.state.value.avatarUrls["avatars/p/a.jpg"])
+
+        c.signOut(); advanceUntilIdle()
+        assertTrue(c.state.value.avatarUrls.isEmpty())
     }
 }
