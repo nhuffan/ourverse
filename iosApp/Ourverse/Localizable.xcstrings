@@ -275,6 +275,16 @@
         }
       }
     },
+    "Chưa có": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
+          }
+        }
+      }
+    },
     "Chưa có kỷ niệm nào": {
       "localizations": {
         "en": {
@@ -351,6 +361,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mode"
+          }
+        }
+      }
+    },
+    "Chọn ảnh": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose photo"
           }
         }
       }
@@ -501,6 +521,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mine"
+          }
+        }
+      }
+    },
+    "Dùng ảnh": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use photo"
           }
         }
       }
@@ -757,6 +787,16 @@
         }
       }
     },
+    "Không dùng được ảnh này. Hãy chọn ảnh khác.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This photo can't be used. Please choose another one."
+          }
+        }
+      }
+    },
     "Không gian chung sẽ được lưu trữ. Cả hai sẽ không xem được nhật ký và câu hỏi cũ, và không thể khôi phục tự động.": {
       "localizations": {
         "en": {
@@ -817,12 +857,32 @@
         }
       }
     },
+    "Không đọc được ảnh này. Hãy chọn ảnh khác.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This photo can't be read. Please choose another one."
+          }
+        }
+      }
+    },
     "Kiểm tra lại": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Check again"
+          }
+        }
+      }
+    },
+    "Kéo và chụm để căn ảnh trong vòng tròn": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag and pinch to fit the photo in the circle"
           }
         }
       }
@@ -1859,6 +1919,16 @@
         }
       }
     },
+    "Xoá ảnh": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove photo"
+          }
+        }
+      }
+    },
     "ngày bên nhau": {
       "localizations": {
         "en": {
@@ -1969,6 +2039,16 @@
         }
       }
     },
+    "Đã đặt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set"
+          }
+        }
+      }
+    },
     "Đóng": {
       "localizations": {
         "en": {
@@ -2065,6 +2145,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Photos are resized and location data is removed before upload. Only the two of you can see them."
+          }
+        }
+      }
+    },
+    "Ảnh đại diện": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profile photo"
+          }
+        }
+      }
+    },
+    "Ảnh đại diện là tuỳ chọn. Chỉ bạn và người ấy xem được.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A profile photo is optional. Only you and your partner can see it."
           }
         }
       }

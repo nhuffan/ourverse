@@ -17,7 +17,8 @@ struct HomeView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     if let summary = store.summary {
-                        PairHeader(me: s.profile?.displayName, partner: s.partner?.displayName)
+                        PairHeader(me: s.profile?.displayName, partner: s.partner?.displayName,
+                                   myAvatar: s.profile?.avatarPath, partnerAvatar: s.partner?.avatarPath)
                         if let text = Self.celebration(summary) {
                             CelebrationBanner(text: text)
                         }
@@ -89,11 +90,13 @@ private extension View {
 private struct PairHeader: View {
     let me: String?
     let partner: String?
+    let myAvatar: String?
+    let partnerAvatar: String?
     var body: some View {
         HStack(spacing: 10) {
             HStack(spacing: -8) {
-                Initial(name: me, colors: [Color(hex: 0x5AC8FA), Color(hex: 0x3A6DF0)])
-                Initial(name: partner, colors: [Color(hex: 0xFFB37B), Color(hex: 0xFF5E8A)])
+                AvatarCircle(name: me, path: myAvatar, colors: [Color(hex: 0x5AC8FA), Color(hex: 0x3A6DF0)], size: 32, ring: 2)
+                AvatarCircle(name: partner, path: partnerAvatar, colors: [Color(hex: 0xFFB37B), Color(hex: 0xFF5E8A)], size: 32, ring: 2)
             }
             Text("\(me ?? "") & \(partner ?? "")").font(.subheadline.weight(.semibold))
             Spacer()
@@ -101,18 +104,6 @@ private struct PairHeader: View {
         .accessibilityElement(children: .combine)
     }
 
-    private struct Initial: View {
-        let name: String?
-        let colors: [Color]
-        var body: some View {
-            Text(String((name ?? "?").prefix(1)).uppercased())
-                .font(.footnote.bold()).foregroundStyle(.white)
-                .frame(width: 32, height: 32)
-                .background(LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing), in: Circle())
-                .overlay(Circle().stroke(Color(.systemBackground), lineWidth: 2))
-                .accessibilityHidden(true)
-        }
-    }
 }
 
 private struct CelebrationBanner: View {

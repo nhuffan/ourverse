@@ -20,6 +20,9 @@ enum ErrorText {
         case (.invalidInput, "MEDIA_SIZE"), (.invalidInput, "MEDIA_TYPE"), (.invalidInput, "MEDIA_DIMENSIONS"):
             return "Ảnh không hợp lệ. Hãy chọn ảnh khác."
         case (.invalidInput, "PHOTO_FILE_MISSING"): return "Không tìm thấy ảnh trong bản nháp. Hãy bỏ ảnh đó và chọn lại."
+        case (.invalidInput, "AVATAR_TYPE"), (.invalidInput, "AVATAR_INVALID"), (.invalidInput, "AVATAR_MISSING"),
+             (.invalidInput, "AVATAR_EXPIRED"):
+            return "Không dùng được ảnh này. Hãy chọn ảnh khác."
         case (.conflict, "DELETED"): return "Kỷ niệm này đã bị xoá."
         case (.invalidInput, "ANSWER_LENGTH"): return "Câu trả lời cần từ 1 đến 2.000 ký tự."
         case (.questionLocked, _): return "Cả hai đã trả lời nên câu trả lời đã được khoá."

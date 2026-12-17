@@ -1,3 +1,4 @@
+import PhotosUI
 import SwiftUI
 import Shared
 
@@ -11,6 +12,16 @@ struct UsView: View {
     @State private var editingName = false
     @State private var editingZone = false
     @State private var deletingAccount = false
+    @State private var avatarOptions = false
+    @State private var pickingPhoto = false
+    @State private var pickedItem: PhotosPickerItem?
+    @State private var cropping: CropTarget?
+    @State private var photoUnreadable = false
+
+    private struct CropTarget: Identifiable {
+        let id = UUID()
+        let image: UIImage
+    }
 
     var body: some View {
         let s = model.state
@@ -19,20 +30,43 @@ struct UsView: View {
                 Section {
                     VStack(spacing: 8) {
                         HStack(spacing: -10) {
-                            avatar(s.profile?.displayName, colors: [Color(hex: 0x5AC8FA), Color(hex: 0x3A6DF0)])
-                            avatar(s.partner?.displayName, colors: [Color(hex: 0xFFB37B), Color(hex: 0xFF5E8A)])
+                            Button { avatarOptions = true } label: {
+                                AvatarCircle(name: s.profile?.displayName, path: s.profile?.avatarPath,
+                                             colors: [Color(hex: 0x5AC8FA), Color(hex: 0x3A6DF0)])
+                                    .overlay(alignment: .bottomTrailing) {
+                                        Image(systemName: s.busy ? "ellipsis" : "camera.fill")
+                                            .font(.system(size: 10, weight: .bold)).foregroundStyle(.white)
+                                            .frame(width: 22, height: 22)
+                                            .background(Color.accentColor, in: Circle())
+                                            .overlay(Circle().stroke(Color(.systemBackground), lineWidth: 2))
+                                    }
+                            }
+                            .buttonStyle(.plain)
+                            .disabled(s.busy)
+                            .accessibilityLabel(Text("Ảnh đại diện"))
+                            .zIndex(1)
+                            AvatarCircle(name: s.partner?.displayName, path: s.partner?.avatarPath,
+                                         colors: [Color(hex: 0xFFB37B), Color(hex: 0xFF5E8A)])
                         }
                         Text("\(s.profile?.displayName ?? "") & \(s.partner?.displayName ?? "")").font(.title3.bold())
                     }
                     .frame(maxWidth: .infinity)
-                    .accessibilityElement(children: .combine)
                     .listRowBackground(Color.clear)
                 }
-                Section("Hồ sơ") {
+                Section {
                     Button { editingName = true } label: {
                         LabeledContent("Tên hiển thị", value: s.profile?.displayName ?? "—")
                     }
                     .tint(.primary)
+                    Button { avatarOptions = true } label: {
+                        LabeledContent("Ảnh đại diện", value: s.profile?.avatarPath == nil ? String(localized: "Chưa có") : String(localized: "Đã đặt"))
+                    }
+                    .tint(.primary)
+                    .disabled(s.busy)
+                } header: {
+                    Text("Hồ sơ")
+                } footer: {
+                    Text("Ảnh đại diện là tuỳ chọn. Chỉ bạn và người ấy xem được.")
                 }
                 Section {
                     // LOVE-01: either active member can change it; the partner sees it on next sync.
@@ -96,20 +130,35 @@ struct UsView: View {
             .sheet(isPresented: $editingName) { EditNameSheet() }
             .sheet(isPresented: $editingZone) { EditTimeZoneSheet() }
             .sheet(isPresented: $deletingAccount) { DeleteAccountSheet() }
+            .confirmationDialog("Ảnh đại diện", isPresented: $avatarOptions, titleVisibility: .visible) {
+                Button("Chọn ảnh") { pickingPhoto = true }
+                if s.profile?.avatarPath != nil {
+                    Button("Xoá ảnh", role: .destructive) { model.removeAvatar() }
+                }
+            }
+            .photosPicker(isPresented: $pickingPhoto, selection: $pickedItem, matching: .images)
+            .onChange(of: pickedItem) { _, item in
+                guard let item else { return }
+                pickedItem = nil
+                Task {
+                    let data = try? await item.loadTransferable(type: Data.self)
+                    let image = await Task.detached(priority: .userInitiated) {
+                        data.flatMap(AvatarCropView.loadImage)
+                    }.value
+                    if let image { cropping = CropTarget(image: image) } else { photoUnreadable = true }
+                }
+            }
+            .fullScreenCover(item: $cropping) { target in
+                AvatarCropView(image: target.image) { jpeg in model.setAvatar(jpeg) }
+            }
+            .alert("Không đọc được ảnh này. Hãy chọn ảnh khác.", isPresented: $photoUnreadable) {
+                Button("OK", role: .cancel) {}
+            }
         }
     }
 
     static var currentLanguageName: String {
         let code = Bundle.main.preferredLocalizations.first ?? "vi"
         return Locale.current.localizedString(forLanguageCode: code)?.localizedCapitalized ?? code
-    }
-
-    private func avatar(_ name: String?, colors: [Color]) -> some View {
-        Text(String((name ?? "?").prefix(1)).uppercased())
-            .font(.title2.bold()).foregroundStyle(.white)
-            .frame(width: 56, height: 56)
-            .background(LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing), in: Circle())
-            .overlay(Circle().stroke(Color(.systemBackground), lineWidth: 3))
-            .accessibilityHidden(true)
     }
 }

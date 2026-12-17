@@ -70,6 +70,7 @@ final class AppModel {
                 self?.state = newState
                 self?.widgetSync.apply(newState)
                 self?.reminders.apply(root: newState.root)
+                if newState.root == .signedout { AvatarImageCache.removeAll() }
             }
         }
         diaryWatcher = diaryController?.watch { [weak self] newState in
@@ -171,6 +172,9 @@ final class AppModel {
     }
     func dismissQuestionError() { questionController?.dismissError() }
     func disconnect() { controller?.disconnect() }
+    func setAvatar(_ jpeg: Data) { controller?.setAvatarData(data: jpeg) }
+    func removeAvatar() { controller?.removeAvatar() }
+    func loadAvatars() { controller?.loadAvatars() }
     /// SET-01: irreversible; the UI lists the consequences and asks for explicit confirmation first.
     func deleteAccount() { controller?.deleteAccount() }
     /// Spec §8: realtime signals + periodic refresh only while visible.
