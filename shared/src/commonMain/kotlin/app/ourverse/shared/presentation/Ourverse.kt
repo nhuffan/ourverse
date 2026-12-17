@@ -76,7 +76,7 @@ class Ourverse internal constructor(
             val client = createOurverseSupabase(config, secureStore)
             val cache = SqlCache(database)
             val app = AppController(
-                repository = SupabaseAccountRepository(client),
+                repository = SupabaseAccountRepository(client, config.url),
                 scope = scope,
                 deviceLocale = { deviceLocale },
                 bootstrapCache = cache,

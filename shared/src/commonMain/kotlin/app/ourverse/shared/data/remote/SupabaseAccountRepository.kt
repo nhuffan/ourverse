@@ -28,6 +28,9 @@ import io.github.jan.supabase.realtime.Realtime
 import io.github.jan.supabase.postgrest.exception.PostgrestRestException
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.storage.Storage
+import io.github.jan.supabase.storage.storage
+import io.ktor.http.ContentType
+import kotlin.time.Duration.Companion.minutes
 import io.github.jan.supabase.exceptions.RestException
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import kotlinx.coroutines.CancellationException
@@ -74,10 +77,22 @@ fun createOurverseSupabase(config: SupabaseConfig, secureStore: SecureStore): Su
         install(Realtime)
     }
 
+/** Signed avatar URLs; AppController renews them before they run out. */
+internal val AVATAR_URL_TTL = 5.minutes
+
+/** Storage may answer with a path relative to /storage/v1. */
+internal fun absoluteStorageUrl(supabaseUrl: String, url: String): String = when {
+    url.startsWith("http") -> url
+    else -> supabaseUrl.trimEnd('/') + "/storage/v1/" + url.trimStart('/')
+}
+
 /** Must match public.delete_account; guards against an accidental call. */
 private const val DELETE_CONFIRMATION = "DELETE_MY_ACCOUNT"
 
-class SupabaseAccountRepository(private val client: SupabaseClient) : AccountRepository {
+class SupabaseAccountRepository(
+    private val client: SupabaseClient,
+    private val supabaseUrl: String,
+) : AccountRepository {
 
     override val authStatus: Flow<AuthStatus> = client.auth.sessionStatus
         .map {
@@ -155,6 +170,41 @@ class SupabaseAccountRepository(private val client: SupabaseClient) : AccountRep
             put("p_couple_id", coupleId)
             put("p_operation_id", operationId)
         })
+    }
+
+    override suspend fun prepareAvatar(operationId: String): String =
+        rpc<AvatarSlotDto>("prepare_avatar", buildJsonObject { put("p_operation_id", operationId) }).path
+
+    override suspend fun uploadAvatar(path: String, jpeg: ByteArray) {
+        try {
+            call {
+                client.storage.from(SupabaseDiaryRepository.BUCKET).upload(path, jpeg) {
+                    upsert = false
+                    contentType = ContentType.Image.JPEG
+                }
+            }
+        } catch (e: OurverseException) {
+            // A retry after a lost response: the object is already there.
+            val cause = e.cause
+            if (cause is RestException && (cause.statusCode == 409 || cause.error.contains("Duplicate", true))) return
+            throw e
+        }
+    }
+
+    override suspend fun setAvatar(path: String, operationId: String): Profile =
+        rpc<ProfileDto>("set_avatar", buildJsonObject {
+            put("p_path", path)
+            put("p_operation_id", operationId)
+        }).toDomain()
+
+    override suspend fun removeAvatar(operationId: String): Profile =
+        rpc<ProfileDto>("remove_avatar", buildJsonObject { put("p_operation_id", operationId) }).toDomain()
+
+    override suspend fun avatarUrls(paths: List<String>): Map<String, String> {
+        if (paths.isEmpty()) return emptyMap()
+        return call { client.storage.from(SupabaseDiaryRepository.BUCKET).createSignedUrls(AVATAR_URL_TTL, paths) }
+            .filter { it.error == null && it.signedURL.isNotBlank() }
+            .associate { it.path to absoluteStorageUrl(supabaseUrl, it.signedURL) }
     }
 
     override suspend fun deleteAccount() {

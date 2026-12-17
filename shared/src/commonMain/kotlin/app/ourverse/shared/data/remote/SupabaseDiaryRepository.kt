@@ -132,13 +132,7 @@ class SupabaseDiaryRepository(private val client: SupabaseClient, private val su
         if (paths.isEmpty()) return emptyMap()
         return remote { bucket.createSignedUrls(5.minutes, paths) }
             .filter { it.error == null && it.signedURL.isNotBlank() }
-            .associate { it.path to absolute(it.signedURL) }
-    }
-
-    /** Storage may answer with a path relative to /storage/v1. */
-    private fun absolute(url: String): String = when {
-        url.startsWith("http") -> url
-        else -> supabaseUrl.trimEnd('/') + "/storage/v1/" + url.trimStart('/')
+            .associate { it.path to absoluteStorageUrl(supabaseUrl, it.signedURL) }
     }
 
     private suspend inline fun <reified T> rpc(name: String, params: JsonObject): T =

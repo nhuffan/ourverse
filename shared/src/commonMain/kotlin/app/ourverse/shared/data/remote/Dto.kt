@@ -21,6 +21,9 @@ internal data class ProfileDto(
 }
 
 @Serializable
+internal data class AvatarSlotDto(val path: String)
+
+@Serializable
 internal data class PartnerDto(
     val id: String,
     @SerialName("display_name") val displayName: String,

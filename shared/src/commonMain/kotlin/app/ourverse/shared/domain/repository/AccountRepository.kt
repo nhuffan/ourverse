@@ -37,6 +37,16 @@ interface AccountRepository {
     ): Couple
     suspend fun disconnect(coupleId: String, operationId: String)
 
+    // Private avatar (AUTH-02, D-017): prepare a slot, upload the square JPEG, then point the profile at it.
+    /** Returns the Storage path of a new upload slot (avatars/<uid>/<uuid>.jpg, valid for 1 hour). */
+    suspend fun prepareAvatar(operationId: String): String
+    /** A retried upload that already landed counts as success. */
+    suspend fun uploadAvatar(path: String, jpeg: ByteArray)
+    suspend fun setAvatar(path: String, operationId: String): Profile
+    suspend fun removeAvatar(operationId: String): Profile
+    /** Short-lived signed URLs for avatar paths the caller may read; unreadable paths are left out. */
+    suspend fun avatarUrls(paths: List<String>): Map<String, String>
+
     /** SET-01: archives the space, deletes own content + identity server-side, then drops the local session. */
     suspend fun deleteAccount()
 }

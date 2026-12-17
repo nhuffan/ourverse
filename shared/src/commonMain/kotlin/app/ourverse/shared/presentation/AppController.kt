@@ -29,6 +29,7 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.minutes
 import kotlin.uuid.Uuid
 
 /** Root states from spec §3. */
@@ -46,6 +47,8 @@ data class AppUiState(
     val inviteExpiresAtIso: String? = null,
     /** Last refresh failed for a transient reason; UI shows cached/stale + retry. */
     val stale: Boolean = false,
+    /** Signed URLs for the profile and partner avatars, keyed by avatar path; missing → show initials. */
+    val avatarUrls: Map<String, String> = emptyMap(),
 ) {
     companion object {
         /** Swift has no access to Kotlin default arguments. */
@@ -160,6 +163,69 @@ class AppController(
         }
     }
 
+    // ---- private avatar (AUTH-02, D-017)
+
+    /** [jpeg] is the cropped square photo (≤ 1 MB, no metadata) produced by the platform picker. */
+    fun setAvatar(jpeg: ByteArray) {
+        if (jpeg.isEmpty() || jpeg.size > MAX_AVATAR_BYTES) return fail(AppError(ErrorCode.INVALID_INPUT, "AVATAR_TYPE"))
+        // Keyed by content: a retry of the same photo reuses its slot, a different photo gets a new one.
+        val intent = "avatar:${jpeg.size}:${jpeg.contentHashCode()}"
+        val setKey = "$intent:set"
+        mutate(intent) { op ->
+            val setOp = pendingOperations.getOrPut(setKey) { Uuid.random().toString() }
+            try {
+                val path = repository.prepareAvatar(op)
+                repository.uploadAvatar(path, jpeg)
+                repository.setAvatar(path, setOp)
+            } catch (e: OurverseException) {
+                if (!e.error.code.isRetriable) pendingOperations.remove(setKey)
+                throw e
+            }
+            pendingOperations.remove(setKey)
+            apply(repository.bootstrap())
+        }
+    }
+
+    fun removeAvatar() = mutate("remove_avatar") { op ->
+        repository.removeAvatar(op)
+        apply(repository.bootstrap())
+    }
+
+    /**
+     * Fetches signed URLs for avatars that have none or whose URL is about to run out. Runs after every
+     * bootstrap; screens also call it when they appear, since URLs only last a few minutes.
+     */
+    fun loadAvatars() {
+        val paths = avatarPaths(_state.value)
+        val now = clock.now()
+        val due = paths.filter { path ->
+            val fetched = avatarFetchedAt[path]
+            path !in _state.value.avatarUrls || fetched == null || now - fetched >= AVATAR_URL_RENEW
+        }
+        if (due.isEmpty() || avatarsLoading) return
+        avatarsLoading = true
+        scope.launch {
+            try {
+                val urls = repository.avatarUrls(due)
+                val fetchedAt = clock.now()
+                urls.keys.forEach { avatarFetchedAt[it] = fetchedAt }
+                _state.update { s ->
+                    val live = avatarPaths(s)
+                    s.copy(avatarUrls = (s.avatarUrls + urls).filterKeys { it in live })
+                }
+            } catch (_: OurverseException) {
+                // Initials stay; the next bootstrap or screen visit tries again.
+            } finally {
+                avatarsLoading = false
+            }
+        }
+    }
+
+    private val avatarFetchedAt = mutableMapOf<String, kotlin.time.Instant>()
+    private var avatarsLoading = false
+
+    private fun avatarPaths(s: AppUiState): Set<String> = setOfNotNull(s.profile?.avatarPath, s.partner?.avatarPath)
+
     // ---- pairing (PAIR-01/02)
 
     fun createSpace() = mutate("create_couple") { op ->
@@ -235,9 +301,16 @@ class AppController(
         applyState(bootstrap)
     }
 
-    private fun applyState(bootstrap: Bootstrap) = _state.update { current ->
+    private fun applyState(bootstrap: Bootstrap) {
+        applyBootstrapState(bootstrap)
+        loadAvatars()
+    }
+
+    private fun applyBootstrapState(bootstrap: Bootstrap) = _state.update { current ->
         val sameCouple = current.couple?.id == bootstrap.couple?.id
+        val live = setOfNotNull(bootstrap.profile?.avatarPath, bootstrap.partner?.avatarPath)
         current.copy(
+            avatarUrls = current.avatarUrls.filterKeys { it in live },
             root = bootstrap.state.toRoot(),
             profile = bootstrap.profile,
             partner = bootstrap.partner,
@@ -301,6 +374,12 @@ class AppController(
         /** Must match `minimum_password_length` in supabase/config.toml. */
         const val MIN_PASSWORD = 8
 
+        /** Must match public.set_avatar (1 MB). */
+        const val MAX_AVATAR_BYTES = 1_048_576
+
+        /** Signed URLs last 5 minutes; renew a minute early so a screen never gets an expired one. */
+        private val AVATAR_URL_RENEW = 4.minutes
+
         /** Production wiring used by both apps (constructor injection, no DI framework). */
         fun create(config: SupabaseConfig, secureStore: SecureStore, deviceLocale: String): AppController =
             create(config, secureStore, deviceLocale, MainScope())
@@ -313,7 +392,7 @@ class AppController(
             scope: CoroutineScope,
         ): AppController =
             AppController(
-                repository = SupabaseAccountRepository(createOurverseSupabase(config, secureStore)),
+                repository = SupabaseAccountRepository(createOurverseSupabase(config, secureStore), config.url),
                 scope = scope,
                 deviceLocale = { deviceLocale },
             )
